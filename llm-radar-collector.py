@@ -44,6 +44,7 @@ try:
     import platform
     import socket
     import html
+    import unicodedata
     from pathlib import Path
     from datetime import datetime, timedelta, timezone
     # 重依赖惰性化 (§11.1-2, cli-args-reference): openai / prettytable 改到调用处 import
@@ -1671,6 +1672,8 @@ hotspots 数组中每个元素格式：
         now = datetime.now().isoformat()
         today = datetime.now().strftime('%Y-%m-%d')
         changelog = []
+        # CL018：两处合并点（入口名键 / 尾部模糊去重）共用同一别名表，按维度隔离
+        alias_out = {}
 
         for dimension in ['providers', 'people', 'tools', 'llms', 'hotspots']:
             existing = {e["id"]: e for e in snapshot.get(dimension, []) if e.get("id")}
@@ -1703,20 +1706,22 @@ hotspots 数组中每个元素格式：
                             'url': item.get('last_event_url') or item.get('recent_activity_url') or item.get('last_update_url') or '',
                         })
                 else:
-                    # 按 name 匹配：不同 ID 但同名的实体合并
-                    item_name = item.get('name', '')
+                    # 按 name 匹配：不同 ID 但同归一键的实体合并（CL018：空格/全半角变体）
+                    key = self._entity_norm_key(item.get('name', ''))
                     matched = None
-                    if item_name:
+                    if key:                                   # 空键不参与分组（T7）
                         for eid, e in existing.items():
-                            if e.get('name') == item_name:
+                            if self._entity_norm_key(e.get('name', '')) == key:
                                 matched = e
                                 break
                     if matched:
-                        # 合并到已有实体，保留原 ID
+                        # 合并到已有实体，保留原 ID（alias 供 related_* 重映射）
                         old = matched
-                        updated = self._merge_single(old, item)
+                        updated = self._merge_single_prefer_newer(old, item)
                         updated['updated_at'] = now
+                        updated['id'] = old['id']             # 兜底：合并不改身份
                         existing[old['id']] = updated
+                        alias_out.setdefault(dimension, {})[item_id] = old['id']
                         summary = self._format_changelog_summary(updated, old)
                         if summary:
                             changelog.append({
@@ -1766,11 +1771,41 @@ hotspots 数组中每个元素格式：
         dedup_count = 0
         for dim in ['providers', 'people', 'tools', 'llms']:
             before = len(snapshot.get(dim, []))
-            snapshot[dim] = self._fuzzy_name_dedup(snapshot.get(dim, []))
+            snapshot[dim] = self._fuzzy_name_dedup(snapshot.get(dim, []), alias_out.setdefault(dim, {}))
             after = len(snapshot.get(dim, []))
             dedup_count += (before - after)
         if dedup_count:
             self._print_info(f'模糊去重: 合并 {dedup_count} 个重复实体')
+
+        # ---- 引用重映射 (CL018 RIG-3): 把被吞条目的 id 回填到 related_* 字段 ----
+        # 字段 → 目标维度（硬编码，不做模糊匹配）；一对一替换 ⇒ 引用总数守恒；
+        # 替换后按首次出现去重保序（同维度内 alias 可能把两个引用并成一个）。
+        ref_fields = {'related_providers': 'providers', 'related_people': 'people',
+                      'related_tools': 'tools', 'related_llms': 'llms'}
+        remap_fields = 0
+        for dim in ['providers', 'people', 'tools', 'llms', 'hotspots']:
+            for ent in snapshot.get(dim, []) or []:
+                for field, target_dim in ref_fields.items():
+                    vals = ent.get(field)
+                    if not isinstance(vals, list) or not vals:
+                        continue
+                    amap = alias_out.get(target_dim) or {}
+                    if not amap:
+                        continue
+                    out, seen, changed = [], set(), False
+                    for v in vals:
+                        nv = amap.get(v, v)
+                        if nv != v or nv in seen:
+                            changed = True
+                        if nv in seen:
+                            continue
+                        seen.add(nv)
+                        out.append(nv)
+                    if changed:
+                        ent[field] = out
+                        remap_fields += 1
+        if remap_fields:
+            self._print_info(f'引用重映射: 更新 {remap_fields} 个 related_* 字段')
 
         # ---- 时间衰减: 对所有实体应用热度时间衰减 ----
         decay_count = 0
@@ -1830,15 +1865,22 @@ hotspots 数组中每个元素格式：
         ]
         snapshot['changelog'] = filtered[-100:]
 
-        # 更新 stats
+        # 更新 stats（CL018 §2.2.4：只计「本轮 × 存活 × 按 (dimension,id) 去重」的条目，
+        # 避免实体已归档仍计数、同轮同实体两次 update 被计成 2）
+        _round_changelog = list(changelog)
+        _round_pairs = {(c.get('dimension'), c.get('id')) for c in _round_changelog}
+        _alive = [c for c in snapshot.get('changelog', [])
+                  if not c.get('id') or (c.get('dimension'), c.get('id')) in _round_pairs]
+        _new_ids = {(c.get('dimension'), c.get('id')) for c in _alive if c.get('type') == 'new'}
+        _upd_ids = {(c.get('dimension'), c.get('id')) for c in _alive if c.get('type') == 'update'}
         snapshot['stats'] = {
             'total_providers': len(snapshot.get('providers', [])),
             'total_people': len(snapshot.get('people', [])),
             'total_tools': len(snapshot.get('tools', [])),
             'total_llms': len(snapshot.get('llms', [])),
             'total_hotspots': len(snapshot.get('hotspots', [])),
-            'new_this_period': len([c for c in changelog if c['type'] == 'new']),
-            'updated_this_period': len([c for c in changelog if c['type'] == 'update']),
+            'new_this_period': len(_new_ids),
+            'updated_this_period': len(_upd_ids),
             'removed_this_period': 0,
         }
 
@@ -1868,13 +1910,40 @@ hotspots 数组中每个元素格式：
         return snapshot
 
     def _merge_single(self, old, new):
-        """合并单个实体：新数据覆盖旧数据中的空字段"""
+        """合并单个实体：新数据覆盖旧数据中的空字段；**身份（id）不参与合并**。
+
+        `id` 必须跳过（CL018 RIG-1）：两个调用点都以 `old` 为身份锚，若允许入站 id 覆盖，
+        不同 id 同键命中时主 id 会翻转 ⇒ 引用悬空 + changelog 指向已消失的实体。
+        """
         merged = old.copy()
         for key, value in new.items():
-            if key in ('updated_at',):
+            if key in ('id', 'updated_at'):
                 continue
             if value is not None and value != '' and value != [] and value != 0:
                 merged[key] = value
+        return merged
+
+    @staticmethod
+    def _best_event_date(entity):
+        """实体身上最新的日期（YYYY-MM-DD），取不到返回 ''。"""
+        return max([(entity.get(k) or '')[:10] for k in
+                    ('last_event_date', 'recent_activity_date', 'last_update_date')] + [''])
+
+    def _merge_single_prefer_newer(self, old, new):
+        """名键命中分支的合并：入站更旧时**不回退**热度与事件字段（CL018 RIG-2）。
+
+        只用于「不同 id、同归一键」的入口合并；同 id 分支保持原有无条件覆盖语义（OBS-5）。
+        """
+        merged = self._merge_single(old, new)
+        o_date, i_date = self._best_event_date(old), self._best_event_date(new)
+        if i_date and o_date and i_date < o_date:
+            for k in ('hot_score', 'hot_level', 'last_event', 'last_event_url', 'last_event_date',
+                      'recent_activity', 'recent_activity_url', 'recent_activity_date',
+                      'last_update', 'last_update_url', 'last_update_date'):
+                if k in old:
+                    merged[k] = old[k]
+                else:
+                    merged.pop(k, None)
         return merged
 
     def _apply_time_decay(self, item):
@@ -2247,30 +2316,45 @@ hotspots 数组中每个元素格式：
             'low_confidence_count': low_conf,
         }
 
-    def _fuzzy_name_dedup(self, items):
+    def _entity_norm_key(self, name):
+        """实体名称归一键（CL018）：NFKC → 去括号 → 去全部空白 → 去后缀 → lower。
+
+        步序即语义，**不得调换**（全角后缀必须先被 NFKC 折成半角才能被后缀表剥离）。
+        覆盖三类变体：空白（含 NBSP/U+3000/零宽/word-joiner/soft-hyphen）、全半角、大小写。
+        **不碰标点**：`GPT-4` 与 `GPT4` 仍是两个键（OBS-1）；但「有空格/无空格」的拼接写法
+        （`Llama 3 8B` / `Llama38B`）会并成一键 —— 属已声明的边界（方案 §2.1 RIG-7 / R5）。
+        空串返回 ''，调用方必须先判空（空键不参与分组）。
+        """
+        n = str(name or '')
+        n = unicodedata.normalize('NFKC', n)          # 全角 → 半角（（） 已折成 ()、　→ 空格）
+        n = re.sub(r'\(.*?\)', '', n)                 # 半角括号及其内容
+        n = re.sub(r'（.*?）', '', n)                   # 兜底（非 NFKC 路径下的中文括号）
+        n = re.sub(r'[\s\u200b-\u200f\u2060\ufeff\u00ad]+', '', n)   # 全部空白 + 零宽/软连字符
+        for suffix in self.NORMALIZE_SUFFIXES:
+            if n.endswith(suffix) and len(n) > len(suffix):
+                n = n[:-len(suffix)]
+        return n.lower()
+
+    def _fuzzy_name_dedup(self, items, alias_out=None):
         """对实体列表进行模糊名称去重。
 
         去重策略（按优先级）：
         1. 已知别名映射（KNOWN_ALIASES）
-        2. 精确同名合并
-        3. 去掉括号内容后同名
-        4. 去掉常见后缀后同名
+        2. 归一键相同（`_entity_norm_key`：空白/全半角/大小写变体归一）
+        3. 已知后缀剥离后同名
 
-        合并规则：保留先出现的条目 ID，取最新的事件日期和最高热度分，
+        合并规则：保留先出现的条目 ID（合并不改身份），取最新的事件日期和最高热度分，
         新数据字段覆盖旧数据中的空字段。
+
+        `alias_out`（CL018）：传入 dict 时把「被吞条目的 id → 主 id」写进去，
+        供调用方把 `related_*` 引用一起改写；不传则零副作用（既有单参调用行为不变）。
         """
         if len(items) <= 1:
             return items
 
         def normalize(name):
-            """规范化名称：去括号、去后缀、去空格、小写"""
-            n = re.sub(r'\(.*?\)', '', name)  # 去掉括号及内容
-            n = re.sub(r'（.*?）', '', n)       # 中文括号
-            n = n.strip()                        # 去括号后的空格
-            for suffix in self.NORMALIZE_SUFFIXES:
-                if n.endswith(suffix) and len(n) > len(suffix):
-                    n = n[:-len(suffix)]
-            return n.strip().lower()
+            """"规范化名称（委托 _entity_norm_key，保持单一真源）"""
+            return self._entity_norm_key(name)
 
         # 第一步：别名映射
         alias_ids = {}
@@ -2309,6 +2393,9 @@ hotspots 数组中每个元素格式：
                         break
 
             if matched:
+                # CL018：记录「被吞 id → 主 id」，供 merge_entities 改写 related_* 引用
+                if alias_out is not None and item.get('id') and item['id'] != matched.get('id'):
+                    alias_out[item['id']] = matched['id']
                 # 合并：保留旧 key_people（非空不覆盖）
                 old_kp = matched.get('key_people', [])
                 # 先保存需要特殊处理的字段旧值
@@ -2334,9 +2421,12 @@ hotspots 数组中每个元素格式：
                         matched[dk] = new_d
                 matched['hot_level'] = self._score_to_level(matched['hot_score'])
             else:
-                norms[name] = item
-                norms[norm_name] = item
-                norms[norm_id] = item
+                if name:                               # 空名不建组（T7：两个无名实体不得互相合并）
+                    norms[name] = item
+                if norm_name:                          # 空键不建组（T7）
+                    norms[norm_name] = item
+                if norm_id:
+                    norms[norm_id] = item
                 order.append(item)
 
         return order

@@ -1,0 +1,826 @@
+{
+ "source": "data/snapshot.json @ 2026-11-29",
+ "expected": {
+  "groups": {
+   "providers": 53,
+   "people": 31,
+   "tools": 35,
+   "llms": 76
+  },
+  "providers": 53,
+  "people": 31,
+  "tools": 35,
+  "llms": 77,
+  "dup_key": "混元hy4flash"
+ },
+ "entities": {
+  "providers": [
+   [
+    "meta",
+    "Meta"
+   ],
+   [
+    "moonshot",
+    "月之暗面"
+   ],
+   [
+    "bytedance",
+    "字节跳动"
+   ],
+   [
+    "anthropic",
+    "Anthropic"
+   ],
+   [
+    "openai",
+    "OpenAI"
+   ],
+   [
+    "baidu",
+    "百度"
+   ],
+   [
+    "ant",
+    "蚂蚁集团"
+   ],
+   [
+    "minimax",
+    "MiniMax"
+   ],
+   [
+    "lenovo",
+    "联想集团"
+   ],
+   [
+    "nvidia",
+    "英伟达"
+   ],
+   [
+    "alibaba",
+    "阿里巴巴"
+   ],
+   [
+    "sensetime",
+    "商汤"
+   ],
+   [
+    "google",
+    "谷歌"
+   ],
+   [
+    "deepseek",
+    "深度求索"
+   ],
+   [
+    "tencent",
+    "腾讯"
+   ],
+   [
+    "microsoft",
+    "微软"
+   ],
+   [
+    "huawei",
+    "华为"
+   ],
+   [
+    "apple",
+    "苹果"
+   ],
+   [
+    "tesla",
+    "特斯拉"
+   ],
+   [
+    "snowflake",
+    "Snowflake"
+   ],
+   [
+    "openjiuwen",
+    "openJiuwen"
+   ],
+   [
+    "netease-youdao",
+    "网易有道"
+   ],
+   [
+    "luxi-tech",
+    "陆兮科技"
+   ],
+   [
+    "3chat-ai",
+    "3Chat ai"
+   ],
+   [
+    "xai",
+    "xAI"
+   ],
+   [
+    "wujie-frontier",
+    "无界前沿"
+   ],
+   [
+    "spacex",
+    "SpaceX"
+   ],
+   [
+    "roboscience",
+    "RoboScience机器科学"
+   ],
+   [
+    "ropedia",
+    "Ropedia"
+   ],
+   [
+    "baiyao-tech",
+    "百曜科技"
+   ],
+   [
+    "aimotion",
+    "Aimotion"
+   ],
+   [
+    "lightwheel",
+    "光轮智能"
+   ],
+   [
+    "realman",
+    "睿尔曼智能"
+   ],
+   [
+    "amd",
+    "AMD"
+   ],
+   [
+    "github",
+    "GitHub"
+   ],
+   [
+    "google-deepmind",
+    "谷歌DeepMind"
+   ],
+   [
+    "genesis",
+    "Genesis"
+   ],
+   [
+    "isomorphic-labs",
+    "Isomorphic Labs"
+   ],
+   [
+    "arm-china",
+    "安谋科技"
+   ],
+   [
+    "phancy",
+    "范式智能"
+   ],
+   [
+    "mihoyo",
+    "米哈游"
+   ],
+   [
+    "zhipu",
+    "智谱"
+   ],
+   [
+    "aws",
+    "亚马逊云科技"
+   ],
+   [
+    "meituan",
+    "美团"
+   ],
+   [
+    "thinking-machines",
+    "Thinking Machines"
+   ],
+   [
+    "alibaba-amap",
+    "高德"
+   ],
+   [
+    "ant-oceanbase",
+    "蚂蚁OceanBase"
+   ],
+   [
+    "jiuzhang-yunji",
+    "九章云极"
+   ],
+   [
+    "envision-ai",
+    "Envision AI"
+   ],
+   [
+    "nio",
+    "蔚来"
+   ],
+   [
+    "iflytek",
+    "科大讯飞"
+   ],
+   [
+    "cohere",
+    "Cohere"
+   ],
+   [
+    "360",
+    "360"
+   ]
+  ],
+  "people": [
+   [
+    "dario-amodei",
+    "Dario Amodei"
+   ],
+   [
+    "demis-hassabis",
+    "戴密斯·哈萨比斯"
+   ],
+   [
+    "elon-musk",
+    "埃隆·马斯克"
+   ],
+   [
+    "huang-renxun",
+    "黄仁勋"
+   ],
+   [
+    "li-yanhong",
+    "李彦宏"
+   ],
+   [
+    "liang-wenfeng",
+    "梁文锋"
+   ],
+   [
+    "sam-altman",
+    "Sam Altman"
+   ],
+   [
+    "satya-nadella",
+    "萨提亚·纳德拉"
+   ],
+   [
+    "tibo-google",
+    "Tibo"
+   ],
+   [
+    "yang-zhilin",
+    "杨植麟"
+   ],
+   [
+    "de-wenyuan",
+    "戴文渊"
+   ],
+   [
+    "fei-fei-li",
+    "李飞飞"
+   ],
+   [
+    "mira-murati",
+    "Mira Murati"
+   ],
+   [
+    "li-mu",
+    "李沐"
+   ],
+   [
+    "song-han",
+    "韩松"
+   ],
+   [
+    "yucheng-yu",
+    "余承东"
+   ],
+   [
+    "zheng-suibing",
+    "郑随兵"
+   ],
+   [
+    "danqi-chen",
+    "陈丹琦"
+   ],
+   [
+    "lisa-su",
+    "苏姿丰"
+   ],
+   [
+    "jason-wei",
+    "Jason Wei"
+   ],
+   [
+    "yao-shunyu",
+    "姚顺雨"
+   ],
+   [
+    "karpo",
+    "Karpo"
+   ],
+   [
+    "yang-chuanhui",
+    "杨传辉"
+   ],
+   [
+    "ren-shaoqing",
+    "任少卿"
+   ],
+   [
+    "shen-xiangyang",
+    "沈向洋"
+   ],
+   [
+    "quan-long",
+    "权龙"
+   ],
+   [
+    "jack-clark",
+    "杰克·克拉克"
+   ],
+   [
+    "karpathy",
+    "卡帕西"
+   ],
+   [
+    "tao-zhexuan",
+    "陶哲轩"
+   ],
+   [
+    "zhang-guodong",
+    "张国栋"
+   ],
+   [
+    "dai-zihang",
+    "戴自航"
+   ]
+  ],
+  "tools": [
+   [
+    "claude-code",
+    "Claude Code"
+   ],
+   [
+    "workbuddy",
+    "WorkBuddy"
+   ],
+   [
+    "snowflake-coco",
+    "Snowflake CoCo"
+   ],
+   [
+    "qianwen-office-2",
+    "千问办公2.0"
+   ],
+   [
+    "luxiinfer-android",
+    "LuxiInfer Android"
+   ],
+   [
+    "lobsterai",
+    "LobsterAI"
+   ],
+   [
+    "ciyuan-suo",
+    "词元所"
+   ],
+   [
+    "deepseek-api",
+    "DeepSeek API"
+   ],
+   [
+    "digitalocean-managed-agents",
+    "DigitalOcean Managed Agents"
+   ],
+   [
+    "docker-sandbox-kit",
+    "Docker Sandbox Kit"
+   ],
+   [
+    "robofinals-rl-envs",
+    "RoboFinals RL Envs"
+   ],
+   [
+    "matos",
+    "MatOS"
+   ],
+   [
+    "github-agentic-workflows",
+    "GitHub Agentic Workflows"
+   ],
+   [
+    "pagebreak",
+    "PageBreak"
+   ],
+   [
+    "bug0-qa-agent",
+    "Bug0 QA Agent"
+   ],
+   [
+    "inclusionmed",
+    "InclusionMed"
+   ],
+   [
+    "cloudrobo",
+    "CloudRobo"
+   ],
+   [
+    "agnes",
+    "Agnes"
+   ],
+   [
+    "torchneuron",
+    "TorchNeuron"
+   ],
+   [
+    "doubao-work",
+    "豆包工作"
+   ],
+   [
+    "cloudrobo-wm",
+    "CloudRobo-WM1.2"
+   ],
+   [
+    "uni3sim",
+    "Uni3Sim"
+   ],
+   [
+    "pipellink",
+    "PipeLink"
+   ],
+   [
+    "oceanlake",
+    "OceanLake"
+   ],
+   [
+    "robouniverse-10k",
+    "RoboUniverse-10K"
+   ],
+   [
+    "lingbot-map",
+    "LingBot-Map 2.0"
+   ],
+   [
+    "lingbot-navi",
+    "LingBot-Navi"
+   ],
+   [
+    "hy3d",
+    "混元Hy3D 3.6"
+   ],
+   [
+    "tpu-sync",
+    "TPU Sync"
+   ],
+   [
+    "snowflake-cowork",
+    "Snowflake CoWork"
+   ],
+   [
+    "open-code-review",
+    "open-code-review"
+   ],
+   [
+    "stitch-skills",
+    "stitch-skills"
+   ],
+   [
+    "siri-ai",
+    "Siri AI"
+   ],
+   [
+    "karpo",
+    "Karpo"
+   ],
+   [
+    "claude",
+    "Claude"
+   ]
+  ],
+  "llms": [
+   [
+    "claude-opus-5-5",
+    "Claude Opus 5.5"
+   ],
+   [
+    "gemini-4-argon",
+    "Gemini 4 Argon"
+   ],
+   [
+    "gpt-6-astra",
+    "GPT-6 Astra"
+   ],
+   [
+    "minimax-h3",
+    "MiniMax H3"
+   ],
+   [
+    "muse",
+    "Muse"
+   ],
+   [
+    "kimi-k3-1-pro",
+    "Kimi K3.1 Pro"
+   ],
+   [
+    "claude",
+    "Claude"
+   ],
+   [
+    "canva-craft",
+    "Canva Craft"
+   ],
+   [
+    "nanbeige-4-3-33b",
+    "Nanbeige4.3-33B"
+   ],
+   [
+    "claude-duet",
+    "Claude Duet"
+   ],
+   [
+    "gemini-4-carbon",
+    "Gemini 4 Carbon"
+   ],
+   [
+    "hunyuan-4",
+    "混元Hy4"
+   ],
+   [
+    "hunyuan-hy4-flash",
+    "混元Hy4 flash"
+   ],
+   [
+    "kimi-k3-1-pro-highspeed",
+    "Kimi K3.1 Pro Highspeed"
+   ],
+   [
+    "mercury-3",
+    "Mercury 3"
+   ],
+   [
+    "gpt-6-2-astra",
+    "GPT-6.2 Astra"
+   ],
+   [
+    "claude-mythos-5-5",
+    "Claude Mythos 5.5"
+   ],
+   [
+    "apollo-world",
+    "Apollo World"
+   ],
+   [
+    "lion-er-35b-a3b",
+    "驭物 Lion-ER-35B-A3B"
+   ],
+   [
+    "gpt-image-2-6",
+    "GPT-Image-2.6"
+   ],
+   [
+    "ernie-5-5-flash-base",
+    "ERNIE-5.5-Flash-Base"
+   ],
+   [
+    "confucius4-r2t2",
+    "子曰4-R2T2"
+   ],
+   [
+    "gemini-omni-1-2-flash",
+    "Gemini Omni 1.2 Flash"
+   ],
+   [
+    "gpt-6-cyber",
+    "GPT-6 Cyber"
+   ],
+   [
+    "gpt-6",
+    "GPT-6"
+   ],
+   [
+    "neohorse-1-5-flash",
+    "NeoHorse-1.5-Flash Preview"
+   ],
+   [
+    "stepx-neo",
+    "STEPX Neo"
+   ],
+   [
+    "ernie-5-5-flash",
+    "文心5.5 Flash Preview"
+   ],
+   [
+    "inkling-2-small",
+    "Inkling 2 Small"
+   ],
+   [
+    "seedream-5-5",
+    "Seedream 5.5"
+   ],
+   [
+    "gpt-6-2",
+    "GPT-6.2"
+   ],
+   [
+    "luxillm-1-7b",
+    "LuxiLLM-1.7B"
+   ],
+   [
+    "claude-fable-5-2",
+    "Claude Fable 5.2"
+   ],
+   [
+    "lingbot-touch",
+    "LingBot-Touch"
+   ],
+   [
+    "muse-ember",
+    "Muse Ember"
+   ],
+   [
+    "fable-5-2",
+    "Fable 5.2"
+   ],
+   [
+    "claude-haiku-5-5",
+    "Claude Haiku 5.5"
+   ],
+   [
+    "claude-5-2",
+    "Claude 5.2"
+   ],
+   [
+    "scout",
+    "Scout"
+   ],
+   [
+    "lingdt-decision",
+    "LingDT-Decision"
+   ],
+   [
+    "gemini-decision-1",
+    "Gemini Decision 1"
+   ],
+   [
+    "minimax-image-model",
+    "MiniMax开源生图模型"
+   ],
+   [
+    "grok",
+    "Grok"
+   ],
+   [
+    "grok-bot-1-0",
+    "Grok Bot 1.0"
+   ],
+   [
+    "fx-bio-1031",
+    "Fx-Bio-1031"
+   ],
+   [
+    "claude-mythos-5-2",
+    "Claude Mythos 5.2"
+   ],
+   [
+    "gemini-robotics-2-5",
+    "Gemini Robotics 2.5"
+   ],
+   [
+    "gemini-hydrogen",
+    "Gemini Hydrogen"
+   ],
+   [
+    "xperience-2",
+    "Xperience 2"
+   ],
+   [
+    "trio",
+    "Trio"
+   ],
+   [
+    "qwen4",
+    "Qwen4"
+   ],
+   [
+    "cloudrobo-wm1-2",
+    "CloudRobo-WM1.2"
+   ],
+   [
+    "qwen4-max",
+    "Qwen4-Max"
+   ],
+   [
+    "mythos-5-2",
+    "Mythos 5.2"
+   ],
+   [
+    "hy4-flash",
+    "混元 Hy4 flash"
+   ],
+   [
+    "gpt-6-2-sol",
+    "GPT-6.2 Sol"
+   ],
+   [
+    "gemini-neon",
+    "Gemini Neon"
+   ],
+   [
+    "gemini-4",
+    "Gemini 4"
+   ],
+   [
+    "genie-4",
+    "Genie 4"
+   ],
+   [
+    "sensenova-u1-pro",
+    "SenseNova U1 Pro"
+   ],
+   [
+    "phai-a1",
+    "Phai-A1"
+   ],
+   [
+    "phai-m1",
+    "Phai-M1"
+   ],
+   [
+    "claude-opus-5",
+    "Claude Opus 5"
+   ],
+   [
+    "hunyuan",
+    "混元"
+   ],
+   [
+    "bailing-medical",
+    "百灵医疗健康大模型"
+   ],
+   [
+    "glm-5-4",
+    "GLM-5.4"
+   ],
+   [
+    "abot-world-0-5",
+    "ABot-World 0.5"
+   ],
+   [
+    "lingsante-pulse",
+    "LingSante Pulse"
+   ],
+   [
+    "hunyuan-hy",
+    "混元Hy"
+   ],
+   [
+    "lingbot-map-2-0",
+    "LingBot-Map 2.0"
+   ],
+   [
+    "hy3d-3-6",
+    "混元 Hy3D 3.6"
+   ],
+   [
+    "lingbot-navi",
+    "LingBot-Navi"
+   ],
+   [
+    "world-model-3",
+    "蔚来世界模型3.0"
+   ],
+   [
+    "h3image",
+    "H3Image"
+   ],
+   [
+    "gemini-4-neon",
+    "Gemini 4 Neon"
+   ],
+   [
+    "ascend-285b",
+    "昇腾 285B 大模型"
+   ],
+   [
+    "qwen3-8",
+    "Qwen3.8"
+   ]
+  ]
+ },
+ "target_pair": [
+  {
+   "id": "hunyuan-hy4-flash",
+   "name": "混元Hy4 flash",
+   "hot_score": 34,
+   "hot_level": "温热",
+   "last_event_date": "2026-11-22"
+  },
+  {
+   "id": "hy4-flash",
+   "name": "混元 Hy4 flash",
+   "hot_score": 37,
+   "hot_level": "温热",
+   "last_event_date": "2026-11-22"
+  }
+ ]
+}

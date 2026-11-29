@@ -62,3 +62,105 @@ class TestMergeEntities:
         result = temp_snapshot.merge_entities(new)
         assert any(e["type"] == "new" for e in result.get("changelog", []))
 
+
+
+# ===== CL018：合并层（身份不变 / 新旧取舍 / 引用重映射 / 计数口径）=====
+
+def _isolate(monkeypatch, collector):
+    """Δ-2：合并层会写仓库根的 timestamp/overview 并归档 ⇒ 全部置空，避免脏工作树。"""
+    for name in ('_write_timestamp', '_write_overview', '_archive_snapshot', '_auto_push'):
+        monkeypatch.setattr(collector, name, lambda *a, **k: None)
+
+
+def _seed(collector, snapshot):
+    import json
+    collector.snapshot_path.write_text(json.dumps(snapshot, ensure_ascii=False), encoding='utf-8')
+
+
+class TestCL018MergeLayer:
+    def test_entry_key_hit_identity_and_stats_consistency(self, temp_snapshot, monkeypatch):
+        """T8：不同 id 同键命中 ⇒ 主 id 不变、事件字段不回退、changelog/stats 一致"""
+        import datetime
+        _isolate(monkeypatch, temp_snapshot)
+        today = datetime.date.today().isoformat()
+        old_date = (datetime.date.today() - datetime.timedelta(days=6)).isoformat()
+        _seed(temp_snapshot, {
+            'llms': [{'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash', 'hot_score': 42,
+                      'last_event_date': today, 'last_event': '旧事件'}],
+            'changelog': [], 'stats': {},
+        })
+        out = temp_snapshot.merge_entities({'llms': [{'id': 'hy4-flash', 'name': '混元 Hy4 flash',
+                                                      'hot_score': 10, 'last_event_date': old_date,
+                                                      'last_event': '旧入站'}]})
+        llms = out['llms']
+        assert len(llms) == 1
+        ent = llms[0]
+        assert ent['id'] == 'hunyuan-hy4-flash', '合并不改身份（RIG-1）'
+        assert ent['hot_score'] == 42, '入站更旧 ⇒ 热度不回退（RIG-2）'
+        assert ent['last_event_date'] == today
+        assert ent['last_event'] == '旧事件'
+        updates = [c for c in out['changelog'] if c['type'] == 'update' and c['dimension'] == 'llms']
+        assert len(updates) == 1 and updates[0]['id'] == ent['id']
+        assert out['stats']['updated_this_period'] == 1
+        assert out['stats']['total_llms'] == len(llms)
+
+    def test_reference_remap_five_dims_and_isolation(self, temp_snapshot, monkeypatch):
+        """T9：related_* 跟着改写；维度隔离（tools 的别名不改写 llms 引用）"""
+        _isolate(monkeypatch, temp_snapshot)
+        _seed(temp_snapshot, {
+            'llms': [{'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash', 'hot_score': 40,
+                      'related_people': ['hy4-flash']},
+                     {'id': 'other-llm', 'name': 'Other', 'related_people': ['p1']}],
+            'people': [{'id': 'p1', 'name': 'P1'}],
+            'tools': [{'id': 'tool-a', 'name': 'Tool A', 'related_llms': ['hy4-flash', 'other-llm']}],
+            'hotspots': [{'id': 'hs1', 'title': 'H1', 'related_llms': ['hy4-flash', 'hy4-flash']}],
+            'changelog': [], 'stats': {},
+        })
+        before_refs = 1 + 2 + 2
+        out = temp_snapshot.merge_entities({'llms': [{'id': 'hy4-flash', 'name': '混元 Hy4 flash',
+                                                      'hot_score': 41}]})
+        llms = {e['id']: e for e in out['llms']}
+        assert set(llms) == {'hunyuan-hy4-flash', 'other-llm'}
+        tools = {e['id']: e for e in out['tools']}
+        assert tools['tool-a']['related_llms'] == ['hunyuan-hy4-flash', 'other-llm'], '引用必须回填主 id'
+        assert tools['tool-a']['related_llms'].count('hunyuan-hy4-flash') == 1, '保序去重'
+        hs = out['hotspots'][0]
+        assert hs['related_llms'] == ['hunyuan-hy4-flash'], '重复引用去重后只留一个'
+        after_refs = len(tools['tool-a']['related_llms']) + len(hs['related_llms']) + 1
+        assert after_refs == before_refs - 1, '一对一替换 + 去重：减 1 只来自重复项'
+
+    def test_batch_same_key_two_arrivals(self, temp_snapshot, monkeypatch):
+        """T10：同批两条同键到货 ⇒ 1 条；stats 按 (dim,id) 去重只计 1"""
+        _isolate(monkeypatch, temp_snapshot)
+        _seed(temp_snapshot, {'llms': [{'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash',
+                                        'hot_score': 40}], 'changelog': [], 'stats': {}})
+        out = temp_snapshot.merge_entities({'llms': [
+            {'id': 'hy4-flash', 'name': '混元 Hy4 flash', 'hot_score': 41},
+            {'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash', 'hot_score': 42},
+        ]})
+        assert len(out['llms']) == 1 and out['llms'][0]['id'] == 'hunyuan-hy4-flash'
+        assert out['stats']['updated_this_period'] == 1
+
+    def test_stale_inbound_not_regress_fields(self, temp_snapshot, monkeypatch):
+        """T11：入站更新 ⇒ 覆盖；入站更旧 ⇒ 热度/日期/事件均不回退（双向往返）"""
+        import datetime
+        _isolate(monkeypatch, temp_snapshot)
+        today = datetime.date.today().isoformat()
+        old_date = (datetime.date.today() - datetime.timedelta(days=6)).isoformat()
+        _seed(temp_snapshot, {'llms': [{'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash',
+                                        'hot_score': 42, 'last_event_date': old_date,
+                                        'last_event': '旧'}], 'changelog': [], 'stats': {}})
+        out = temp_snapshot.merge_entities({'llms': [{'id': 'hy4-flash', 'name': '混元 Hy4 flash',
+                                                      'hot_score': 51, 'last_event_date': today,
+                                                      'last_event': '新事件'}]})
+        ent = out['llms'][0]
+        assert (ent['hot_score'], ent['last_event_date'], ent['last_event']) == (51, today, '新事件')
+        # 反向：入站更旧 ⇒ 全部保持
+        out2 = temp_snapshot.merge_entities({'llms': [{'id': 'hy4-flash', 'name': '混元 Hy4 flash',
+                                                       'hot_score': 5, 'last_event_date': old_date,
+                                                       'last_event': '更旧事件'}]})
+        ent2 = out2['llms'][0]
+        assert ent2['id'] == 'hunyuan-hy4-flash'
+        assert ent2['hot_score'] >= 51 - 5, '入站更旧不得回退热度'
+        assert ent2['last_event_date'] == today
+        assert ent2['last_event'] == '新事件'
