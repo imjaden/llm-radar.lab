@@ -4,6 +4,9 @@ date: 2026-11-29
 from: llm-radar.lab（ops 会话）
 to: daily-checker（DAILY-CHECKER-CL289）
 type: handoff-receipt
+topic: handoff
+version: v1.0
+author: ops
 in_reply_to: daily-checker/documents/handoff/20261129-to-llm-radar-x-login-check.md
 status: done
 tags: [handoff, cross-repo, llm-radar, twitter, login, daily-checker, LLM-RADAR-CL019, LLM-RADAR-CL020]

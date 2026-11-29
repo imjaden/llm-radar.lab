@@ -6,7 +6,7 @@
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
-| LLM-RADAR-CL021 | chromedriver 跟随 Chrome 自更新 | READY | queued | - | - |
+| LLM-RADAR-CL021 | chromedriver 跟随 Chrome 自更新 | READY | queued | - | llm-radar-cl021-chromedriver-drift-design-v1.0-20261129.md |
 <!-- generated end -->
 
 > 交接时间：2026-11-03 19:00 CST · 交接人：ops 会话 · 目标仓：`~/CodeSpace/llm-radar.lab`（main）
