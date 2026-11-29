@@ -1,10 +1,12 @@
 # TODO-HANDOFF — llm-radar CL007 后续待执行清单
-<!-- generated: 2026-11-21 · source: cache/draft/TODO-20261121.md · sha256:5e192664 -->
-> 派生: 待执行 **0** 条 · 最近闭环 **—** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-11-29 · source: cache/draft/TODO-20261129.md · sha256:31abb9ce -->
+> 派生: 待执行 **1** 条 · 最近闭环 **CL19** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
-## 一、已登记待执行（来源: live draft cache/draft/TODO-20261121.md）
+## 一、已登记待执行（来源: live draft cache/draft/TODO-20261129.md）
 
-- (无已登记待执行条目)
+| 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
+|:--|:--|:--|:--|:--|:--|
+| LLM-RADAR-CL018 | 采集器实体去重：空格差异变体 | READY | queued | - | - |
 <!-- generated end -->
 
 > 交接时间：2026-11-03 19:00 CST · 交接人：ops 会话 · 目标仓：`~/CodeSpace/llm-radar.lab`（main）
@@ -35,6 +37,12 @@
 
 ## 2. 待执行（本仓，按优先级；括号内 = 评审编号）
 
+> **时点快照（2026-11-29 16:30）**：承接 hermes-manager 转交 `handoff-llm-radar-cl-exempt-batch-20261129.md`：
+> 9 条「只落复盘件、前五件未落」的收尾型回路已 `hm loop exempt`（CL007/008/010/011/012/013/014/015/016，evidence = HEAD 祖先），
+> `hm loop history --days 30` 的 llm-radar `stale` 由 9 条 → **0**；CL019（`lr chrome --status` 判据拆分）已实施 + verify `[6/6]`。
+> CL018（实体去重）判定 = **仍要做（低优先级）**：数据里 `混元Hy4 flash` / `混元 Hy4 flash` 仍在，draft 已补 `状态/创建/kind` 字段；
+> 按转交单口径应由 hermes-manager 侧改列「进行中」，本仓不越界改其台账。
+>
 > **时点快照（2026-11-21 17:50）**：本仓队列 **空**，停滞台账 **0 条**；今日落地 3 笔**均已推**：
 > `6f7a900`（探针按字节抽样切在多字节字符中间 ⇒ 假红）、`0b6f0cb`（境内推理模型性价比 Top 20 报告四件套）、
 > `629afec`（`isCN()` 改按厂商国别判定，中国筛选 `大模型` 7→28 条）。
