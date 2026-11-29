@@ -137,22 +137,30 @@ class TestCmdChromeGate:
 
 
 class TestStatusIsZeroSideEffect:
-    def test_status_probes_but_never_ensures(self, mod, monkeypatch, capsys):
-        monkeypatch.setattr(mod, '_chrome_state', lambda port: (False, False, '0 个 cookie'))
+    def test_status_probes_but_never_ensures(self, mod, tmp_path, monkeypatch, capsys):
+        # CL019: 判据拆成 cdp / credential 两路, 退出码只跟 credential 走 ⇒ 这里钉「无凭据 ⇒ rc 1」
+        monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
+        monkeypatch.setattr(mod, '_chrome_credential',
+                            lambda profile: {'credential': False, 'auth_at': None, 'auth_expires_at': None,
+                                             'cookies': 0, 'detail': 'profile 内无 auth_token', 'source': 'profile'})
         monkeypatch.setattr(mod, '_x_probe_only', lambda timeout=2.0: {'ok': True, 'class': 'http_ok',
                                                                       'elapsed': 0.3})
         monkeypatch.setattr(mod, '_x_network_gate',
                             lambda **kw: (_ for _ in ()).throw(AssertionError('--status 不得拉起代理')))
-        rc = mod._cmd_chrome(['--status', '--port', '19992'])
+        rc = mod._cmd_chrome(['--status', '--port', '19992', '--profile', str(tmp_path / 'p')])
         out = capsys.readouterr().out
         assert rc == 1
         assert '直连可达' in out
 
-    def test_status_reports_unreachable_without_failing_faster(self, mod, monkeypatch, capsys):
-        monkeypatch.setattr(mod, '_chrome_state', lambda port: (True, True, '2 个 cookie'))
+    def test_status_reports_unreachable_without_failing_faster(self, mod, tmp_path, monkeypatch, capsys):
+        monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: True)
+        monkeypatch.setattr(mod, '_chrome_credential',
+                            lambda profile: {'credential': True, 'auth_at': '2026-11-12T01:12:33Z',
+                                             'auth_expires_at': None, 'cookies': 2,
+                                             'detail': 'auth_token 在（.x.com）', 'source': 'profile'})
         monkeypatch.setattr(mod, '_x_probe_only',
                             lambda timeout=2.0: {'ok': False, 'class': 'timeout', 'elapsed': 2.0})
-        rc = mod._cmd_chrome(['--status', '--port', '19991'])
+        rc = mod._cmd_chrome(['--status', '--port', '19991', '--profile', str(tmp_path / 'p')])
         out = capsys.readouterr().out
         assert rc == 0, 'CDP+登录态正常时退出码不被网络行影响'
         assert 'x.com 不可达 (timeout)' in out

@@ -18,13 +18,21 @@ def _load_cli_module():
     return mod
 
 
-def test_chrome_status_not_ready_returns_1(monkeypatch, capsys):
-    """`lr chrome --status`: CDP 未就绪 → 快速 exit 1 + 起窗提示 (不依赖 chromedriver)。"""
+def test_chrome_status_not_ready_returns_1(tmp_path, monkeypatch, capsys):
+    """`lr chrome --status`: 无 Chrome **且**无凭据 → 快速 exit 1 + 起窗提示 (不依赖 chromedriver)。
+
+    2026-11-29 (CL019) 起退出码只跟 credential 走: 无 Chrome 但 profile 里 auth_token 在 = rc 0。
+    这里给一个空 profile 目录, 让 credential 判据确定性地为 False (不读真 profile)。
+    """
     mod = _load_cli_module()
     monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
-    assert mod._cmd_chrome(['--status', '--port', '19999']) == 1
+    monkeypatch.setattr(mod, '_x_probe_only', lambda timeout=2.0: {'ok': False, 'class': 'timeout',
+                                                                   'elapsed': 2.0, 'via': None})
+    rc = mod._cmd_chrome(['--status', '--port', '19999', '--profile', str(tmp_path / 'empty-profile')])
+    assert rc == 1
     out = capsys.readouterr().out
     assert '未就绪' in out
+    assert '凭据: 缺失' in out
     assert 'lr chrome' in out
 
 

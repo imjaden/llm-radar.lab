@@ -45,7 +45,7 @@ try:
     import socket
     import html
     from pathlib import Path
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
     # 重依赖惰性化 (§11.1-2, cli-args-reference): openai / prettytable 改到调用处 import
     # ⇒ Ctrl-C 落在 import 期时也走 __main__ 守卫（cli_interrupt），不再吐裸栈。
     # FlClash 探测唯一真源 = scripts/flclash_proxy.py
@@ -3150,6 +3150,124 @@ def _chrome_state(port):
         return True, False, f'读 cookie 失败: {str(e)[:80]}'
 
 
+# ===== 凭据判据（CL019 / daily-checker 转交 2026-11-29）=====
+# 旧 `--status` 只有一条「CDP 就绪 + 已登录」，且**无 Chrome 时直接判未登录 rc=1** ⇒ 早报天天误报。
+# 现拆两个判据: `cdp_ready`(端口/进程) 与 `credential`(profile 内 auth_token 是否存在及写入时间)。
+# credential 必须能在 Chrome 未运行时判 —— 读 profile 的 Cookies SQLite（只读副本，不碰登录态）。
+CHROME_EPOCH = datetime(1601, 1, 1, tzinfo=timezone.utc)
+
+
+def _chrome_cookie_db(profile):
+    """定位 profile 的 Cookies 数据库（Chrome 96+ 在 Default/Network/ 下，旧版在 Default/）。"""
+    p = Path(profile).expanduser()
+    for rel in ('Default/Network/Cookies', 'Default/Cookies', 'Network/Cookies', 'Cookies'):
+        cand = p / rel
+        if cand.exists():
+            return cand
+    return None
+
+
+def _chrome_time(us):
+    """Chrome 时间戳（1601-01-01 起的微秒）→ UTC datetime；0/空 返回 None。"""
+    try:
+        if not us:
+            return None
+        return CHROME_EPOCH + timedelta(microseconds=int(us))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _iso(dt):
+    return dt.strftime('%Y-%m-%dT%H:%M:%SZ') if dt else None
+
+
+def _chrome_credential(profile):
+    """读 profile 的 Cookies 数据库判登录凭据（**不需要 Chrome 在跑**）。
+
+    返回 dict(credential, auth_at, auth_expires_at, cookies, detail, source)。
+    只读副本（Chrome 运行时会独占锁 DB）；只查 name/host_key/时间列，**永不读 encrypted_value**。
+    """
+    import shutil
+    import sqlite3
+    import tempfile
+
+    env = os.environ.get('TWITTER_PROFILE_DIR')
+    prof = Path(profile or env or (Path.home() / 'chrome-twitter-cdp')).expanduser()
+    out = {'credential': False, 'auth_at': None, 'auth_expires_at': None,
+           'cookies': 0, 'detail': '', 'source': 'profile'}
+    db = _chrome_cookie_db(prof)
+    if db is None:
+        out['detail'] = f'profile 内无 Cookies 数据库 ({prof})'
+        return out
+    tmpdir = tempfile.mkdtemp(prefix='lr-cookies-')
+    dst = Path(tmpdir) / 'Cookies'
+    total = 0
+    try:
+        shutil.copy2(db, dst)                       # 主库 + WAL/SHM 一起拷，避免读到旧快照
+        for suffix in ('-wal', '-shm', '-journal'):   # WAL 或 rollback journal 都要带上，否则读到旧快照
+            side = Path(str(db) + suffix)
+            if side.exists():
+                shutil.copy2(side, Path(str(dst) + suffix))
+        con = sqlite3.connect(str(dst))
+        try:
+            rows = con.execute(
+                "SELECT name, host_key, expires_utc, creation_utc FROM cookies "
+                "WHERE name IN ('auth_token','ct0','twid')").fetchall()
+            total = con.execute("SELECT COUNT(*) FROM cookies").fetchone()[0]
+        finally:
+            con.close()
+    except Exception as e:                          # noqa: BLE001  读不到 ≠ 未登录，要显式说明
+        out['detail'] = f'读 cookie 失败: {type(e).__name__}: {str(e)[:60]}'
+        return out
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
+
+    x_rows = [r for r in rows if r[0] == 'auth_token' and 'x.com' in (r[1] or '')]
+    out['cookies'] = len(rows)
+    out['cookie_total'] = total
+    if not x_rows:
+        out['detail'] = (f'profile 内无 auth_token（需人工登录；cookie 库共 {total} 条，'
+                         f'x 相关凭据 {len(rows)} 条）')
+        return out
+    _, host, expires_utc, creation_utc = max(x_rows, key=lambda r: r[3] or 0)
+    created = _chrome_time(creation_utc)
+    expires = _chrome_time(expires_utc)
+    now = datetime.now(timezone.utc)
+    expired = bool(expires and expires <= now)      # expires_utc=0 = 会话 cookie，按有效处理
+    out.update(auth_at=_iso(created), auth_expires_at=_iso(expires),
+               credential=not expired, cookies=len(rows))
+    if expired:
+        out['detail'] = f'auth_token 已过期（{_iso(expires)}）'
+    else:
+        out['detail'] = f'auth_token 在（{host}）'
+    return out
+
+
+def _chrome_status(port, profile):
+    """`lr chrome --status` 的事实源：两条判据分开算，Chrome 不在也能判凭据（零副作用）。"""
+    ready = _cdp_ready(port)
+    pages = _cdp_page_targets(port) if ready else None
+    cred = _chrome_credential(profile)
+    res = {'cdp_ready': ready, 'port': port, 'page_targets': len(pages) if pages is not None else 0,
+           'page_targets_known': pages is not None,
+           'credential': cred['credential'], 'auth_at': cred['auth_at'],
+           'auth_expires_at': cred['auth_expires_at'], 'cookies': cred['cookies'],
+           'detail': cred['detail'], 'profile': str(profile)}
+    if ready:
+        # Chrome 在跑时 CDP 是更权威的即时判据（浏览器级 cookie）；与 profile 结论取并集
+        try:
+            cdp_cookies = _cdp_call(port, 'Storage.getCookies', {})
+            names = [c.get('name') for c in cdp_cookies.get('cookies', [])]
+            res['cdp_cookie_names'] = len(names)
+            if 'auth_token' in names and not res['credential']:
+                res['credential'] = True
+                res['detail'] = 'CDP 侧 auth_token 在（profile 侧未见，可能刚写入）'
+                res['source_mismatch'] = True
+        except Exception as e:                      # noqa: BLE001  CDP 读不到不推翻 profile 结论
+            res['cdp_error'] = f'{type(e).__name__}: {str(e)[:60]}'
+    return res
+
+
 
 def _x_proxy_ensure_disabled():
     """`--no-ensure` / `TWITTER_PROXY_NO_ENSURE=1`: 只探测, 不拉起代理。"""
@@ -3213,31 +3331,64 @@ def _cmd_chrome(args):
     --timeout N  --wait 的超时秒数
     --no-ensure  只探测 x.com 可达性, 不自动拉起 FlClash（等价 TWITTER_PROXY_NO_ENSURE=1）
     --open       同义别名（默认行为已是幂等「就绪即复用、缺页面补页面」, 加不加都行）
+    --json       `--status` 的结构化输出（cdp_ready / credential 两个判据分开给）
+    --help, -h   打印本用法后退出, **不起窗**（旧版把 --help 当未知参数 ⇒ 直接拉起浏览器）
 
     网络门: 起窗前先判 x.com 是否可达; 不通则按需拉起 FlClash 再复探, 仍不通 ⇒ exit 2
     （与「登录超时」的 exit 1 区分, 不再白等 600s）。
     """
+    # help 短路: 必须在解析端口/起窗之前（旧版 `--help` 落到未知参数分支 ⇒ 真开了一个窗口）
+    if any(a in ('--help', '-h') for a in args) or any(a.upper() == 'HELP' for a in args):
+        print_command_usage('chrome')
+        print('  --status [--json]  只查状态（cdp_ready 与 credential 分开判，Chrome 不在也能判凭据）')
+        return 0
+
     port = int(_chrome_arg(args, '--port') or os.environ.get('TWITTER_CDP_PORT') or 9222)
     profile = _chrome_profile_dir(args)
     timeout = int(_chrome_arg(args, '--timeout') or 600)
     no_ensure = ('--no-ensure' in args) or _x_proxy_ensure_disabled()
 
     if '--status' in args:
-        ready, logged, note = _chrome_state(port)
-        print(f'CDP 127.0.0.1:{port}: {"就绪" if ready else "未就绪"}')
-        print(f'登录态: {"已登录 (auth_token 在)" if logged else "未登录"} ({note})')
-        print(f'profile: {profile}')
+        res = _chrome_status(port, profile)
         # 网络行只探测（零副作用）: `--status` 不得顺手拉起代理
         probe = _x_probe_only(timeout=2.0)
+        res['network'] = {'ok': probe.get('ok'), 'via': probe.get('via'),
+                          'class': probe.get('class'),
+                          'elapsed': round(probe.get('elapsed') or 0.0, 2)}
+        # 退出码只跟 credential 走: 无 Chrome 但 cookie 在 = 正常态（早报不该天天误报）
+        rc = 0 if res['credential'] else 1
+
+        if '--json' in args:
+            print(json.dumps({'status': 'ok', 'error': '', 'data': res}, ensure_ascii=False))
+            return rc
+
+        cdp_line = f'CDP 127.0.0.1:{port}: ' + ('就绪' if res['cdp_ready'] else '未就绪')
+        if res['cdp_ready']:
+            cdp_line += f"（page target {res['page_targets']}）"
+        else:
+            cdp_line += '（Chrome 未运行 —— 不影响凭据判据）'
+        print(cdp_line)
+        if res['credential']:
+            bits = []
+            if res.get('auth_at'):
+                bits.append(f"写入 {res['auth_at']}")
+            if res.get('auth_expires_at'):
+                bits.append(f"有效至 {res['auth_expires_at']}")
+            print(f"凭据: 已登录（auth_token {'；'.join(bits) if bits else '在'}）")
+        else:
+            print(f"凭据: 缺失 — {res['detail']}")
+        print(f'profile: {profile}')
         if probe.get('ok') and probe.get('via') == 'proxy':
             print(f'网络: 直连不通 → 经 FlClash 可达 ({probe.get("elapsed", 0):.1f}s)')
         elif probe.get('ok'):
             print(f'网络: x.com 直连可达 ({probe.get("elapsed", 0):.1f}s)')
         else:
             print(f'网络: x.com 不可达 ({probe.get("class")}) — 可 `lr chrome` 自动拉起 FlClash')
-        if not ready:
-            print('提示: 先 `lr chrome` 起调试 Chrome（或 `lr chrome --wait` 起窗并等登录）')
-        return 0 if (ready and logged) else 1
+        if not res['credential']:
+            print('提示: `lr chrome --wait` 起窗后人工登录（缺页面会自动补）')
+        elif not res['cdp_ready']:
+            print('提示: 凭据在但 Chrome 未运行 —— `lr chrome` 起窗后采集会自动 attach')
+        return rc
 
     # 网络门（起窗前）: 直连可达则不碰代理; 不通则拉起 FlClash 后复探
     net_ok, net_line, net_res = _x_network_gate(ensure=not no_ensure)
@@ -3376,7 +3527,7 @@ def print_command_usage(command):
         'run': '用法: lr run [source] [--force]  — 采集+提取+合并+推送（6h 节流, --force 绕过）',
         'commit': '用法: lr commit [message]  — git add + commit',
         'crontab': '用法: lr crontab --add|--remove|--list|--update|--status [schedule]',
-        'chrome': '用法: lr chrome [--open] [--wait] [--status] [--port N] [--profile DIR] '
+        'chrome': '用法: lr chrome [--open] [--wait] [--status [--json]] [--port N] [--profile DIR] '
                   '[--secondary] [--timeout N]  — 起/复用调试 Chrome（缺页面自动补）, 人工登录用',
     }
     print(usages.get(command, f'用法: lr {command}'))
