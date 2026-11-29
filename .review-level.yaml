@@ -529,6 +529,15 @@ review_history:
     tracking: '2026-11-03 CL007 CLI 中断收敛 delta 复审 (9b777b6, 本地 ahead 1 → 推后 0 0) — 只处置上轮 §10 五条 + 两条附带, 未扩域. 5 项 ✅ 闭合: LR-CLI-001 demo 补守卫 ⇒ hm check 中断收敛 7/8 → 8/8 (基线 worktree 实测 ❌ 缺 mcp-protocol-demo.py), D1 只留注释 ⇒ 2 failed (静态 + demo 行为); LR-CLI-002 exec 3>&2 + 提示走 >&3 ⇒ 实测 stdout 58B 单行信封 / stderr 80B 两行提示, D4 变异 (>&2) 命中 trap 的 7 例全 0B, 机制修正为「信号落在 2>/dev/null 作用域内的长执行段」: 构造 _hold 2>/dev/null 后 fd3 2/2=80B 而 fd2 2/2=0B, 故 D4 只在 env 段窗口红 (0.6s 窗口假绿 80B), 外部命令 sleep 4 2>/dev/null 不能复现 (bash 延后 trap); LR-CLI-003 shlex.join, D2 ⇒ 1 failed/13 passed 无连带, 12 组对抗 argv 在 bash+zsh 复粘 48/48 等价; LR-CLI-005 set -m 已入 handbook §六, 命中 trap 6/6 均 130+提示, 示例 sleep 3 远在 trap 安装窗 8.8-15.0ms (负载 8.4 离群 348.2ms) 之外; LR-CLI-006 14 passed 与 14 例/8 入口一致. 1 项 🟡 部分: LR-CLI-004 判据已生效 (D1 红 + 报错串 except=False emit=False + sha256 还原) 但非 AST 级, X1 吞中断+死 emit 仍绿 / X2 尾注释与 X3 模块限定 emit 两种合法写法被误杀. LR-CLI-008 接受 (语义等价, 附条件: 规范写语义等价+各自 shell-quote, 并注明 printf %q 的 $... 形式非 POSIX); LR-CLI-009 用户裁定维持, hm check commit 默认 ✅ rc=0. 新发现 6 全下一批: SEC-1 wrapper 修复仅存 gitignored 生成物且仓内无 tracked 模板 (上轮 Q2 附加约束② 未落地, install 重生成即静默回退) / N1 ENTRIES 与自动发现集未对齐 (D3: 13 passed + 静态钉绿 + hm 仍 8/8) / N2 静态钉改 AST / N4 数字口径 (test_cli+gitflow 实 62 非 64 且基线同 62, stderr 实 80B 非 59B) / N5 demo 零 terminate-finally 致脚本化 kill -INT 后 Popen 子进程留活 (静态判定) / N6 hm check --strict 整体 ❌ 系既有 help 与 tool ⚠️ 升红, 与本笔无关. 复跑: 14 passed, 全量 429 passed 2 deselected (基线 427), test_cli+gitflow 62 passed, matrix 6/6, py_compile 0; 变异在 git worktree --detach 9b777b6 副本执行 (主工作树零改动) 并逐一 restored-clean (sha256 同值); 脏产物已还原, 他线未跟踪设计稿未纳入本笔.'
     report: documents/reviews/llm-radar-cli-interrupt-guard-review-v1.0-20261103.md
 
+  - date: 2026-11-29
+    reviewer: Security Reviewer
+    review_level: L2
+    verdict: CONDITIONAL_PASS
+    score: 82
+    findings_total: 7
+    findings_open: 7
+    tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 设计评审 v1.0 (de8f97e) — 根因/行号/碰撞复算全部独立复核通过 (完整键全量扫描仅 1 组碰撞=目标对; 合并规则探针产出与 §3/T2 逐字段吻合); D1/D2/D3 三选 A 同意; 🟡 RIG-1 MCP 旁路 scripts/llm-radar-mcp-server.py:142 自建合并按 name 精确匹配且无尾部去重, 方案未声明 / RIG-2 alias_out 漏入口 1706-1713 分支导致新到货重复实体引用悬空, A4 只测单一 id / RIG-3 T6 在 cron 每小时重写的活数据上钉 len(llms)==76 属长期假红 / RIG-4 NFKC 排在去后缀之后致全角后缀漏归并 (智谱ＡＩ 实例, 194 名两序 0 漂移) / RIG-5 引用重映射作用域未量化 (related_ 实挂 9 个 host-field 组合共 416 条, 悬空 48) 且未要求按维度隔离; RIG-6 文档精度 (D2 确定性过强 + 回退未交代数据侧); SEC-1 键放宽后外部文本覆盖既有实体字段的污染面变宽而未声明; 待确认 Q4 = MCP 旁路本回路修或登记 OBS; 建议方案 v1.1 后做 delta 复审再进 3/6'
+    report: documents/reviews/llm-radar-cl018-dedup-review-v1.0-20261129.md
 # ------------------------------------------------------------------
 # 注记 (2026-09-08 docs@sync): 以下 8 份 review 报告存在但未在 review_history 注册
 # (ops-verify / ops-check / impl-audit 形态, 2026-08-13 ~ 2026-09-04), 本批不补录,

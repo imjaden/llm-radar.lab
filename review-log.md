@@ -1807,3 +1807,44 @@
 - 预存窗口：launch→`trap … INT` 安装 **8.8–15.0ms**（n=6；当前负载 8.4 冷启离群 **348.2ms**），此窗口内 bash 按默认处置 `rc=130` 但零提示，属调度噪声（与 Q3 已接受的启动段同类；handbook 示例用 `sleep 3` 不会触到）。
 - 安全：新增行凭据扫描零命中；`AGENTS.md`/`CLAUDE.md`/`.cli-registry.yaml`/crontab/`_verify()` 未动；`exec 3>&2` 在 `2>&-` 下不硬失败（rc=130、信封 58B 完好）。
 - 收尾：`timestamp.json` / `overview.json` / `data/snapshot.json` 已 `git checkout` 还原；并发他线落下的未跟踪文件 `documents/ops/cl007-cli-interrupt-guard-v1.0-20261103.md` 未纳入本笔。
+
+## 2026-11-29 — LLM-RADAR-CL018 采集器实体去重 设计评审 (de8f97e)
+
+- **review者**: Security Reviewer (review profile)
+- **范围**: `[2/6] 设计评审` — 只读评审 `documents/solutions/llm-radar-cl018-entity-space-variant-dedup-design-v1.0-20261129.md` (v1.0, 270 行)；需求源 `cache/draft/TODO-20261129.md:10`；未改源码/数据、未 push
+- **Tracking**: RIG-1 MCP 旁路 / RIG-2 alias_out 漏入口 / RIG-3 T6 活数据假红 / RIG-4 键顺序 NFKC 后置 / RIG-5 引用重映射作用域 / RIG-6 文档精度 / SEC-1 污染面未声明；待确认 Q4；findings_open 7
+- **状态**: ⏳ CONDITIONAL PASS — 82/100 (B)
+- **报告**: documents/reviews/llm-radar-cl018-dedup-review-v1.0-20261129.md
+- **实现 prompt**: ⬜ 未生成（COND ⇒ 待方案 v1.1 + delta 复审通过后再出）
+
+### 发现摘要
+
+| # | Severity | Title | Status |
+|---|----------|-------|--------|
+| RIG-1 | 🟡 | 第二条写路径 `scripts/llm-radar-mcp-server.py:142 merge_entities` 按原始 name 精确匹配、无 `_fuzzy_name_dedup` 兜底、直接写 SNAPSHOT_PATH，经 `POST /api/submit` 暴露（`:506-518`）；方案未声明 ⇒ 去重保证有旁路（crontab/registry 无该脚本 ⇒ 非定时路径） | ⬜ v1.1 增旁路声明 + OBS，按 Q4 裁定 |
+| RIG-2 | 🟡 | `alias_out` 收集点只覆盖 `_fuzzy_name_dedup`；D1-A 下入口 `:1706-1713` 名称匹配同样丢弃 `item_id`（`existing[old['id']]=updated`）⇒ 新到货重复实体的引用悬空；A4 只测单一字面 id 证不了该类 | ⬜ v1.1 两处合并点同写 alias；A4 改「悬空总数不增」 |
+| RIG-3 | 🟡 | T6 断言 `len(llms)==76` 钉在 cron `:40` 每小时重写的活数据上 ⇒ 下次采集必红，且 AGENTS.md 以 pytest 为提交门禁 ⇒ 长期假红 | ⬜ T6 改不变式（键集合无重复 + stats 一致 + 目标对已归并），条数断言移 frozen fixture |
+| RIG-4 | 🟡 | 键顺序把 NFKC 排在去后缀之后 ⇒ 全角后缀静默漏归并（实测 `智谱ＡＩ`→`智谱ai` vs `智谱AI`→`智谱`，不合并）；NFKC 前置后两者均 `智谱`，且 194 个真实名两序 **0 漂移** | ⬜ §2.1 改序 NFKC→去括号→去空白→去后缀→lower + 全角后缀用例 |
+| RIG-5 | 🟡 | 引用重映射作用域未量化：`related_*` 实挂 9 个 host/field 组合共 416 条（悬空 48），去重循环 `:1765-1773` 不含 hotspots；alias 表未要求按维度隔离 | ⬜ §2.3 写死五维全扫 + 维度隔离；A4 加「各维引用总数守恒」 |
+| RIG-6 | 🟡 | D2-A「确定性最强」过强（留存 >100 触发 sort 可换序，当前四维均 <100 未触发）；回退只写 `git revert`，未交代数据侧须走 `data/history`/`data/archive` | ⬜ 文档限定语 + 回退补数据路径 |
+| SEC-1 | 🟡 | 键放宽后外部文本（网页/X 抽取的 name）更易命中既有实体，`_fuzzy_name_dedup` 对非空字段**无条件覆盖**（实测 name 被后到货原文覆盖）⇒ 展示字段污染面变宽而未声明；附带既存面：`/api/submit` CORS `*` + 单一 api_key | ⬜ 方案增安全声明；可选收紧「跨 provider 只并 id 不覆盖描述字段」另行立项 |
+
+### 通过 / 观察
+
+| # | Severity | Title | Status |
+|---|----------|-------|--------|
+| O-1 | 🟢 | 根因判定正确、方向正确：单源 `_entity_norm_key` + 两处接入 + 空键守卫，与需求书三要素逐字对应 | 确认 |
+| O-2 | 🟢 | 空键隐患实证：现行实现对两条 `name=""` 会并成 1 条（探针 len=1, score 取 20）⇒ T7 有效钉子 | 确认 |
+| O-3 | 🟢 | 归并后 name 保留后到货原文空白（实测 `" OpenAI "` 覆盖 `"OpenAI"`）⇒ 建议合并时 `strip()`（1 行） | 随手项 |
+| O-4 | 🟢 | 行号锚点零漂移：1684/1706-1713/1769/2250/2265/1834 逐条吻合 | 确认 |
+| O-5 | 🟢 | 无新增依赖（`unicodedata` stdlib）；既有 15 例基线计数与方案一致 | 确认 |
+| O-6 | 🟢 | 前端 `chip()`/`esc()`（`index.html:533-537`）已转义 ⇒ 归并改写 name 无 XSS 回归 | 确认 |
+
+### 数据验证要点
+
+- **碰撞复算（完整键，强于方案 §6-A3 简化键）**：现行 `data/snapshot.json` 194 实体（52/31/34/77）按键分组 ⇒ 仅 1 组碰撞 `混元hy4flash`，与方案 §0 一致；无额外误合并。
+- **合并规则探针**：把目标对 name 强制等同后跑**现行** `_fuzzy_name_dedup` ⇒ `len=1`、`id=hunyuan-hy4-flash`、`hot_score=45`、`hot_level=温热`、`last_event_date=2026-11-22`、`tier=轻量`、`provider_id=tencent`、`capabilities=[轻量推理,低成本]`，与 §3/T2 逐字段吻合 ⇒ 规则侧已验证，name 差异纯由键引入。
+- **键顺序对照**：`智谱ＡＩ`/`智谱AI`/`阿里 云`/`腾讯　云`/`Open  AI` 五例两序差异仅全角后缀一例；194 个真实名两序键完全一致（0 漂移）⇒ RIG-4 调整零风险。
+- **引用面盘点**：hotspots×4（86/73/110/16，悬空 7/12/5/1）+ llms.related_people 47/11 + people.related_llms 17/3 / related_providers 31/2 + tools.related_llms 10/5 / related_providers 26/2；合计 416 条、悬空 48；`hunyuan`×3 与 `hunyuan-hy4`×1 属方案 OBS-2 已声明既存项。
+- **旁路**：`grep -rn merge_entities --include=*.py` ⇒ collector（1662/2525/3787）+ `scripts/llm-radar-mcp-server.py`（142/276/508/518/704）；后者无 `_fuzzy_name_dedup` 调用。
+- **卫生**：全程只读（json.load / importlib / 内存探针），`git status --short` 空，`data/*` 未改动；解释器 `py3.12`。
