@@ -1853,3 +1853,52 @@
 - **引用面**：9 个 host-field 组合共 416 条 `related_*`、悬空 48（hotspots 86/73/110/16 → 7/12/5/1；llms.related_people 47/11；people 17/3、31/2；tools 10/5、26/2）；方案 §2.3 三行引用现场全对；`hunyuan`×3 并非悬空。
 - **旁路**：`grep -rn merge_entities --include=*.py` ⇒ collector（1662/2525/3787）+ `scripts/llm-radar-mcp-server.py`（142/276/508/518/704），后者无 `_fuzzy_name_dedup`。
 - **卫生**：探针只读 `data/snapshot.json`；`merge_entities` 探针在 tmpdir 运行（其 timestamp/overview 写入走模块级 DATA_DIR，已 checkout 还原）；提交前 `git status` 仅本笔三文件；未 push。
+
+## 2026-11-29 — LLM-RADAR-CL018 采集器实体去重 delta 复审 v1.1 (970b9c9)
+
+- **review者**: Security Reviewer (review profile, L2)
+- **范围**: `[2/6] 设计评审 · delta` — 只核 v1.1 对 RIG-1~4 的修法与 §6 判据；受审件 `documents/solutions/llm-radar-cl018-entity-space-variant-dedup-design-v1.1-20261129.md`；未改源码/测试/data、未 push
+- **Tracking**: DR-1~DR-4（P1 残留）+ DR-5~DR-9（P2）+ SEC-2；findings_open 10
+- **状态**: ⏳ CONDITIONAL PASS — 81/100 (B)（RIG-1 闭环；RIG-2/3/4 残留）
+- **报告**: documents/reviews/llm-radar-cl018-delta-review-v1.1-20261129.md
+- **实现 prompt**: ⬜ 未生成（COND ⇒ 方案 v1.2 复修后再出）
+- **取证口径**: 评审期间他线在同一工作树实施（collector 112+/25−、tests 追加 CL018 段、data 被一轮真实采集改写）⇒ 源码取证固定用 `git show 970b9c9:llm-radar-collector.py`（sha256 d908ddda…，与 HEAD a7895d6 一致），沙箱跑在 tmpdir
+
+### 发现摘要
+
+| # | Severity | Title | Status |
+|---|----------|-------|--------|
+| DR-1 | 🟡 P1 | RIG-2 残留：`_best_date` 取三字段 max + 单一 stale 标志 ⇒ 多字段入站可绕过闸门。沙箱实测 old(hot42/led today-6) + 入站(hot10/led today-10/recent_activity_date today) ⇒ hot 42→10、led today-6→today-10、last_event 回退；**已落盘实现 ba4e215:1932-1947 沿用同一全局判定 ⇒ 缺陷已进入代码** | ⬜ 改逐字段锚 + T11 混合用例（[5/6] 必查） |
+| DR-2 | 🟡 P1 | RIG-3 残留：T5 期望 `{'llms': {...}}`，而 `_fuzzy_name_dedup(items, alias_out)` 无 dim 参数、实测产出扁平 ⇒ 用例必红 | ⬜ T5 改断扁平；嵌套断言移 T9 |
+| DR-3 | 🟡 P1 | RIG-3/Q1-A 残留：v1.1 §2 未写「内层 `normalize` 改调 `_entity_norm_key`」（v1.0 L106 有，复修丢失）⇒ 两处接入只落一处，T2/§3.1 去重层断言不可达 | ⬜ §2.1/§2.3.1 补一句显式替换 |
+| DR-4 | 🟡 P1 | RIG-4 残留：T6a「键分组无重复 + 目标键 ≤1」与方案 §1.3 自身基线（llms 77/g76/dup1、目标键 2 条）矛盾 ⇒ [3/6] 首次跑必红，A1 的 27 passed 不可达 | ⬜ T6a 改规范形（dup ⊆ 目标组，组内 ids ∈ 两态）；合并后恰 1 条留 A3 |
+| DR-5 | 🟡 P2 | A4-1 跨轮比较非不变量（416→423 实测 2 小时漂 7 条），且与「列表去重」在同列表双变体时互斥（当前 0 处） | ⬜ 改同轮 before/after，删「基线 416」 |
+| DR-6 | 🟡 P2 | A4-2 写 `dangling(after)-dangling(before) == set()`，整数差与集合恒不等 | ⬜ 改 `== 0` + 新增悬空集合为空 |
+| DR-7 | 🟡 P2 | T9 对 `tools.related_llms` 无期望；括注「仅当 tools 维存在同键合并才改写」若照字面实现会漏改（字段维度≠宿主维度） | ⬜ 写明按字段映射维度取表；T9 补断言 |
+| DR-8 | 🟡 P2 | OBS-3 的 docstring 描述顺序（NFKC+空白+括号+后缀）与实际（NFKC→括号→空白→后缀）不符 | ⬜ 按 §2.1 表顺序写 |
+| DR-9 | 🟡 P2 | §2.2.4 `id(c)` 身份依赖脆弱；L1855-1856 打印仍用原始 changelog 计数 ⇒ 去重后 stats 与提示语分叉 | ⬜ 显式轮次标记；打印同源 |
+| SEC-2 | 🟡 | SEC-1 的「RIG-2 收窄污染面」承诺依托 RIG-2，DR-1 证明可绕过 ⇒ 外部文本覆盖既有实体事件字段的通道比声明更宽 | ⬜ 随 DR-1 修；R6 表述改逐字段判定 |
+
+### 通过 / 观察
+
+| # | Severity | Title | Status |
+|---|----------|-------|--------|
+| O-1 | 🟢 | **RIG-1 真闭环**：沙箱修前 id=hy4-flash/cl_upd=0/upd_this=1；修后 T8 六条断言全 True（id / changelog / stats 三一致） | 确认 |
+| O-2 | 🟢 | RIG-2 字段清单与实测回退面一致（last_event*/recent_activity*/last_update* 共 9 字段各 129/31/35 条）；通用 `date` 仅在 hotspots（97）且 hotspots 无 `name`（0 条）⇒ 不入名键分支 | 确认 |
+| O-3 | 🟢 | RIG-6/7/8/9 声明类全部落地；MCP 旁路行号复核一致（142/160/172-176/190、/api/submit 506/679/727） | 确认 |
+| O-4 | 🟢 | Δ-1（时间衰减污染绝对热度断言）/ Δ-2（`_write_timestamp` L2022 写仓库根）质量高，与跑测脏 overview/timestamp 实测吻合 | 确认 |
+| O-5 | 🟢 | **Δ-3 订正上轮评审错误**：stats 块实为 L1834-1843（上轮写 L1836-1844），已复核成立 | 确认（自我订正） |
+| O-6 | 🟢 | by-id 分支不动 + OBS-5 裁量正确：实测同 id 回灌旧事件确实回退 hot 42→10，风险真实但与目标路径不同，分开处理合理 | 确认 |
+| O-7 | ⚠️ | 过程：实施已在同一工作树并行推进，与「delta 复审后进 [3/6]」顺序冲突；建议 [5/6] 以 DR-1~4 为必查清单 | 观察 |
+
+### 数据验证要点
+
+- **回归面**：`pytest tests/test_dedup.py tests/test_merge.py -q` ⇒ `15 passed in 0.03s`；跑后脏 `overview.json`/`timestamp.json`，已 checkout 还原。
+- **基线完整性**：HEAD 已漂到 `a7895d6`（data-only auto-push），collector blob sha256 与 `970b9c9` 同为 `d908ddda159c…52236d` ⇒ 锚点有效。
+- **RIG-1**：修前 `id=hy4-flash cl_upd=0 upd_this=1`；§2.2.2 单独生效 ⇒ `id=hunyuan-hy4-flash cl_upd=1`；叠加 §2.2.3 ⇒ T8 六断言 True（hot 42 / led today / total_llms==len）。
+- **DR-1**：混合字段入站 ⇒ hot 10、led today-10、last_event 为更旧值 ⇒ 与 RIG-2 承诺相反。
+- **T10 计数**：同批两条同键到货 ⇒ 现行 `updated_this_period=2`，§2.2.4 (dim,id) 去重后 =1（断言可达）。
+- **T5 形状**：传 `alias_out={}` 实测 `{'hy4-flash': 'hunyuan-hy4-flash'}`，与期望嵌套结构不一致。
+- **活数据两态**：`970b9c9`/`a7895d6` 均 llms 77/g76/dup1（目标键 2 条）；工作树（他线跑过一轮）76/g76/dup0 ⇒ T6a 红绿取决于是否已跑采集。
+- **引用面**：`a7895d6` 实测 refs_total 423（方案基线 416 已过期），9 组 host-field 中「同列表双变体」0 处 ⇒ A4-1 当前成立但前提未写明。
+- **卫生**：探针只读；`merge_entities` 全在 tmpdir + 四个 writer 打桩；未改源码/数据、未 push。

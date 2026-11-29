@@ -538,6 +538,15 @@ review_history:
     findings_open: 10
     tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 设计评审 v1.0 (de8f97e) — 根因/锚点/碰撞复算全部独立复现 (完整五步键全量 52/31/34/77→76, 仅 1 组碰撞=目标对; 合并模拟与 §3/T2 逐字段吻合; 194 名 NFKC 两序 0 漂移); D1/D2/D3 三选 A 同意但各附硬条件; P1×4 = RIG-1 merge_entities 名称命中经 _merge_single 覆盖主 id (沙箱实测 id 翻转为 hy4-flash, D2-A 前提不成立; 连带 changelog 条目被存活过滤静默丢弃而 stats.updated_this_period 仍计数, 同批两条同键时 updated=2) / RIG-2 命中路径绕过 14 天新鲜度且字段无新旧取舍 (hot 45→10, 日期 11-22→11-16) / RIG-3 alias_out 漏入口分支 + hotspots 引用取自抽取原始 id ⇒ 悬空 / RIG-4 T6 在 cron 40 * * * * 重写的活数据上钉 len(llms)==76 属长期假红; P2×5 = RIG-5 A3 简版内联键与实现键不一致 (混元Hy4 flash（预览）) + A4 单 id 无守恒 / RIG-6 键序应 NFKC+去空白前置于去后缀 (智谱ＡＩ vs 智谱AI, 阿里 云\u200b) / RIG-7 去空白引入拼接型碰撞 Llama 3 8B≡Llama38B 未声明 / RIG-8 MCP 旁路 scripts/llm-radar-mcp-server.py:142 未声明 (Q4 待裁) / RIG-9 文档精度 (OBS-2 误称 hunyuan 悬空实为实体存在; R1-R4 非 R1-R5; stats L1836-1844; D2 确定性需留存限定; revert 未交代数据侧); SEC-1 键放宽扩大外部文本覆盖既有实体字段的污染面; 引用面实测 9 个 host-field 组合 416 条 悬空 48, _verify 不查引用完整性; 裁决 v1.1 修 4 项 P1 后 delta 复审再进 3/6'
     report: documents/reviews/llm-radar-cl018-dedup-review-v1.0-20261129.md
+  - date: 2026-11-29
+    reviewer: Security Reviewer
+    review_level: L2
+    verdict: CONDITIONAL_PASS
+    score: 81
+    findings_total: 10
+    findings_open: 10
+    tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 delta 复审 v1.1 (970b9c9) — RIG-1 真闭环 (沙箱修前 id 翻转 hy4-flash + changelog 静默丢弃 0/1; 修后 T8 id/changelog/stats 三一致全过; _merge_single 仅 2 调用点论证成立); RIG-2 残留 DR-1: _best_date 取三字段 max + 单一 stale 标志 ⇒ 多字段入站可绕过 (实测 hot 42->10, last_event_date today-6->today-10, last_event 回退), 字段清单本身与实测回退面一致 (9 字段 129/31/35, hotspots 无 name 不入该分支); RIG-3 残留 DR-2 T5 期望嵌套 llms 与签名 (items, alias_out) 无 dim 参数矛盾 (实测扁平) + DR-3 v1.1 丢了 v1.0 L106 的「内层 normalize 改调 _entity_norm_key」⇒ 两处接入只落一处, T2 不可达; RIG-4 残留 DR-4 T6a 「键无重复 + 目标键 <=1」与方案 §1.3 自身基线 (llms 77/g76/dup1, 目标键 2 条) 矛盾 ⇒ 首次跑必红, A1 27 passed 不可达; P2 DR-5 A4-1 跨轮比较非不变量 (refs 416->423 实测漂 7) 且与列表去重互斥 (当前 0 处) / DR-6 A4-2 整数差 == set() 类型错 / DR-7 T9 tools.related_llms 期望缺失且宿主维度与字段维度未区分 / DR-8 OBS-3 docstring 顺序不符 / DR-9 §2.2.4 id(c) 身份依赖 + L1855 打印计数分叉; SEC-2 SEC-1 的 RIG-2 收窄承诺被 DR-1 打穿; 通过项: RIG-6/7/8/9 声明全落 (MCP 142/160/172-176/190 行号复核一致), Delta-1/Delta-2 质量高, Delta-3 订正上轮评审 stats 行号错误 (实为 L1834-1843); 过程: 他线并行实施 collector 112+/25-, 源码取证固定 970b9c9 blob (sha256 d908ddda); 裁决 v1.2 修 DR-1~4 后 delta 复审 2 轮再进 3/6'
+    report: documents/reviews/llm-radar-cl018-delta-review-v1.1-20261129.md
 # ------------------------------------------------------------------
 # 注记 (2026-09-08 docs@sync): 以下 8 份 review 报告存在但未在 review_history 注册
 # (ops-verify / ops-check / impl-audit 形态, 2026-08-13 ~ 2026-09-04), 本批不补录,
