@@ -2715,6 +2715,10 @@ hotspots 数组中每个元素格式：
         hotspot_status = 'warning' if hotspot_count < 3 else 'info'
         hotspot_value = f'{hotspot_count} 条' if snapshot else 'n/a'
 
+        # P2 (daily-checker 转交 2026-11-29): X 登录判据只读 profile 凭证,
+        # 不探 CDP、不看 Chrome 是否启动 —— 无 Chrome 时 `lr chrome --status` 判不了登录, 当 cp 用会夜里误报。
+        x_login_value, x_login_status = _x_login_check(now)
+
         checks = [
             {'label': '数据日期', 'value': display_time or 'n/a', 'status': freshness},
             {'label': '实体数', 'value': entity_value, 'status': 'info'},
@@ -2723,6 +2727,8 @@ hotspots 数组中每个元素格式：
             {'label': '热点数', 'value': hotspot_value, 'status': hotspot_status},
             # S2: 追加在末尾（既有 5 项的索引语义被 test_status 断言钉住, 勿插队）
             {'label': '外部依赖', 'value': dep_value, 'status': dep_status},
+            # P2: 同样只追加末尾（索引 0..5 保持不动）
+            {'label': 'X 登录', 'value': x_login_value, 'status': x_login_status},
         ]
 
         actions = [
@@ -3241,6 +3247,42 @@ def _chrome_credential(profile):
     else:
         out['detail'] = f'auth_token 在（{host}）'
     return out
+
+
+def _x_login_check(now=None):
+    """(value, status) —— X 登录判据，**只读 profile 凭证**（auth_token 存在性 + 写入时间）。
+
+    不探 CDP、不看 Chrome 是否启动：`lr chrome --status` 在无 Chrome 时判不了登录态，
+    拿它当 checkpoint 会每天夜里误报（daily-checker P2 转交 2026-11-29）。
+    status: ok = 已登录 / warning = 未登录 / info = 读不到 profile（未知，不制造告警）。
+    """
+    try:
+        cred = _chrome_credential(None)             # env TWITTER_PROFILE_DIR 或默认 profile
+    except Exception:                               # noqa: BLE001  判据自身异常不得打死 status
+        return '未知（读不到 profile）', 'info'
+    detail = cred.get('detail') or ''
+    if not cred.get('credential'):
+        if '读 cookie 失败' in detail or '无 Cookies 数据库' in detail:
+            return '未知（读不到 profile）', 'info'
+        return '未登录', 'warning'
+    auth_at = cred.get('auth_at')
+    if not auth_at:
+        return '已登录 · 凭证时间未知', 'ok'
+    try:
+        wrote = datetime.strptime(auth_at, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+    except ValueError:
+        return '已登录', 'ok'
+    ref = now if now is not None else datetime.now()
+    ref = ref.astimezone() if ref.tzinfo else ref.astimezone()
+    age_h = (ref - wrote.astimezone()).total_seconds() / 3600.0
+    age_h = max(age_h, 0.0)                         # 时钟偏移不打出「-0.3h 前」
+    if age_h < 1:
+        age = f'{age_h * 60:.0f}m 前'
+    elif age_h < 48:
+        age = f'{age_h:.1f}h 前'
+    else:
+        age = f'{age_h / 24:.1f}d 前'
+    return f'已登录 · 凭证 {age}', 'ok'
 
 
 def _chrome_status(port, profile):

@@ -20,6 +20,12 @@ EMOJI_RE = re.compile(r'[🟢🟡🔴ℹ️✅❌]')
 NOW = datetime.combine(date.today(), time(16, 0))
 
 
+def _check(result, label):
+    """按 label 取 checks 项 —— 别再写 checks[-1]：末尾会继续追加新判据（P2 的「X 登录」就是第 7 项）。"""
+    return next(c for c in result['checks'] if c['label'] == label)
+
+
+
 def _at(hh, mm=0, days_ago=0):
     return datetime.combine(date.today() - timedelta(days=days_ago), time(hh, mm))
 
@@ -107,7 +113,7 @@ class TestStatusOk:
         c, mod = status_env
         result = _run_status(c, mod)
         labels = [ch['label'] for ch in result['checks']]
-        assert labels == ['数据日期', '实体数', '质量门禁', 'Git 同步', '热点数', '外部依赖']
+        assert labels == ['数据日期', '实体数', '质量门禁', 'Git 同步', '热点数', '外部依赖', 'X 登录']
         # 实体数: 5 providers + 3 people = 8
         entity_check = result['checks'][1]
         assert entity_check['value'] == '8 (5/3/0/0/0)'
@@ -433,7 +439,7 @@ class TestExternalDependencyCheck:
         result = _run_status(c, mod)
         assert result['status'] == 'critical'
         assert result['message'].startswith('DeepSeek 鉴权失败'), result['message']
-        dep = result['checks'][-1]
+        dep = _check(result, '外部依赖')
         assert (dep['label'], dep['value'], dep['status']) == ('外部依赖', 'auth fail', 'critical')
         assert not EMOJI_RE.search(result['message'])
 
@@ -443,7 +449,7 @@ class TestExternalDependencyCheck:
         result = _run_status(c, mod)
         assert result['status'] == 'critical'
         assert 'DEEPSEEK_API_KEY 未配置' in result['message']
-        assert result['checks'][-1]['value'] == 'no key'
+        assert _check(result, '外部依赖')['value'] == 'no key'
 
     def test_missing_key_in_process_is_not_a_fault(self, status_env):
         """判别力反例: daily-checker 用无 key 的最小 env 调 `lr status`, 不得因此判红。
@@ -454,7 +460,7 @@ class TestExternalDependencyCheck:
         c.api_key = ''
         result = _run_status(c, mod)
         assert result['status'] == 'ok', result['message']
-        assert result['checks'][-1] == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
+        assert _check(result, '外部依赖') == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
 
     def test_model_failure_is_warning(self, status_env):
         c, mod = status_env
@@ -462,27 +468,27 @@ class TestExternalDependencyCheck:
         result = _run_status(c, mod)
         assert result['status'] == 'warning'
         assert result['message'].startswith('DeepSeek 模型不可用')
-        assert result['checks'][-1]['status'] == 'warning'
+        assert _check(result, '外部依赖')['status'] == 'warning'
 
     def test_network_failure_is_warning(self, status_env):
         c, mod = status_env
         self._with_error(c, 'network', fails=1)
         result = _run_status(c, mod)
         assert result['status'] == 'warning'
-        assert result['checks'][-1]['value'] == 'network fail'
+        assert _check(result, '外部依赖')['value'] == 'network fail'
 
     def test_non_dependency_kind_keeps_dep_ok(self, status_env):
         """fetch/parse 类失败不冒充「外部依赖」故障（避免把抓取问题说成 key 问题）。"""
         c, mod = status_env
         self._with_error(c, 'fetch', fails=1)
         result = _run_status(c, mod)
-        assert result['checks'][-1] == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
+        assert _check(result, '外部依赖') == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
 
     def test_no_last_error_is_ok(self, status_env):
         """判别力反例: 同一份健康数据里没有 last_error ⇒ 外部依赖 ok、主状态 ok。"""
         c, mod = status_env
         result = _run_status(c, mod)
-        assert result['checks'][-1] == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
+        assert _check(result, '外部依赖') == {'label': '外部依赖', 'value': 'ok', 'status': 'ok'}
         assert result['status'] == 'ok'
 
 
