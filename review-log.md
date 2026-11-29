@@ -1808,43 +1808,48 @@
 - 安全：新增行凭据扫描零命中；`AGENTS.md`/`CLAUDE.md`/`.cli-registry.yaml`/crontab/`_verify()` 未动；`exec 3>&2` 在 `2>&-` 下不硬失败（rc=130、信封 58B 完好）。
 - 收尾：`timestamp.json` / `overview.json` / `data/snapshot.json` 已 `git checkout` 还原；并发他线落下的未跟踪文件 `documents/ops/cl007-cli-interrupt-guard-v1.0-20261103.md` 未纳入本笔。
 
-## 2026-11-29 — LLM-RADAR-CL018 采集器实体去重 设计评审 (de8f97e)
+## 2026-11-29 — LLM-RADAR-CL018 采集器实体去重 设计评审 (de8f97e → 订正)
 
-- **review者**: Security Reviewer (review profile)
-- **范围**: `[2/6] 设计评审` — 只读评审 `documents/solutions/llm-radar-cl018-entity-space-variant-dedup-design-v1.0-20261129.md` (v1.0, 270 行)；需求源 `cache/draft/TODO-20261129.md:10`；未改源码/数据、未 push
-- **Tracking**: RIG-1 MCP 旁路 / RIG-2 alias_out 漏入口 / RIG-3 T6 活数据假红 / RIG-4 键顺序 NFKC 后置 / RIG-5 引用重映射作用域 / RIG-6 文档精度 / SEC-1 污染面未声明；待确认 Q4；findings_open 7
-- **状态**: ⏳ CONDITIONAL PASS — 82/100 (B)
+- **review者**: Security Reviewer (review profile, L2)
+- **范围**: `[2/6] 设计评审` — 只读 `documents/solutions/llm-radar-cl018-entity-space-variant-dedup-design-v1.0-20261129.md`（v1.0 / 270 行 / `de8f97e`）；需求源 `cache/draft/TODO-20261129.md:10`；未改源码/数据、未 push
+- **Tracking**: RIG-1~RIG-4（P1）×4 + RIG-5~RIG-9（P2）×5 + SEC-1；待确认 Q4；findings_open 10
+- **状态**: ⏳ CONDITIONAL PASS — 77/100 (B)（v1.1 修 4 项 P1 后 delta 复审）
 - **报告**: documents/reviews/llm-radar-cl018-dedup-review-v1.0-20261129.md
-- **实现 prompt**: ⬜ 未生成（COND ⇒ 待方案 v1.1 + delta 复审通过后再出）
+- **实现 prompt**: ⬜ 未生成（COND ⇒ 方案 v1.1 + delta 复审通过后再出）
+- **订正说明**: 本条覆盖同一步骤前一进程的 82/100 条目。本轮真跑 `merge_entities`（tmpdir 沙箱）发现 **D2-A「保先出现 id」在设计所依赖的入口路径不成立**（`_merge_single` 覆盖 `id`），据此下修方案正确性并新增 RIG-1/RIG-2；键碰撞、合并模拟、引用盘点等既有数字全部复现。
 
 ### 发现摘要
 
 | # | Severity | Title | Status |
 |---|----------|-------|--------|
-| RIG-1 | 🟡 | 第二条写路径 `scripts/llm-radar-mcp-server.py:142 merge_entities` 按原始 name 精确匹配、无 `_fuzzy_name_dedup` 兜底、直接写 SNAPSHOT_PATH，经 `POST /api/submit` 暴露（`:506-518`）；方案未声明 ⇒ 去重保证有旁路（crontab/registry 无该脚本 ⇒ 非定时路径） | ⬜ v1.1 增旁路声明 + OBS，按 Q4 裁定 |
-| RIG-2 | 🟡 | `alias_out` 收集点只覆盖 `_fuzzy_name_dedup`；D1-A 下入口 `:1706-1713` 名称匹配同样丢弃 `item_id`（`existing[old['id']]=updated`）⇒ 新到货重复实体的引用悬空；A4 只测单一字面 id 证不了该类 | ⬜ v1.1 两处合并点同写 alias；A4 改「悬空总数不增」 |
-| RIG-3 | 🟡 | T6 断言 `len(llms)==76` 钉在 cron `:40` 每小时重写的活数据上 ⇒ 下次采集必红，且 AGENTS.md 以 pytest 为提交门禁 ⇒ 长期假红 | ⬜ T6 改不变式（键集合无重复 + stats 一致 + 目标对已归并），条数断言移 frozen fixture |
-| RIG-4 | 🟡 | 键顺序把 NFKC 排在去后缀之后 ⇒ 全角后缀静默漏归并（实测 `智谱ＡＩ`→`智谱ai` vs `智谱AI`→`智谱`，不合并）；NFKC 前置后两者均 `智谱`，且 194 个真实名两序 **0 漂移** | ⬜ §2.1 改序 NFKC→去括号→去空白→去后缀→lower + 全角后缀用例 |
-| RIG-5 | 🟡 | 引用重映射作用域未量化：`related_*` 实挂 9 个 host/field 组合共 416 条（悬空 48），去重循环 `:1765-1773` 不含 hotspots；alias 表未要求按维度隔离 | ⬜ §2.3 写死五维全扫 + 维度隔离；A4 加「各维引用总数守恒」 |
-| RIG-6 | 🟡 | D2-A「确定性最强」过强（留存 >100 触发 sort 可换序，当前四维均 <100 未触发）；回退只写 `git revert`，未交代数据侧须走 `data/history`/`data/archive` | ⬜ 文档限定语 + 回退补数据路径 |
-| SEC-1 | 🟡 | 键放宽后外部文本（网页/X 抽取的 name）更易命中既有实体，`_fuzzy_name_dedup` 对非空字段**无条件覆盖**（实测 name 被后到货原文覆盖）⇒ 展示字段污染面变宽而未声明；附带既存面：`/api/submit` CORS `*` + 单一 api_key | ⬜ 方案增安全声明；可选收紧「跨 provider 只并 id 不覆盖描述字段」另行立项 |
+| RIG-1 | 🟡 P1 | 入口名称命中经 `_merge_single`（L1870-1878，只跳 `updated_at`）覆盖主 id，L1763 丢弃字典键 ⇒ 实测 id 翻转为 `hy4-flash`，与 §3/T2 相反；连带 changelog 条目被存活过滤静默丢弃而 `stats.updated_this_period` 仍计数（实测 changelog 0 / updated 1）；同批两条同键到货时 `updated_this_period=2` | ⬜ 合并后强制 `updated['id']=old['id']` + T8 |
+| RIG-2 | 🟡 P1 | 命中路径绕过 L1731-1746 的 14 天新鲜度过滤，且 `_merge_single` 对非空字段无新旧取舍（实测 hot 45→10、`last_event_date` 11-22→11-16）；D1-A 使该路径成为主路径 | ⬜ 入站更旧则不覆盖热度/日期 + 用例 |
+| RIG-3 | 🟡 P1 | `alias_out` 只由 `_fuzzy_name_dedup` 写；入口分支（L1714-1719）丢弃 `item_id` 且无 alias 记录，而 hotspot `related_llms` 用抽取原始 id ⇒ 新到货变体引用悬空；A4 只查单一 `hy4-flash` | ⬜ 两处合并点共用 alias；A4 改守恒判据 |
+| RIG-4 | 🟡 P1 | T6 断言 `len(llms)==76` 钉在 cron `40 * * * *` 每小时重写的活数据上，AGENTS.md §13.1 又以 pytest 为提交门禁 ⇒ 长期假红 | ⬜ T6 改不变式（键无重复 + stats 一致 + 目标键 1 条），条数断言移 frozen fixture |
+| RIG-5 | 🟡 P2 | A3 内联键是简版（缺去括号/去后缀），与实现键不一致（`混元Hy4 flash（预览）`：`混元hy4flash` vs `混元hy4flash(预览)`）、`≤76` 不可证伪；A4 单 id 且无守恒 | ⬜ A3 调用实现键；A1/A2 与 T6 分离 |
+| RIG-6 | 🟡 P2 | 键序把 NFKC/去空白排在去后缀之后 ⇒ 全角后缀与零宽尾字符漏归并（`智谱ＡＩ` vs `智谱AI`；`阿里 云\u200b`）；194 名两序 0 漂移 ⇒ 零回归 | ⬜ 改序 NFKC→去括号→去空白→去后缀→lower + 全角用例 |
+| RIG-7 | 🟡 P2 | 删除全部空白引入**拼接型碰撞**（`Llama 3 8B` ≡ `Llama38B`），风险表未声明、T4 未钉；现行数据 0 命中 | ⬜ §7 增行 + 反向用例 |
+| RIG-8 | 🟡 P2 | MCP 旁路 `scripts/llm-radar-mcp-server.py:142 merge_entities` 按 name 精确匹配、无尾部去重、自生成 id，经 `POST /api/submit` 暴露；crontab/registry 无该脚本（非调度路径） | ⬜ 旁路声明 + OBS-4；Q4 裁定（推荐登记） |
+| RIG-9 | 🟡 P2 | 文档精度：OBS-2 误称 `hunyuan` 3 处无对应实体（实测 `id=hunyuan` 存在；悬空仅 `hunyuan-hy4` 1 处）/ 风险表实为 R1-R4 / stats 行号 L1836-1844 / D2 确定性需留存排序限定 / revert 未交代数据侧 / §2.1「类方法」措辞 | ⬜ 逐条改写 |
+| SEC-1 | 🟡 | 键放宽使外部文本更易命中既有实体，`_merge_single`（L1873-1877）与 `_fuzzy_name_dedup`（L2317-2324）对非空字段无条件覆盖（含 name/描述）⇒ 污染面变宽未声明；建议修 RIG-2 的日期取舍同时收窄 | ⬜ 方案增安全声明；跨 provider 只并 id 另立项 |
 
 ### 通过 / 观察
 
 | # | Severity | Title | Status |
 |---|----------|-------|--------|
-| O-1 | 🟢 | 根因判定正确、方向正确：单源 `_entity_norm_key` + 两处接入 + 空键守卫，与需求书三要素逐字对应 | 确认 |
-| O-2 | 🟢 | 空键隐患实证：现行实现对两条 `name=""` 会并成 1 条（探针 len=1, score 取 20）⇒ T7 有效钉子 | 确认 |
-| O-3 | 🟢 | 归并后 name 保留后到货原文空白（实测 `" OpenAI "` 覆盖 `"OpenAI"`）⇒ 建议合并时 `strip()`（1 行） | 随手项 |
-| O-4 | 🟢 | 行号锚点零漂移：1684/1706-1713/1769/2250/2265/1834 逐条吻合 | 确认 |
-| O-5 | 🟢 | 无新增依赖（`unicodedata` stdlib）；既有 15 例基线计数与方案一致 | 确认 |
-| O-6 | 🟢 | 前端 `chip()`/`esc()`（`index.html:533-537`）已转义 ⇒ 归并改写 name 无 XSS 回归 | 确认 |
+| O-1 | 🟢 | 根因成立且定位准确：`normalize`（L2265-2273）只有 `strip()`、无 NFKC，与内层 docstring L2266「去空格」不一致；6 处锚点仅 stats 行号偏 2 行 | 确认 |
+| O-2 | 🟢 | 键碰撞可复现：完整五步键全量 52/31/34/77→76，仅 1 组碰撞=目标对（比 A3 简版键更强的判据） | 确认 |
+| O-3 | 🟢 | 合并模拟与 §3/T2 逐字段吻合（id/hot 45/温热/2026-11-22/url/tier/provider/capabilities）；邻接 `混元Hy4` 键 `混元hy4` 保持独立 | 确认 |
+| O-4 | 🟢 | 空键隐患实证：两条 `name=""` 现行并成 1 条（丢掉 `empty-b`）⇒ T7 必要；需补「两条都存活」断言 | 确认 |
+| O-5 | 🟢 | 范围守界：未动前端/调度/保留窗口/`_verify()` 阈值；OBS-1/OBS-3 挂账合理；无新增依赖 | 确认 |
+| O-6 | 🟢 | 既有回归面 15 例全绿（`15 passed in 0.03s`）；`_verify()` 不查引用完整性 ⇒ 悬空引用只能靠判据兜 | 确认 |
 
 ### 数据验证要点
 
-- **碰撞复算（完整键，强于方案 §6-A3 简化键）**：现行 `data/snapshot.json` 194 实体（52/31/34/77）按键分组 ⇒ 仅 1 组碰撞 `混元hy4flash`，与方案 §0 一致；无额外误合并。
-- **合并规则探针**：把目标对 name 强制等同后跑**现行** `_fuzzy_name_dedup` ⇒ `len=1`、`id=hunyuan-hy4-flash`、`hot_score=45`、`hot_level=温热`、`last_event_date=2026-11-22`、`tier=轻量`、`provider_id=tencent`、`capabilities=[轻量推理,低成本]`，与 §3/T2 逐字段吻合 ⇒ 规则侧已验证，name 差异纯由键引入。
-- **键顺序对照**：`智谱ＡＩ`/`智谱AI`/`阿里 云`/`腾讯　云`/`Open  AI` 五例两序差异仅全角后缀一例；194 个真实名两序键完全一致（0 漂移）⇒ RIG-4 调整零风险。
-- **引用面盘点**：hotspots×4（86/73/110/16，悬空 7/12/5/1）+ llms.related_people 47/11 + people.related_llms 17/3 / related_providers 31/2 + tools.related_llms 10/5 / related_providers 26/2；合计 416 条、悬空 48；`hunyuan`×3 与 `hunyuan-hy4`×1 属方案 OBS-2 已声明既存项。
-- **旁路**：`grep -rn merge_entities --include=*.py` ⇒ collector（1662/2525/3787）+ `scripts/llm-radar-mcp-server.py`（142/276/508/518/704）；后者无 `_fuzzy_name_dedup` 调用。
-- **卫生**：全程只读（json.load / importlib / 内存探针），`git status --short` 空，`data/*` 未改动；解释器 `py3.12`。
+- **碰撞复算**：完整五步键对现行 194 实体分组 ⇒ providers 52/0 dup、people 31/0、tools 34/0、llms 77→76 且唯一 dup 组 `混元hy4flash`；与方案 §0 一致。
+- **合并规则**：设计键 + 现行合并循环 ⇒ `len=1`、`id=hunyuan-hy4-flash`、`hot 45`、`温热`、`2026-11-22`、`capabilities=[轻量推理,低成本]`，与 §3/T2 一致；`name` 由后到货覆盖（`混元 Hy4 flash`）。
+- **真跑 `merge_entities`（tmpdir 沙箱）**：入口名称命中后 `id` 变 `hy4-flash`、`hot 45→10`、`led 11-22→11-16`、`changelog` 被过滤为空而 `updated_this_period=1`；同批两条同键到货终态 1 条但 `updated_this_period=2`。
+- **键序**：`智谱ＡＩ` 设计序 `智谱ai` vs 前置 NFKC `智谱`（`智谱AI` 设计序即 `智谱`）⇒ 分裂；`阿里 云\u200b` 设计序 `阿里云` vs 前置 `阿里`；194 名两序 0 漂移。
+- **引用面**：9 个 host-field 组合共 416 条 `related_*`、悬空 48（hotspots 86/73/110/16 → 7/12/5/1；llms.related_people 47/11；people 17/3、31/2；tools 10/5、26/2）；方案 §2.3 三行引用现场全对；`hunyuan`×3 并非悬空。
+- **旁路**：`grep -rn merge_entities --include=*.py` ⇒ collector（1662/2525/3787）+ `scripts/llm-radar-mcp-server.py`（142/276/508/518/704），后者无 `_fuzzy_name_dedup`。
+- **卫生**：探针只读 `data/snapshot.json`；`merge_entities` 探针在 tmpdir 运行（其 timestamp/overview 写入走模块级 DATA_DIR，已 checkout 还原）；提交前 `git status` 仅本笔三文件；未 push。

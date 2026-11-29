@@ -533,10 +533,10 @@ review_history:
     reviewer: Security Reviewer
     review_level: L2
     verdict: CONDITIONAL_PASS
-    score: 82
-    findings_total: 7
-    findings_open: 7
-    tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 设计评审 v1.0 (de8f97e) — 根因/行号/碰撞复算全部独立复核通过 (完整键全量扫描仅 1 组碰撞=目标对; 合并规则探针产出与 §3/T2 逐字段吻合); D1/D2/D3 三选 A 同意; 🟡 RIG-1 MCP 旁路 scripts/llm-radar-mcp-server.py:142 自建合并按 name 精确匹配且无尾部去重, 方案未声明 / RIG-2 alias_out 漏入口 1706-1713 分支导致新到货重复实体引用悬空, A4 只测单一 id / RIG-3 T6 在 cron 每小时重写的活数据上钉 len(llms)==76 属长期假红 / RIG-4 NFKC 排在去后缀之后致全角后缀漏归并 (智谱ＡＩ 实例, 194 名两序 0 漂移) / RIG-5 引用重映射作用域未量化 (related_ 实挂 9 个 host-field 组合共 416 条, 悬空 48) 且未要求按维度隔离; RIG-6 文档精度 (D2 确定性过强 + 回退未交代数据侧); SEC-1 键放宽后外部文本覆盖既有实体字段的污染面变宽而未声明; 待确认 Q4 = MCP 旁路本回路修或登记 OBS; 建议方案 v1.1 后做 delta 复审再进 3/6'
+    score: 77
+    findings_total: 10
+    findings_open: 10
+    tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 设计评审 v1.0 (de8f97e) — 根因/锚点/碰撞复算全部独立复现 (完整五步键全量 52/31/34/77→76, 仅 1 组碰撞=目标对; 合并模拟与 §3/T2 逐字段吻合; 194 名 NFKC 两序 0 漂移); D1/D2/D3 三选 A 同意但各附硬条件; P1×4 = RIG-1 merge_entities 名称命中经 _merge_single 覆盖主 id (沙箱实测 id 翻转为 hy4-flash, D2-A 前提不成立; 连带 changelog 条目被存活过滤静默丢弃而 stats.updated_this_period 仍计数, 同批两条同键时 updated=2) / RIG-2 命中路径绕过 14 天新鲜度且字段无新旧取舍 (hot 45→10, 日期 11-22→11-16) / RIG-3 alias_out 漏入口分支 + hotspots 引用取自抽取原始 id ⇒ 悬空 / RIG-4 T6 在 cron 40 * * * * 重写的活数据上钉 len(llms)==76 属长期假红; P2×5 = RIG-5 A3 简版内联键与实现键不一致 (混元Hy4 flash（预览）) + A4 单 id 无守恒 / RIG-6 键序应 NFKC+去空白前置于去后缀 (智谱ＡＩ vs 智谱AI, 阿里 云\u200b) / RIG-7 去空白引入拼接型碰撞 Llama 3 8B≡Llama38B 未声明 / RIG-8 MCP 旁路 scripts/llm-radar-mcp-server.py:142 未声明 (Q4 待裁) / RIG-9 文档精度 (OBS-2 误称 hunyuan 悬空实为实体存在; R1-R4 非 R1-R5; stats L1836-1844; D2 确定性需留存限定; revert 未交代数据侧); SEC-1 键放宽扩大外部文本覆盖既有实体字段的污染面; 引用面实测 9 个 host-field 组合 416 条 悬空 48, _verify 不查引用完整性; 裁决 v1.1 修 4 项 P1 后 delta 复审再进 3/6'
     report: documents/reviews/llm-radar-cl018-dedup-review-v1.0-20261129.md
 # ------------------------------------------------------------------
 # 注记 (2026-09-08 docs@sync): 以下 8 份 review 报告存在但未在 review_history 注册
