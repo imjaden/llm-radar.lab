@@ -1,12 +1,13 @@
 # TODO-HANDOFF — llm-radar CL007 后续待执行清单
-<!-- generated: 2026-11-29 · source: cache/draft/TODO-20261129.md · sha256:01b001b6 -->
-> 派生: 待执行 **1** 条 · 最近闭环 **CL21** · 差异知会 无（未找到含「差异知会」的设计文档）
+<!-- generated: 2026-11-29 · source: cache/draft/TODO-20261129.md · sha256:097a2e08 -->
+> 派生: 待执行 **2** 条 · 最近闭环 **CL22** · 差异知会 无（未找到含「差异知会」的设计文档）
 > （本行由 `hm loop entry-page` 自动统计，人工段勿复述这些数字；`hm check handoff` 校验人工段声明与实数一致）
 ## 一、已登记待执行（来源: live draft cache/draft/TODO-20261129.md）
 
 | 编号 | 标题 | 状态（派生摘要·全文见 draft） | kind | priority | 方案文档 |
 |:--|:--|:--|:--|:--|:--|
 | LLM-RADAR-CL021 | chromedriver 跟随 Chrome 自更新 | READY | queued | - | llm-radar-cl021-chromedriver-drift-design-v1.0-20261129.md |
+| LLM-RADAR-CL022 | 文档 frontmatter 存量缺键 12 条 | READY | queued | - | - |
 <!-- generated end -->
 
 > 交接时间：2026-11-03 19:00 CST · 交接人：ops 会话 · 目标仓：`~/CodeSpace/llm-radar.lab`（main）
