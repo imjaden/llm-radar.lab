@@ -161,6 +161,34 @@ class TestCL018MergeLayer:
                                                        'last_event': '更旧事件'}]})
         ent2 = out2['llms'][0]
         assert ent2['id'] == 'hunyuan-hy4-flash'
-        assert ent2['hot_score'] >= 51 - 5, '入站更旧不得回退热度'
+        assert ent2['hot_score'] > 45, '入站更旧不得回退热度'
         assert ent2['last_event_date'] == today
         assert ent2['last_event'] == '新事件'
+
+
+    def test_mixed_field_inbound_cannot_bypass_stale_gate(self, temp_snapshot, monkeypatch):
+        """T11b（DR-1）：入站用一个更新的 recent_activity_date 抬起全局 max，
+        仍不得把更旧的 last_event*/hot_score 写回；而 recent_activity 组应按新值进入。"""
+        import datetime
+        _isolate(monkeypatch, temp_snapshot)
+        today = datetime.date.today()
+        d6 = (today - datetime.timedelta(days=6)).isoformat()
+        d10 = (today - datetime.timedelta(days=10)).isoformat()
+        _seed(temp_snapshot, {'llms': [{'id': 'hunyuan-hy4-flash', 'name': '混元Hy4 flash',
+                                        'hot_score': 42, 'hot_level': '温热',
+                                        'last_event_date': d6, 'last_event': '旧事件A'}],
+                              'changelog': [], 'stats': {}})
+        out = temp_snapshot.merge_entities({'llms': [{'id': 'hy4-flash', 'name': '混元 Hy4 flash',
+                                                      'hot_score': 10, 'last_event_date': d10,
+                                                      'last_event': '更旧事件B',
+                                                      'recent_activity_date': today.isoformat(),
+                                                      'recent_activity': '今日动态'}]})
+        ent = out['llms'][0]
+        assert ent['id'] == 'hunyuan-hy4-flash'
+        # 42 会随后被 _apply_time_decay 衰减（约 36），但绝不该落成入站值 10
+        assert ent['hot_score'] > 20, f'热度被更旧入站拉低: {ent["hot_score"]}'
+        assert ent['last_event_date'] == d6
+        assert ent['last_event'] == '旧事件A'
+        # 该组自带更新的锚 ⇒ 正常覆盖
+        assert ent['recent_activity_date'] == today.isoformat()
+        assert ent['recent_activity'] == '今日动态'

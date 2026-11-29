@@ -1929,21 +1929,45 @@ hotspots 数组中每个元素格式：
         return max([(entity.get(k) or '')[:10] for k in
                     ('last_event_date', 'recent_activity_date', 'last_update_date')] + [''])
 
-    def _merge_single_prefer_newer(self, old, new):
-        """名键命中分支的合并：入站更旧时**不回退**热度与事件字段（CL018 RIG-2）。
+    # CL018 RIG-2 / DR-1：事件字段按「组」定新旧锚（逐组判定，不是全局一个 stale 闸）
+    #   hot_* / last_event*        ← 锚 last_event_date（该字段缺失时才退到三字段 max）
+    #   recent_activity*           ← 锚 recent_activity_date
+    #   last_update*               ← 锚 last_update_date
+    _MERGE_FIELD_GROUPS = (
+        (('hot_score', 'hot_level'), 'last_event_date'),
+        (('last_event', 'last_event_url', 'last_event_date'), 'last_event_date'),
+        (('recent_activity', 'recent_activity_url', 'recent_activity_date'), 'recent_activity_date'),
+        (('last_update', 'last_update_url', 'last_update_date'), 'last_update_date'),
+    )
 
-        只用于「不同 id、同归一键」的入口合并；同 id 分支保持原有无条件覆盖语义（OBS-5）。
+    @classmethod
+    def _merge_anchor(cls, entity, anchor_key):
+        """取某组的新旧锚；last_event_date 缺失时退到三字段 max（其余组只用自身字段）。"""
+        v = (entity.get(anchor_key) or '')[:10]
+        if not v and anchor_key == 'last_event_date':
+            v = cls._best_event_date(entity)
+        return v
+
+    def _merge_single_prefer_newer(self, old, new):
+        """名键命中分支的合并：**逐组**判定新旧，入站更旧的那一组不回退（CL018 RIG-2 / DR-1）。
+
+        为什么不能用一个全局 stale 标志：入站只要带一个更新的 `recent_activity_date`，
+        就能把更旧的 `last_event*` / `hot_score` 一起写回既有实体（DR-1 实测路径）。
+        入站缺锚 ⇒ 保守视为更旧（旧值有锚时）；两组都没有锚时保持 `_merge_single` 的覆盖结果。
+        只用于「不同 id、同归一键」的入口合并；同 id 分支保持原语义（OBS-5）。
         """
         merged = self._merge_single(old, new)
-        o_date, i_date = self._best_event_date(old), self._best_event_date(new)
-        if i_date and o_date and i_date < o_date:
-            for k in ('hot_score', 'hot_level', 'last_event', 'last_event_url', 'last_event_date',
-                      'recent_activity', 'recent_activity_url', 'recent_activity_date',
-                      'last_update', 'last_update_url', 'last_update_date'):
-                if k in old:
-                    merged[k] = old[k]
-                else:
-                    merged.pop(k, None)
+        for fields, anchor_key in self._MERGE_FIELD_GROUPS:
+            o_anchor = self._merge_anchor(old, anchor_key)
+            i_anchor = self._merge_anchor(new, anchor_key)
+            if not o_anchor and not i_anchor:
+                continue                                  # 无锚可比：沿用覆盖结果
+            if not i_anchor or (o_anchor and i_anchor < o_anchor):
+                for k in fields:                          # 入站更旧/无锚 ⇒ 整组退回旧值
+                    if k in old:
+                        merged[k] = old[k]
+                    else:
+                        merged.pop(k, None)
         return merged
 
     def _apply_time_decay(self, item):
