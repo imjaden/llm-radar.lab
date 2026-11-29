@@ -149,6 +149,24 @@ class TestStatusSplitsJudgments:
         assert mod._cmd_chrome(['--status', '--port', '19986', '--profile', str(prof)]) == 0
 
 
+class TestStatusNetworkBudget:
+    def test_status_probe_budget_is_at_least_3s(self, tmp_path, monkeypatch):
+        """状态页的网络行不能卡在 2.0s 边界: 实测「直连 timeout 2.0s + 经代理 200 @2.19s」
+        会让 --status 自相矛盾地报「不可达」（2026-11-29 真机）。预算钉死 ≥3s。"""
+        prof = make_profile(tmp_path, [('auth_token', '.x.com', _chrome_us(FUTURE), _chrome_us(WRITTEN))])
+        mod = _mod()
+        seen = {}
+
+        def fake_probe(timeout=0):
+            seen['timeout'] = timeout
+            return {'ok': True, 'class': 'http_ok', 'elapsed': 0.3, 'via': 'proxy'}
+
+        monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
+        monkeypatch.setattr(mod, '_x_probe_only', fake_probe)
+        assert mod._cmd_chrome(['--status', '--json', '--port', '19985', '--profile', str(prof)]) == 0
+        assert seen['timeout'] >= 3.0, f'--status 探测预算应 ≥3s, 实际 {seen["timeout"]}'
+
+
 class TestChromeHelpShortCircuit:
     @pytest.mark.parametrize('flag', ['--help', '-h', 'HELP'])
     def test_help_prints_usage_without_launching(self, flag, monkeypatch, capsys):

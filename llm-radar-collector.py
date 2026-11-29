@@ -3307,7 +3307,7 @@ def _x_network_gate(ensure=True, probe_timeout=None, retry_timeout=None):
     return False, f'网络: x.com 经代理仍不可达 ({cls}, {cost:.1f}s)', res
 
 
-def _x_probe_only(timeout=2.0):
+def _x_probe_only(timeout=3.0):
     """只探测不动环境（`--status` 用: 状态查询必须有零副作用）。"""
     if _flclash_probe_best is None:
         return {'ok': None, 'class': 'probe_error', 'elapsed': 0.0, 'detail': 'flclash_proxy 未加载',
@@ -3351,7 +3351,9 @@ def _cmd_chrome(args):
     if '--status' in args:
         res = _chrome_status(port, profile)
         # 网络行只探测（零副作用）: `--status` 不得顺手拉起代理
-        probe = _x_probe_only(timeout=2.0)
+        # 预算 3s: 实测「直连 timeout 2.0s + 经 FlClash 200 @2.19s」会卡在 2.0s 边界上,
+        # 状态页因此自相矛盾地报「不可达」（2026-11-29 实测）。加 1s 让慢链路读数与事实一致。
+        probe = _x_probe_only(timeout=3.0)
         res['network'] = {'ok': probe.get('ok'), 'via': probe.get('via'),
                           'class': probe.get('class'),
                           'elapsed': round(probe.get('elapsed') or 0.0, 2)}
