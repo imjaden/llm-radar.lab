@@ -363,6 +363,10 @@ class LLMRadarCollector:
         # 本轮失败的结构化留痕: {'kind','at','detail'}；run() 开头清空，_observe 落 metrics。
         # 目的: 401 / 400 model / 超时 / 解析失败不再坍缩成同一个 consecutive_fails 标量。
         self._last_error = None
+        # CL021: 本轮结局 'ok'|'skip'|'fail'|'driver_blocked'，供 main() 映射 rc（方案 §7.5）
+        self._run_outcome = None
+        # CL021: _driver_gate() 结果缓存 —— P1(run) / P2(fetch_all) 同轮只探测一次（约 0.66s）
+        self._driver_gate_result = None
 
     def _load_api_key(self):
         """从环境变量加载 DeepSeek API key"""
@@ -375,8 +379,9 @@ class LLMRadarCollector:
 
     # ===== 失败分类留痕（S1）=====
     # 只回答「哪一类外部依赖失效」，不做重试/降级决策（重试策略仍由各调用点负责）。
+    # CL021: `driver_version_mismatch` = Chrome 与 chromedriver 主版本不一致（环境类故障, 由 _driver_gate 判定）。
     _ERR_KINDS = ('auth', 'auth_missing', 'model', 'quota', 'network', 'parse', 'empty',
-                  'fetch', 'merge', 'other')
+                  'fetch', 'merge', 'driver_version_mismatch', 'other')
 
     @staticmethod
     def _classify_llm_error(exc):
@@ -1004,16 +1009,35 @@ class LLMRadarCollector:
 
     # ===== Fetch =====
 
-    @staticmethod
-    def _resolve_chrome_binary():
-        import os, shutil, sys as _sys
-        if _sys.platform == "darwin":
-            p = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-            return p if os.path.exists(p) else None
-        for name in ["google-chrome", "google-chrome-stable", "chromium-browser", "chromium"]:
+    @classmethod
+    def _chrome_candidates(cls):
+        """本机 Chrome 二进制候选序（§7.6 不变量: 判定用的版本 与 真正启动的 binary 必须同源）。"""
+        if sys.platform == "darwin":
+            return ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+        out = []
+        for name in ("google-chrome", "google-chrome-stable", "chromium-browser", "chromium"):
             found = shutil.which(name)
-            if found: return found
+            if found:
+                out.append(found)
+        return out
+
+    @classmethod
+    def _resolve_chrome_binary(cls):
+        for p in cls._chrome_candidates():
+            if os.path.exists(p):
+                return p
         return None
+
+    @staticmethod
+    def _probe_version_text(path, timeout=15):
+        """跑 `<path> --version`，返回 stdout+stderr 文本（任何异常/缺文件 → None）。"""
+        try:
+            if not path or not os.path.exists(path):
+                return None
+            r = subprocess.run([str(path), '--version'], capture_output=True, text=True, timeout=timeout)
+        except Exception:
+            return None
+        return ((r.stdout or '') + (r.stderr or '')).strip() or None
 
     @staticmethod
     def _driver_major_version(path):
@@ -1036,70 +1060,145 @@ class LLMRadarCollector:
         return int(m.group(1)) if m else None
 
     @classmethod
-    def _chrome_major_version(cls):
-        """本机 Chrome 主版本号（取不到 → None）。"""
-        candidates = []
-        darwin_bin = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-        candidates.append(darwin_bin)
-        for name in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'):
-            found = shutil.which(name)
-            if found:
-                candidates.append(found)
-        for exe in candidates:
-            try:
-                if not os.path.exists(exe):
-                    continue
-                r = subprocess.run([exe, '--version'], capture_output=True, text=True, timeout=15)
-            except Exception:
-                continue
-            m = re.search(r'(\d+)\.', (r.stdout or '') + (r.stderr or ''))
+    def _chrome_full_version(cls):
+        """本机 Chrome 的四段版本号（`Google Chrome 158.0.8127.36` → '158.0.8127.36'；取不到 → None）。"""
+        for exe in cls._chrome_candidates():
+            m = re.search(r'(\d+(?:\.\d+){1,3})', cls._probe_version_text(exe) or '')
             if m:
-                return int(m.group(1))
+                return m.group(1)
         return None
 
     @classmethod
-    def _resolve_chromedriver(cls):
-        """解析可用的 chromedriver **可执行文件**（逐个实跑 --version 验明正身, 按 Chrome 主版本优选）。
+    def _chrome_major_version(cls):
+        """本机 Chrome 主版本号（取不到 → None）。与 _resolve_chrome_binary 同候选序（§7.6）。"""
+        full = cls._chrome_full_version()
+        return int(full.split('.')[0]) if full else None
 
-        只信 `shutil.which("chromedriver")` 会被同名 CLI wrapper 顶掉（2026-10-09 qbitai 降级根因）,
-        故候选顺序: $CHROMEDRIVER(_PATH) → wdm 缓存(新→旧) → PATH, 再用 --version 过滤 + 主版本匹配。
+    @classmethod
+    def _chromedriver_candidates(cls):
+        """chromedriver 候选序（CL021 §7.1）: $CHROMEDRIVER(_PATH) → STABLE → ~/.wdm(新→旧) → PATH。
+
+        STABLE = 守卫 `scripts/chromedriver_bootstrap.py` 写入的稳定指针（manager 已校验过的路径），
+        插在环境变量之后、wdm 之前：**显式指定仍排第一**（优先级不变），同时让「守卫已装好但
+        `lr` 入口没注入 $CHROMEDRIVER」的情况直接自愈（正是一次漂移事故的断点）。
+        返回 [(path, source)]，source ∈ env / stable / wdm / path。
         """
         candidates = []
         for env_key in ('CHROMEDRIVER', 'CHROMEDRIVER_PATH'):
             if os.environ.get(env_key):
-                candidates.append(os.environ[env_key])
+                candidates.append((os.environ[env_key], 'env'))
+        stable = (Path.home() / 'Library' / 'Application Support' / 'llm-radar'
+                  / 'chromedriver' / 'chromedriver')
+        if stable.exists():
+            candidates.append((str(stable), 'stable'))
         wdm = Path.home() / '.wdm' / 'drivers' / 'chromedriver'
         if wdm.is_dir():
             def _ver_key(p):
                 m = re.search(r'/(\d+)\.(\d+)\.(\d+)\.(\d+)/', str(p))
                 return tuple(int(x) for x in m.groups()) if m else (0, 0, 0, 0)
-            candidates.extend(sorted((str(p) for p in wdm.glob('*/*/chromedriver-*/chromedriver')),
+            candidates.extend((str(p), 'wdm') for p in
+                              sorted(wdm.glob('*/*/chromedriver-*/chromedriver'),
                                      key=_ver_key, reverse=True))
         found = shutil.which('chromedriver')
         if found:
-            candidates.append(found)
+            candidates.append((found, 'path'))
+        return candidates
 
+    @classmethod
+    def _probe_chromedriver(cls, warn_on_mismatch=True):
+        """→ (path, source, major) | (None, None, None)。
+
+        逐个实跑 --version 验明正身（拒同名 CLI wrapper），按 Chrome 主版本优选；全不匹配取首项。
+        """
         probed, seen = [], set()
-        for c in candidates:
+        for c, src in cls._chromedriver_candidates():
             real = os.path.realpath(c)
             if real in seen:
                 continue
             seen.add(real)
             major = cls._driver_major_version(c)
             if major:
-                probed.append((major, c))
+                probed.append((major, c, src))
         if not probed:
-            return None
+            return None, None, None
         want = cls._chrome_major_version()
-        for major, c in probed:
+        for major, c, src in probed:
             if want is None or major == want:
-                return c
-        major, c = probed[0]
-        # `--json` 模式不许污染 stdout（2026-11-10 实测: 这行把 `lr fetch --json` 的 stdout 顶到 263B,
-        # 信封 58B + 本行 205B ⇒ 消费方解析失败）。走同一时流闸。
-        print(f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S")} ⚠️  chromedriver 主版本 {major} '
-              f'与本机 Chrome {want} 不匹配, 仍尝试使用: {c}', file=cls._log_stream())
-        return c
+                return c, src, major
+        major, c, src = probed[0]
+        if warn_on_mismatch:
+            # `--json` 模式不许污染 stdout（2026-11-10 实测: 这行把 `lr fetch --json` 的 stdout 顶到 263B,
+            # 信封 58B + 本行 205B ⇒ 消费方解析失败）。走同一时流闸。
+            print(f'{datetime.now().strftime("%Y-%m-%d %H:%M:%S")} ⚠️  chromedriver 主版本 {major} '
+                  f'与本机 Chrome {want} 不匹配, 仍尝试使用: {c}', file=cls._log_stream())
+        return c, src, major
+
+    @classmethod
+    def _driver_full_version(cls, path):
+        """驱动四段版本号（`ChromeDriver 158.0.8127.36 (...)` → '158.0.8127.36'；取不到 → None）。"""
+        m = re.search(r'ChromeDriver\s+(\d+(?:\.\d+){0,3})', cls._probe_version_text(path) or '')
+        return m.group(1) if m else None
+
+    @classmethod
+    def _resolve_chromedriver(cls, warn_on_mismatch=True):
+        """解析可用的 chromedriver **可执行文件**（逐个实跑 --version 验明正身, 按 Chrome 主版本优选）。
+
+        只信 `shutil.which("chromedriver")` 会被同名 CLI wrapper 顶掉（2026-10-09 qbitai 降级根因），
+        故候选序见 `_chromedriver_candidates`，再用 --version 过滤 + 主版本匹配。
+        """
+        path, _source, _major = cls._probe_chromedriver(warn_on_mismatch=warn_on_mismatch)
+        return path
+
+    _DRIVER_SOURCE_LABELS = {'env': '显式 $CHROMEDRIVER', 'stable': 'stable', 'wdm': 'wdm', 'path': 'PATH'}
+
+    def _driver_gate(self, refresh=False):
+        """CL021: chromedriver 版本闸门 —— 纯本地判定（只跑 --version, 不起浏览器）。
+
+        返回 {'ok','blocked','reason','path','source','driver_major','chrome_major',
+              'driver_full','chrome_full','detail'}：
+          · Chrome 读不到版本 → ok, reason='chrome_missing'（不阻断, 交给 Selenium 自己的报错）
+          · 解析不到驱动     → ok, reason='driver_missing'（不阻断, 保持 2026-10-09 起的语义）
+          · 主版本不一致     → blocked=True, reason='driver_version_mismatch'
+                              （LLM_RADAR_ALLOW_DRIVER_MISMATCH=1 时降级为单条 warn 并放行）
+        结果缓存在 self._driver_gate_result：P1(run) 与 P2(fetch_all) 同轮只探测一次。
+        """
+        if self._driver_gate_result is not None and not refresh:
+            return self._driver_gate_result
+        gate = {'ok': True, 'blocked': False, 'reason': None, 'path': None, 'source': None,
+                'driver_major': None, 'chrome_major': None,
+                'driver_full': None, 'chrome_full': None, 'detail': None}
+        want = self._chrome_major_version()
+        gate['chrome_major'] = want
+        if want is None:
+            gate['reason'] = 'chrome_missing'
+            self._driver_gate_result = gate
+            return gate
+        path, source, major = self._probe_chromedriver(warn_on_mismatch=False)
+        gate.update(path=path, source=source, driver_major=major)
+        if path is None:
+            gate['reason'] = 'driver_missing'
+            self._driver_gate_result = gate
+            return gate
+        if major == want:
+            self._driver_gate_result = gate
+            return gate
+
+        # 主版本漂移: 版本号取 --version 原文四段（主版本一致、小版本不同也可能是真问题）
+        gate['reason'] = 'driver_version_mismatch'
+        gate['driver_full'] = self._driver_full_version(path)
+        gate['chrome_full'] = self._chrome_full_version()
+        gate['detail'] = (f'Chrome {gate["chrome_full"] or want} vs 驱动 {gate["driver_full"] or major}'
+                          f'（{path}，来源 {self._DRIVER_SOURCE_LABELS.get(str(source or ""), str(source))}）')
+        allow = os.environ.get('LLM_RADAR_ALLOW_DRIVER_MISMATCH', '').strip().lower() in ('1', 'true', 'yes')
+        if allow:
+            # 逃生阀: 显式诊断场景不得被闸门锁死（运维优先）, 但留一条 warn 留痕
+            self._print_warn(f'chromedriver 版本漂移（已按 LLM_RADAR_ALLOW_DRIVER_MISMATCH 放行）: {gate["detail"]}')
+            gate['reason'] = 'driver_version_mismatch_allowed'
+        else:
+            gate['blocked'] = True
+            gate['ok'] = False
+        self._driver_gate_result = gate
+        return gate
 
     def _init_driver(self):
         """初始化 Selenium 无头浏览器（单例）"""
@@ -1292,6 +1391,15 @@ class LLMRadarCollector:
         if source_keys is None:
             source_keys = list(SOURCES.keys())
         self.fetch_skipped = {}
+        # [Gate] CL021: 驱动版本漂移 ⇒ 目标源全部按「跳过」处理并立即返回（不拉起浏览器、不进 2s 节流）。
+        # 位置硬约束（评审 DR-2）: 必须在上面 `self.fetch_skipped = {}` 的重置**之后**判定 ——
+        # 放在重置之前会把 P1(run) 预置的 skip 标记清空，AC-1 的 last_skipped 断言随之失败。
+        gate = self._driver_gate()
+        if gate['blocked']:
+            for key in source_keys:
+                self.fetch_skipped[key] = 'driver_version_mismatch'
+            self._print_err(f'chromedriver 版本漂移: {gate["detail"]} ⇒ 本轮不抓取（0 次重试）')
+            return []
 
         # 加载源健康状态（降级源只在冷却窗口内跳过; 超窗放行重试, 见 _degraded_in_cooldown）
         degraded = set()
@@ -2537,11 +2645,15 @@ hotspots 数组中每个元素格式：
 
         # 保留最近 N 次运行历史
         history = metrics.get('run_history', [])
+        # CL021: 失败类别也落进历史行 —— 成功轮的下一次成功会清掉 last_error, 历史行不会被擦掉,
+        # 于是「漂移停摆多久」可以从 run_history 聚合出来（additive 键, first_success_today 不读）。
+        error_kind = None if run_result else (metrics.get('last_error') or {}).get('kind')
         history.append({
             'time': now_iso,
             'success': bool(run_result),
             'entities': metrics.get('extracted_entities', 0),
             'source_rate': metrics.get('source_success_rate', 0),
+            'error_kind': error_kind,
         })
         metrics['run_history'] = history[-30:]  # 保留最近 30 次
 
@@ -2569,10 +2681,35 @@ hotspots 数组中每个元素格式：
     def run(self, source_keys=None, force=False):
         """完整流程：Think → Act → Verify → Observe"""
         self._last_error = None   # 每轮清空，避免上一轮的失败类别串到本轮
+        self._run_outcome = 'unknown'
+        self._driver_gate_result = None   # 每轮重探: Chrome 会自更新, 漂移状态不能跨轮缓存
         self._print_info('=== LLM Radar 数据采集 ===')
         self._print_info(f'时间: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}')
         self._print_info(f'数据目录: {self.data_dir}')
         print()
+
+        # [Gate] CL021: 驱动版本漂移 ⇒ 本轮不采集。
+        # 落点约束（评审 DR-2）: 必须早于 _sync_remote()（其 git fetch timeout=90 会吃掉 5s 预算）,
+        # 且早于 _think() —— 漂移是环境故障, 不该被「本轮本来就不采」掩盖（方案 §7.5）。
+        # 键集约束（评审 DR-3）: skip 标记只覆盖本轮 target_keys, 不是全 6 源。
+        target_keys = source_keys or list(SOURCES.keys())
+        gate = self._driver_gate()
+        if gate['blocked']:
+            self._print_err(f'chromedriver 版本漂移: {gate["detail"]} ⇒ 本轮不采集（0 次重试）')
+            self._print_info('修法: chromedriver-manager upgrade --all'
+                             '（或等 ops cron llm-radar-chromedriver-guard ≤1h 自动补齐）')
+            # 评审 DR-1: 与 6h 防抖跳过同款 —— 漂移轮也要推「已提交未推送」,
+            # 否则上一轮失败留下的 commit 会被无限推迟（漂移期间永远等不到成功轮）。
+            self._push_ahead_on_skip()
+            # 评审 DR-4: 以下四步是**单一连续块**, 中间不得再调其它 _note_error
+            # （否则 run_history[].error_kind 被后一次的 kind 覆盖）。
+            self._note_error('driver_version_mismatch', gate['detail'])
+            source_results = {k: {'success': None, 'skipped': 'driver_version_mismatch'}
+                              for k in target_keys}
+            source_results['_source_keys'] = target_keys
+            self._observe(False, fetch_results=source_results)
+            self._run_outcome = 'driver_blocked'
+            return False
 
         # [Sync] pre-run 同步（fetch + merge --ff-only，分叉本地优先，先清理残留 rebase）
         self._sync_remote()
@@ -2582,11 +2719,11 @@ hotspots 数组中每个元素格式：
             # 6h 防抖: 本轮不采集。但「已提交未推送」不该跟着压 6h ⇒ 独立推送通道
             # （只推已提交内容, 不产数据; 采集本身仍由下一轮窗口负责）
             self._push_ahead_on_skip()
+            self._run_outcome = 'skip'          # 跳过不是故障 ⇒ rc 仍为 0（方案 §7.5）
             return False
 
         # Step 1: Fetch
         self._print_info('[1/3] 抓取新闻源...')
-        target_keys = source_keys or list(SOURCES.keys())
         fetch_results = self.fetch_all(source_keys)
         # 代理只在 fetch 阶段需要: 本轮自启的立即释放（原本在运行的不动）
         self.release_flclash_if_owned()
@@ -2605,6 +2742,7 @@ hotspots 数组中每个元素格式：
             self._print_err('所有新闻源抓取失败')
             self._note_error('fetch', '所有新闻源抓取失败')
             self._observe(False, fetch_results=source_results)
+            self._run_outcome = 'fail'
             return False
         print()
 
@@ -2614,6 +2752,7 @@ hotspots 数组中每个元素格式：
         if not entities:
             self._print_err('实体提取失败')
             self._observe(False, fetch_results=source_results)
+            self._run_outcome = 'fail'
             return False
 
         # 热点摘要增强（抓原文 → LLM 重写高质量摘要）
@@ -2641,10 +2780,12 @@ hotspots 数组中每个元素格式：
             self._print_err('合并失败')
             self._note_error('merge', '合并快照失败')
             self._observe(False, fetch_results=source_results, entities=entities)
+            self._run_outcome = 'fail'
             return False
 
         # [Observe] 记录本次运行指标
         self._observe(True, fetch_results=source_results, entities=entities, snapshot=snapshot)
+        self._run_outcome = 'ok'
 
         print()
         stats = snapshot.get('stats', {})
@@ -3891,6 +4032,9 @@ def main():
         source_keys = args if args else None
         collector.fetch_all(source_keys)
         collector.release_flclash_if_owned()   # 代理只在抓取阶段需要（本轮自启的立即释放）
+        # CL021 §7.5: 驱动漂移 ⇒ rc=2。其余结局保持既有 rc 0（不把 fetch 的对外语义扩大变更）。
+        if (collector._driver_gate_result or {}).get('blocked'):
+            sys.exit(2)
 
     elif command == 'merge':
         # 从缓存读取上次 fetch 结果
@@ -3906,7 +4050,11 @@ def main():
         # pre-run 同步已由 run() 内部 _sync_remote() 处理
         force = '--force' in args
         source_keys = [a for a in args if a != '--force'] or None
-        collector.run(source_keys, force=force)
+        ok = collector.run(source_keys, force=force)
+        # CL021 §7.5 rc 语义: 成功 / 6h 防抖跳过 ⇒ 0（跳过不是故障）; 驱动漂移 ⇒ 2; 其它全源失败 ⇒ 1。
+        # 旧实现丢弃 run() 返回值 ⇒ 全源失败也 rc=0（2026-11-29 事故的可观测性缺口）。
+        outcome = getattr(collector, '_run_outcome', 'fail')
+        sys.exit(0 if (ok or outcome == 'skip') else (2 if outcome == 'driver_blocked' else 1))
 
     elif command == 'selenium-check':
         collector.check_selenium()
