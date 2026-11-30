@@ -1,7 +1,10 @@
 ---
+title: llm-radar quality-loop handbook v1.0（质量与流程）
 author: hermes-v0.20.6(2026.8.27)
 profile: dev
+topic: llm-radar-quality-loop
 type: summary
+version: 1.0
 date: 2026-09-08
 ---
 

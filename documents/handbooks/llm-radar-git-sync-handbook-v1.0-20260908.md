@@ -1,7 +1,10 @@
 ---
+title: llm-radar git-sync handbook v1.0（双机同步与自愈）
 author: hermes-v0.20.6(2026.8.27)
 profile: dev
+topic: llm-radar-git-sync
 type: summary
+version: 1.0
 date: 2026-09-08
 ---
 

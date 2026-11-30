@@ -1,6 +1,9 @@
 ---
 title: 回执 · llm-radar「数据偏旧」判据改为「当日首采 + 30min」
 author: ops
+topic: handoff
+type: handoff-receipt
+version: 1.0
 date: 2026-10-27
 from_repo: /Users/jadenli/CodeSpace/llm-radar.lab
 target_repo: /Users/jadenli/CodeSpace/daily-checker

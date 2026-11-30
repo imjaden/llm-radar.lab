@@ -1,7 +1,10 @@
 ---
+title: llm-radar ops handbook v1.0（部署/cron/探针）
 author: hermes-v0.20.6(2026.8.27)
 profile: dev
+topic: llm-radar-ops
 type: summary
+version: 1.0
 date: 2026-09-08
 ---
 

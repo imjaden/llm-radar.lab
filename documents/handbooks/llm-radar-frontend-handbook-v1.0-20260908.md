@@ -1,7 +1,10 @@
 ---
+title: llm-radar frontend handbook v1.0（站点渲染/前端）
 author: hermes-v0.20.6(2026.8.27)
 profile: dev
+topic: llm-radar-frontend
 type: summary
+version: 1.0
 date: 2026-09-08
 ---
 

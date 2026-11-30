@@ -1,8 +1,10 @@
 ---
 title: llm-radar AGENTS.md 外移明细（实现参考）
+topic: llm-radar-agents-guide
 author: ops (llm-radar-ops session)
 profile: ops
 type: reference
+version: 1.0
 date: 2026-09-16
 source: AGENTS.md @ 9a3114f (2026-09-16, 221 行 / 14,514B)
 tags: [agents-md, reference, governance, handbooks]

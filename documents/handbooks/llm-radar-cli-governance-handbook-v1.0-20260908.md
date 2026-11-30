@@ -1,7 +1,10 @@
 ---
+title: llm-radar cli-governance handbook v1.0（CLI/工程治理）
 author: hermes-v0.20.6(2026.8.27)
 profile: dev
+topic: llm-radar-cli-governance
 type: summary
+version: 1.0
 date: 2026-09-08
 ---
 

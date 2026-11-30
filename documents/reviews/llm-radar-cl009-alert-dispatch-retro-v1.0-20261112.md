@@ -1,7 +1,11 @@
 ---
 loop: LLM-RADAR-CL009
 title: 失效静默 → 跃迁式告警（CL009 复盘）
+topic: llm-radar-alert-dispatch
+type: review
+version: 1.0
 date: 2026-11-12
+author: ops
 level: L1
 ---
 

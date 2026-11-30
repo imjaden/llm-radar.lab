@@ -1,7 +1,11 @@
 ---
 loop: LLM-RADAR-CL017
 title: CDP Chrome 常驻守护幂等化（CL017 复盘）
+topic: llm-radar-launchd-guard
+type: review
+version: 1.0
 date: 2026-11-12
+author: ops
 level: L1
 ---
 

@@ -1,6 +1,10 @@
 ---
 title: Handoff - review/llm-radar.lab-review
+topic: llm-radar.lab
+type: handoff
+version: 1.0
 date: 2026-08-15
+author: review
 source_session: review profile
 profile: review
 ---

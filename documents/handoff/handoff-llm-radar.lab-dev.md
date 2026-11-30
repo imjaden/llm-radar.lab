@@ -1,6 +1,10 @@
 ---
 title: Handoff - dev/llm-radar.lab-dev
+topic: llm-radar.lab
+type: handoff
+version: 1.0
 date: 2026-08-15
+author: dev
 source_session: dev profile
 profile: dev
 ---
