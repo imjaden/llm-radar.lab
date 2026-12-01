@@ -547,6 +547,15 @@ review_history:
     findings_open: 10
     tracking: '2026-11-29 LLM-RADAR-CL018 采集器实体去重 delta 复审 v1.1 (970b9c9) — RIG-1 真闭环 (沙箱修前 id 翻转 hy4-flash + changelog 静默丢弃 0/1; 修后 T8 id/changelog/stats 三一致全过; _merge_single 仅 2 调用点论证成立); RIG-2 残留 DR-1: _best_date 取三字段 max + 单一 stale 标志 ⇒ 多字段入站可绕过 (实测 hot 42->10, last_event_date today-6->today-10, last_event 回退), 字段清单本身与实测回退面一致 (9 字段 129/31/35, hotspots 无 name 不入该分支); RIG-3 残留 DR-2 T5 期望嵌套 llms 与签名 (items, alias_out) 无 dim 参数矛盾 (实测扁平) + DR-3 v1.1 丢了 v1.0 L106 的「内层 normalize 改调 _entity_norm_key」⇒ 两处接入只落一处, T2 不可达; RIG-4 残留 DR-4 T6a 「键无重复 + 目标键 <=1」与方案 §1.3 自身基线 (llms 77/g76/dup1, 目标键 2 条) 矛盾 ⇒ 首次跑必红, A1 27 passed 不可达; P2 DR-5 A4-1 跨轮比较非不变量 (refs 416->423 实测漂 7) 且与列表去重互斥 (当前 0 处) / DR-6 A4-2 整数差 == set() 类型错 / DR-7 T9 tools.related_llms 期望缺失且宿主维度与字段维度未区分 / DR-8 OBS-3 docstring 顺序不符 / DR-9 §2.2.4 id(c) 身份依赖 + L1855 打印计数分叉; SEC-2 SEC-1 的 RIG-2 收窄承诺被 DR-1 打穿; 通过项: RIG-6/7/8/9 声明全落 (MCP 142/160/172-176/190 行号复核一致), Delta-1/Delta-2 质量高, Delta-3 订正上轮评审 stats 行号错误 (实为 L1834-1843); 过程: 他线并行实施 collector 112+/25-, 源码取证固定 970b9c9 blob (sha256 d908ddda); 裁决 v1.2 修 DR-1~4 后 delta 复审 2 轮再进 3/6'
     report: documents/reviews/llm-radar-cl018-delta-review-v1.1-20261129.md
+  - date: 2026-12-01
+    reviewer: Security Reviewer (IRIS)
+    review_level: L2
+    verdict: PASS
+    score: 96
+    findings_total: 0
+    findings_open: 0
+    tracking: '2026-12-01 LLM-RADAR-CL022 文档 frontmatter 存量缺键补齐 实现审计 (e427f10) — 12 文件 39 键 (topic 12 / version 12 / title 6 / type 5 / author 4) 逐字命中方案 §2, 既有键 removed=0 changed=0, 12 份新 FM 无重复键, 6 条新手册 title 与 H1 逐字相等; 正文 12/12 逐字节不变, 删除行 0; 门禁 before(导出的 e427f10^ 树) 33/12/132 → impl 45/0/132 即 DR-1 增量口径 +12, 独立 yaml 复算 ok14/miss12/keys39 → ok26/miss0/keys0, HEAD 46/0/133 (+1 = ops 核查报告自身入库); 范围仅 12 份 documents md 且实施后零漂移; 安全面无新增 (只追加标量 / 12-12 safe_load / 不入 docs-index / hm-handoff-docs 的 ROOT 固定 hermes-manager ⇒ 本仓 handoff 无消费者); 已声明偏差 D1 DR-2 实施笔说明未写 / D2 DR-3 未 git mv 未标已知 ⚠️ (P3; 实施笔零新增文件⇒零 naming 噪声); 观察 O1 tags 面 11-12 仍缺 (规范 §3 要求 ≥2, 门禁 REQUIRED 仅 6 键) / O2 author 风格两套 / O3 6 份存量 title≠H1 / O4 dev-impl 步骤 JSON clobbered / O5 门禁明细截断 10 条; hm check all 9-11 两红均存量 (CLI help 文案 ×3, web 页壳缺 5 页) 与本笔无交集; 全程只读未 push'
+    report: documents/reviews/llm-radar-cl022-impl-audit-v1.0-20261201.md
 # ------------------------------------------------------------------
 # 注记 (2026-09-08 docs@sync): 以下 8 份 review 报告存在但未在 review_history 注册
 # (ops-verify / ops-check / impl-audit 形态, 2026-08-13 ~ 2026-09-04), 本批不补录,

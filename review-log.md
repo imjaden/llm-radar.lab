@@ -1902,3 +1902,29 @@
 - **活数据两态**：`970b9c9`/`a7895d6` 均 llms 77/g76/dup1（目标键 2 条）；工作树（他线跑过一轮）76/g76/dup0 ⇒ T6a 红绿取决于是否已跑采集。
 - **引用面**：`a7895d6` 实测 refs_total 423（方案基线 416 已过期），9 组 host-field 中「同列表双变体」0 处 ⇒ A4-1 当前成立但前提未写明。
 - **卫生**：探针只读；`merge_entities` 全在 tmpdir + 四个 writer 打桩；未改源码/数据、未 push。
+
+## 2026-12-01 — LLM-RADAR-CL022 文档 frontmatter 存量缺键补齐 实现审计 (e427f10)
+
+- **review者**: Security Reviewer (review profile, L2)
+- **范围**: `[5/6] 实现审计` — 实施笔 `e427f10`（12 文件 / 39 键）vs 方案 v1.0（`61f1263`）+ 设计评审 DR-1~DR-4（`bfac5a7`）+ ops 核查（`40c33ad`）；全程只读，未改源码/数据、未 push
+- **Tracking**: 无 🔴🟡；D1（DR-2「实施笔说明一句」未写）/ D2（DR-3 未 git mv、未标「已知 ⚠️」）P3 已声明偏差；O1~O5 🟢 观察；findings_open 0
+- **状态**: ✅ PASS — 96/100 (A)
+- **报告**: documents/reviews/llm-radar-cl022-impl-audit-v1.0-20261201.md
+- **实现 prompt**: ⬜ 不适用（实现审计）
+
+### 审计结论
+
+- 一致性 ✅：39 行（topic 12 / version 12 / title 6 / type 5 / author 4）逐字命中方案 §2 表 12/12；既有键 removed=0 / changed=0；12 份新 frontmatter 无重复键；6 条新手册 `title` 与各自 H1 逐字相等（6/6）
+- 不变量 ✅：`git show e427f10` 删除行 0；我独立按首处 `\n---\n` 切分比对，正文 12/12 逐字节相同
+- 验收（DR-1 增量口径）✅：before 树 `git archive e427f10^` 导出 ⇒ 门禁 33/12/132 → impl 45/0/132（Δ+12）；独立 yaml 复算 ok14/miss12/keys39 → ok26/miss0/keys0；HEAD 现 46/0/133（+1 = ops 核查报告自身入库，与报告 §3 观察 3 一致）
+- 范围 ✅：仅 12 份 `documents/` md（状态全 M，无新增/改名/模式变更）；12 份自实施后零漂移（`git diff e427f10..HEAD` 空）
+- 安全 ✅：只追加 YAML 标量，12/12 `safe_load` 通过，无 `!!` tag / `: ` / ` #` 冲突、无重复键、无敏感信息；12 份均不入 docs-index（`EXCLUDED_DIRS` + 入口 ③ 只收根与 solutions 顶层）；`type: handoff` 的下游 `hm-handoff-docs` 的 ROOT 固定 hermes-manager ⇒ 本仓 handoff 无消费者，统计无变
+
+### 数据验证要点
+
+- 门禁：`hm check quality .` ⇒ Complete 46 / Issues 0 / rc=0 / Total 133；`hm check naming` ✅ 通过（本 loop 3 份新文档各 1 条 ⚠️：方案 / ops 核查 / 本报告；实施笔零新增文件 ⇒ 零新增 naming 噪声）
+- 口径差异：ops 核查写 45/132、现 46/133 的差额 = `40c33ad` 报告自身；`1310275` 改的 `TODO-handoff.md` 在仓根，不在 `documents/` 扫描面
+- `hm check all .` 9/11：2 红（CLI 规范 warning ×3 为 collector help 文案；页壳版本戳 web/ 缺 5 页）均为存量/结构，扫描面与 12 份 md 无交集
+- 规范面残留：11/12 仍无 `tags`（`document-frontmatter.md` §3 要求 ≥2，门禁 `REQUIRED` 仅 6 键）；6 份既有 `title` ≠ H1 未被本笔扩大（`changed=0`）
+- 卫生：before/impl 树均用 `git archive` 导出至 scratch，未 checkout、未写生产数据；审计后 `git status` 仅本笔三件，未 push
+
