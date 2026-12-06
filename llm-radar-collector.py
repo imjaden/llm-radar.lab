@@ -3528,7 +3528,7 @@ def _chrome_credential(profile):
     env = os.environ.get('TWITTER_PROFILE_DIR')
     prof = Path(profile or env or (Path.home() / 'chrome-twitter-cdp')).expanduser()
     out = {'credential': False, 'auth_at': None, 'auth_expires_at': None,
-           'cookies': 0, 'detail': '', 'source': 'profile'}
+           'cookies': 0, 'detail': '', 'source': 'profile', 'db_readable': False}
     db = _chrome_cookie_db(prof)
     if db is None:
         out['detail'] = f'profile 内无 Cookies 数据库 ({prof})'
@@ -3550,6 +3550,7 @@ def _chrome_credential(profile):
             total = con.execute("SELECT COUNT(*) FROM cookies").fetchone()[0]
         finally:
             con.close()
+        out['db_readable'] = True        # 库能读（哪怕里面没有 auth_token）—— 三态判据的分界线
     except Exception as e:                          # noqa: BLE001  读不到 ≠ 未登录，要显式说明
         out['detail'] = f'读 cookie 失败: {type(e).__name__}: {str(e)[:60]}'
         return out
@@ -3635,7 +3636,15 @@ def _driver_check():
 
 
 def _chrome_status(port, profile):
-    """`lr chrome --status` 的事实源：两条判据分开算，Chrome 不在也能判凭据（零副作用）。"""
+    """`lr chrome --status` 的事实源：两条判据分开算，Chrome 不在也能判凭据（零副作用）。
+
+    契约: login-check-contract v1.0（hermes-manager skills-governance）。
+    `logged` 是**双源并集**的三值（profile Cookies 库 ∪ CDP 浏览器级 cookie）：
+      任一来路给出 auth_token            ⇒ True
+      至少一路读得到、但都没有 auth_token ⇒ False（掉登录，要告警）
+      两条来路都读不到（库坏 且 CDP 未就绪/读异常）⇒ None（探测面退化，不参与告警）
+    rc 与登录解耦：跑通就 0（含未登录）；两源都用尽才 2。
+    """
     ready = _cdp_ready(port)
     pages = _cdp_page_targets(port) if ready else None
     cred = _chrome_credential(profile)
@@ -3644,18 +3653,34 @@ def _chrome_status(port, profile):
            'credential': cred['credential'], 'auth_at': cred['auth_at'],
            'auth_expires_at': cred['auth_expires_at'], 'cookies': cred['cookies'],
            'detail': cred['detail'], 'profile': str(profile)}
+    cdp_readable = False
     if ready:
         # Chrome 在跑时 CDP 是更权威的即时判据（浏览器级 cookie）；与 profile 结论取并集
         try:
             cdp_cookies = _cdp_call(port, 'Storage.getCookies', {})
             names = [c.get('name') for c in cdp_cookies.get('cookies', [])]
             res['cdp_cookie_names'] = len(names)
+            cdp_readable = True                 # CDP 给出了结论（有/没有 token 都算「读得到」）
             if 'auth_token' in names and not res['credential']:
                 res['credential'] = True
                 res['detail'] = 'CDP 侧 auth_token 在（profile 侧未见，可能刚写入）'
                 res['source_mismatch'] = True
         except Exception as e:                      # noqa: BLE001  CDP 读不到不推翻 profile 结论
             res['cdp_error'] = f'{type(e).__name__}: {str(e)[:60]}'
+
+    # ---- 契约面（login-check-contract v1.0）：三态 + 四个必带字段 ----
+    if res['credential']:
+        res['logged'] = True
+    elif cred.get('db_readable') or cdp_readable:
+        res['logged'] = False                       # 读得到但没 token：这一格才是「掉登录」
+    else:
+        res['logged'] = None                        # 两源都读不到：判不了，别写成未登录
+    res['provider'] = 'x'
+    res['kind'] = 'cookie'
+    res['checked_at'] = datetime.now().astimezone().isoformat(timespec='seconds')
+    res['evidence'] = ('profile 或 CDP 侧存在 auth_token' if res['logged'] is True
+                       else 'cookie 源可读但无有效 auth_token' if res['logged'] is False
+                       else 'cookie 库与 CDP 均不可读，无法判定')
     return res
 
 
@@ -3748,8 +3773,9 @@ def _cmd_chrome(args):
         res['network'] = {'ok': probe.get('ok'), 'via': probe.get('via'),
                           'class': probe.get('class'),
                           'elapsed': round(probe.get('elapsed') or 0.0, 2)}
-        # 退出码只跟 credential 走: 无 Chrome 但 cookie 在 = 正常态（早报不该天天误报）
-        rc = 0 if res['credential'] else 1
+        # 契约 v1.0：rc 与登录解耦 —— 跑通就 0（含未登录）；**两源都用尽**才 2；不再返回 1。
+        # 无 Chrome 但 cookie 在 = 正常态（早报不该天天误报）；库坏 + CDP 未就绪 = 探测面退化，交 2 给巡检。
+        rc = 2 if res['logged'] is None else 0
 
         if '--json' in args:
             print(json.dumps({'status': 'ok', 'error': '', 'data': res}, ensure_ascii=False))
@@ -3761,15 +3787,18 @@ def _cmd_chrome(args):
         else:
             cdp_line += '（Chrome 未运行 —— 不影响凭据判据）'
         print(cdp_line)
-        if res['credential']:
+        if res['logged'] is True:
             bits = []
             if res.get('auth_at'):
                 bits.append(f"写入 {res['auth_at']}")
             if res.get('auth_expires_at'):
                 bits.append(f"有效至 {res['auth_expires_at']}")
             print(f"凭据: 已登录（auth_token {'；'.join(bits) if bits else '在'}）")
+        elif res['logged'] is False:
+            print(f"凭据: 未登录 — {res['detail']}")
         else:
-            print(f"凭据: 缺失 — {res['detail']}")
+            print(f"凭据: 判不了（两源都读不到）— {res['detail']}")
+        print(f"契约: logged={res['logged']} · provider={res['provider']} · kind={res['kind']} · checked_at={res['checked_at']}")
         print(f'profile: {profile}')
         if probe.get('ok') and probe.get('via') == 'proxy':
             print(f'网络: 直连不通 → 经 FlClash 可达 ({probe.get("elapsed", 0):.1f}s)')

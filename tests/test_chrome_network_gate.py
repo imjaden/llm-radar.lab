@@ -138,19 +138,20 @@ class TestCmdChromeGate:
 
 class TestStatusIsZeroSideEffect:
     def test_status_probes_but_never_ensures(self, mod, tmp_path, monkeypatch, capsys):
-        # CL019: 判据拆成 cdp / credential 两路, 退出码只跟 credential 走 ⇒ 这里钉「无凭据 ⇒ rc 1」
+        # 契约 v1.0: 未登录 ⇒ logged=False 且 **rc=0**（探测跑通）；只有两源都用尽才 2。
         monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
         monkeypatch.setattr(mod, '_chrome_credential',
                             lambda profile: {'credential': False, 'auth_at': None, 'auth_expires_at': None,
-                                             'cookies': 0, 'detail': 'profile 内无 auth_token', 'source': 'profile'})
+                                             'cookies': 0, 'detail': 'profile 内无 auth_token', 'source': 'profile',
+                                             'db_readable': True})
         monkeypatch.setattr(mod, '_x_probe_only', lambda timeout=2.0: {'ok': True, 'class': 'http_ok',
                                                                       'elapsed': 0.3})
         monkeypatch.setattr(mod, '_x_network_gate',
                             lambda **kw: (_ for _ in ()).throw(AssertionError('--status 不得拉起代理')))
         rc = mod._cmd_chrome(['--status', '--port', '19992', '--profile', str(tmp_path / 'p')])
         out = capsys.readouterr().out
-        assert rc == 1
-        assert '直连可达' in out
+        assert rc == 0, '未登录不再是 rc=1（契约 v1.0）'
+        assert '直连可达' in out and '未登录' in out
 
     def test_status_reports_unreachable_without_failing_faster(self, mod, tmp_path, monkeypatch, capsys):
         monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: True)

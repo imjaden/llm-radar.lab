@@ -188,17 +188,23 @@ def check_model(ctx):
 
 
 def check_x_login(_ctx):
+    """登录判据与 `lr chrome --status` **同源同结论**（契约: login-check-contract v1.0）。
+
+    直接读 `_chrome_status()` 的 `logged` 三值，不再自己探 CDP：
+      True  → ok；False → fail（掉登录，催人重登）；None → warn（两源都读不到 ⇒ 探测面退化，别催扫码）。
+    """
     mod = _load_collector()
     if mod is None:
-        return _result('x_login', 'skip', 'unknown', '采集器模块加载失败, 无法读 CDP cookie')
-    ready, logged, note = mod._chrome_state(CDP_PORT)
-    if not ready:
-        return _result('x_login', 'fail', 'cdp down', f'{CDP_PORT} 未就绪',
-                       '起调试 Chrome: lr chrome --wait（launchd 常驻实例被停掉时会发生）')
-    if not logged:
-        return _result('x_login', 'fail', 'not logged in', note,
+        return _result('x_login', 'skip', 'unknown', '采集器模块加载失败, 无法读凭据')
+    st = mod._chrome_status(CDP_PORT, None)
+    logged = st.get('logged')
+    if logged is True:
+        return _result('x_login', 'ok', 'auth_token', st.get('evidence') or 'auth_token 在')
+    if logged is False:
+        return _result('x_login', 'fail', 'not logged in', st.get('detail') or '无有效 auth_token',
                        '人工重登: lr chrome --wait（先确保 FlClash 在跑）')
-    return _result('x_login', 'ok', 'auth_token', note)
+    return _result('x_login', 'warn', 'unknown', st.get('evidence') or '凭据源不可读',
+                   '排查凭据源: lr chrome --status（库坏且 CDP 未就绪时才会走到这里）')
 
 
 def check_cdp_page(_ctx):

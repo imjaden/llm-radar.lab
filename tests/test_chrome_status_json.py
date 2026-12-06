@@ -109,16 +109,18 @@ class TestStatusSplitsJudgments:
         assert data['auth_at'] == '2026-11-12T01:12:33Z'
         assert data['port'] == 19989
 
-    def test_missing_credential_is_rc1(self, tmp_path, monkeypatch, capsys):
+    def test_missing_credential_is_rc0_logged_false(self, tmp_path, monkeypatch, capsys):
+        """契约 v1.0：**未登录不再是 rc=1** —— 探测跑通就 0，三态由 `logged` 承载。"""
         prof = make_profile(tmp_path, [('guest_id', '.x.com', _chrome_us(FUTURE), _chrome_us(WRITTEN))])
         mod = _mod()
         monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
         monkeypatch.setattr(mod, '_x_probe_only', lambda timeout=2.0: {'ok': False, 'class': 'timeout',
                                                                        'elapsed': 2.0, 'via': None})
         rc = mod._cmd_chrome(['--status', '--json', '--port', '19988', '--profile', str(prof)])
-        assert rc == 1
+        assert rc == 0
         data = json.loads(capsys.readouterr().out)['data']
         assert data['credential'] is False
+        assert data['logged'] is False
         assert 'auth_token' in data['detail']
 
     def test_cdp_up_but_profile_empty_uses_cdp_cookie(self, tmp_path, monkeypatch, capsys):

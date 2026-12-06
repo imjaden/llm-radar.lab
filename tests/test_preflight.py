@@ -89,24 +89,38 @@ class TestModel:
 
 
 class TestXSide:
-    def test_cdp_down_fails_both_checks(self, pf, monkeypatch):
+    @staticmethod
+    def _stub_status(pf, monkeypatch, **st):
+        """x_login 现在只读 `_chrome_status().logged`（契约 v1.0，同源同结论）。"""
+        body = {'logged': None, 'detail': '', 'evidence': '', 'cdp_ready': False}
+        body.update(st)
+        mod = type('M', (), {'_chrome_status': staticmethod(lambda p, prof: body)})
+        monkeypatch.setattr(pf, '_load_collector', lambda: mod)
+
+    def test_cdp_down_without_token_fails_login(self, pf, monkeypatch):
         monkeypatch.setattr(pf, '_port_open', lambda *a, **k: False)
         assert pf.check_cdp_page({})['status'] == 'fail'
-        mod = type('M', (), {'_chrome_state': staticmethod(lambda p: (False, False, 'CDP 未就绪'))})
-        monkeypatch.setattr(pf, '_load_collector', lambda: mod)
+        self._stub_status(pf, monkeypatch, logged=False, detail='profile 内无 auth_token（需人工登录）')
         r = pf.check_x_login({})
         assert r['status'] == 'fail'
         assert 'lr chrome --wait' in r['remedy']
 
     def test_logged_out_fails(self, pf, monkeypatch):
-        mod = type('M', (), {'_chrome_state': staticmethod(lambda p: (True, False, '31 个 cookie'))})
-        monkeypatch.setattr(pf, '_load_collector', lambda: mod)
+        self._stub_status(pf, monkeypatch, logged=False, detail='31 个 cookie，无 auth_token')
         assert pf.check_x_login({})['status'] == 'fail'
 
     def test_logged_in_ok(self, pf, monkeypatch):
-        mod = type('M', (), {'_chrome_state': staticmethod(lambda p: (True, True, '31 个 cookie'))})
-        monkeypatch.setattr(pf, '_load_collector', lambda: mod)
-        assert pf.check_x_login({})['status'] == 'ok'
+        self._stub_status(pf, monkeypatch, logged=True, cdp_ready=True,
+                          evidence='profile 或 CDP 侧存在 auth_token')
+        r = pf.check_x_login({})
+        assert r['status'] == 'ok' and r['value'] == 'auth_token'
+
+    def test_unknown_is_warn_not_fail(self, pf, monkeypatch):
+        """两源都读不到 = 探测面退化 ⇒ warn（不催人扫码），这是契约 §3 ③ 的要求。"""
+        self._stub_status(pf, monkeypatch, logged=None, evidence='cookie 库与 CDP 均不可读，无法判定')
+        r = pf.check_x_login({})
+        assert r['status'] == 'warn'
+        assert '扫码' not in json.dumps(r, ensure_ascii=False)
 
     def test_no_page_target_is_fail(self, pf, monkeypatch):
         monkeypatch.setattr(pf, '_port_open', lambda *a, **k: True)
