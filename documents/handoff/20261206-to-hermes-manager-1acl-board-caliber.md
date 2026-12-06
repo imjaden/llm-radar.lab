@@ -2,7 +2,7 @@
 title: 转交 · 1acl 看板「调度连续失败」口径 + 两处工具缺陷（→ hermes-manager）
 topic: handoff
 type: handoff
-version: 1.0
+version: 1.1
 date: 2026-12-06
 author: ops
 profile: ops
@@ -15,6 +15,8 @@ tags: [handoff, hermes-manager, 1acl, quality-check, board]
 # 转交 · 看板告警口径 + 两处工具缺陷
 
 来源：llm-radar.lab ops 会话（2026-11-30 首次定位，2026-12-06 复核后定稿）。
+v1.1（2026-12-06）：按 `cache/closed-loop/dispatch/*.jsonl` 账本复核，撤回原「日志无法证明失败次数」的结论，
+改为 R1「already-produced 产物跨步骤串味」+ R3「缺 exit 行」两条实证根因（见 §1.2/§1.3）。
 本仓只登记与转交，**不越界改 hermes-manager 的代码**。
 
 ## 1. 主项：`hm 1acl board` 的「调度连续失败」是派生状态误报
@@ -29,33 +31,52 @@ tags: [handoff, hermes-manager, 1acl, quality-check, board]
 原因：该步既无锁也无进程，步骤 JSON 未落盘，步骤状态停在 running 已逾 1 小时，调度器无法自动重派
 ```
 
-### 1.2 实测（2026-11-30 观测；2026-12-06 复核补正）
+### 1.2 账本实测（2026-12-06 复核，**取代**原先据 `.log` 的推断）
 
-| 编号 | 告警所称 | 调度日志实测 |
-|:--|:--|:--|
-| LLM-RADAR-CL022 | [2/6] 设计评审「无法自动重派」 | 11-30 14:42 该文件内容为 `step=design`（产出 design.json 14:46）；11-30 19:41 被覆写为 `step=ops-check`；**始终没有 `step=design-review` 的记录** |
-| LLM-RADAR-CL021 | [4/6] ops 核查「自动派发连续 3 次子进程秒退无输出」 | 11-30 13:51 该文件内容为 `step=dev-impl`；同样**没有任何失败条目** |
+派发账本 = `cache/closed-loop/dispatch/<编号>.jsonl`（CL109 B1 起，只追加）。
+`cache/logs/1acl/<编号>.log` 只是**单行槽位**（每次派发整文件覆写、行内 `rotate=0`），不作为证据源。
 
-**补正（重要）**：`cache/logs/1acl/1acl-<编号>.log` 是**单行槽位，每次派发整文件覆写**（行内自带 `rotate=0`），
-不是追加账本 ⇒ ① 它无法证明「连续 3 次失败」存在或不存在；② 任何「我看到只有一条 X」的结论都带观测时刻，
-隔一段时间复核会看到别的步骤。这也正是本件建议的一部分（见 1.4 第 3 条）：需要一个**只追加**的派发账本，
-否则告警里的失败次数既不可复核、也不可归因。
+**LLM-RADAR-CL022（8 行，全量）**
 
-另：现存两条 DISPATCH 记录都是 `pid=- prompt=-`，即认领行本身不带执行证据。
+| # | ts | event | step | pid | 说明 |
+|:--|:--|:--|:--|:--|:--|
+| 1 | 11-30 14:42:50 | dispatch | design | — | 认领 |
+| 2 | 11-30 14:42:51 | spawn | design | 39647 | 派发成功（14:46 产出 design.json） |
+| 3 | 11-30 14:51:10 | **already-produced** | design-review | — | evidence = `documents/solutions/20261130-…-design-v1.0.md` ⇒ note「只清 .sched, 不重派」 |
+| 4 | 11-30 19:33:17 | dispatch | dev-impl | — | |
+| 5 | 11-30 19:33:17 | spawn | dev-impl | 93493 | |
+| 6 | 11-30 19:41:57 | dispatch | ops-check | — | |
+| 7 | 11-30 19:41:57 | spawn | ops-check | 19432 | |
+| 8 | 11-30 19:50:36 | **already-produced** | impl-audit | — | evidence = `documents/reports/llm-radar-cl022-ops-check-20261130.md` ⇒「不重派」 |
 
-### 1.3 根因判断
+**LLM-RADAR-CL021（9 行）**：design dispatch+spawn（11-29 19:43，pid 63731）；**design-review already-produced**（19:51:09，evidence 同样是 `solutions/` 方案文档）；dev-impl **三组** dispatch+spawn（11-30 13:34 / 13:41 / 13:51，pid 72241 / 89159 / 13566）。
 
-`hm loop status` 把「最后完成步的**下一步**」渲染为 `🔄 进行中`（该步没有 `status=running` 的步骤件、没有锁）。
-看板据此判「running 逾阈值 + 无锁无进程 ⇒ 调度崩溃」，于是**每个回路在两步之间的空档都会报一次**。
-⇒ 告警无法区分「没人接棒的待办」与「派发真的失败」，噪声常态化会掩盖真故障。
+### 1.3 根因（三条，按证据强度）
+
+**R1（真因，账本可复现）`already-produced` 的产物判定跨步骤串味。**
+`design-review` 这一跳拿到的是 **design 的产物**（`documents/solutions/*-design-*.md`）；`impl-audit` 拿到的是 **ops-check 的报告**。
+判定成立 ⇒ 记 `already-produced` + 「只清 .sched, 不重派」⇒ **该步永远不会被派发**。
+看板那句「无锁无进程、调度器无法自动重派」正是它的下游症状：不是派发失败，而是**调度器主动决定不派**。
+
+**R2（噪声来源）派生态被当运行态。**
+`hm loop status` 把「最后完成步的下一步」渲染为 `🔄 进行中`（无 `status=running` 步骤件、无锁）；
+看板以「running 逾阈值」为判据 ⇒ 每个回路在两步之间都报一次，R1 的真故障与普通空档混在一起。
+
+**R3（不可归因）账本没有 exit 行。**
+现有 event 只有 `dispatch` / `spawn` / `already-produced`，`rc` 与 `duration_s` 恒为 `null`
+⇒ 能证明「派了几次」，不能证明「成没成」。CL021 告警里的「连续 3 次失败」在账本里对应三组 dispatch+spawn，
+但三次各自 rc 无记录 —— **次数可证、成败不可证**。
 
 ### 1.4 建议
 
-- 判定条件改为：**存在 `status=running` 的步骤件，或存在真锁**，才报「调度崩溃」；
-- 否则报「待接续」，文案给出该步的 executor 要求（如「需 ops 调度 `hermes -z` 执行」）；
-- 若同一编号下确有 N 次派发失败，请在告警里附**该编号日志末 3 行的原文**，便于直接定位；
-- 派发记录改为**只追加**（或至少保留最近 N 条），并在行内写 `pid` / `exit_code`；
-  现状是单行覆写 + `pid=-`，失败次数与失败原因都无法复核（见 §1.2 补正）。
+1. **判定条件**改为：存在 `status=running` 的步骤件、或存在真锁，才报「调度崩溃」；否则报「待接续」并给出 executor 要求。
+2. **修 R1 的产物映射**（最高优先）：`already-produced` 必须按步骤查**该步专属产物**，例如
+   `design → solutions/*design*`、`design-review → reviews/*review*`、`dev-impl → 代码提交`、
+   `ops-check → reports/*ops-check*`、`impl-audit → reviews/*audit*`、`retro → retro 件`；
+   产物与步骤不匹配时**不得**判 already-produced；对「产物存在但步骤 JSON 缺失」应告警而不是静默跳过。
+3. **给账本补 exit 行**：`event=exit`，带 `rc` / `duration_s` / 末行摘要；「连续 N 次失败」按 `rc != 0` 计数。
+   建议同时落一个 `duration_s`，否则「秒退」这类判断也只能靠猜。
+4. **告警附账本末 3 行原文**，让人一眼看出是「没派」「派了没起」还是「起了挂了」。
 
 ## 2. 次项 A：`quality-check.py` 明细截断
 
