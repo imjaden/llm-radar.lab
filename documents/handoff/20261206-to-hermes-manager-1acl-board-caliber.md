@@ -6,7 +6,8 @@ version: 1.1
 date: 2026-12-06
 author: ops
 profile: ops
-status: pending
+status: upstream_implemented
+receipt: documents/handoff/20261206-from-hermes-manager-1acl-board-caliber-receipt.md
 target_repo: hermes-manager
 loop: LLM-RADAR-CL023
 tags: [handoff, hermes-manager, 1acl, quality-check, board]
@@ -110,3 +111,22 @@ $ echo $?
 - 已登记：`cache/draft/TODO-20261130.md` 的「阻塞」节 + 本件；
 - 不做：不改 hermes-manager 代码、不改其配置、不动其 cron。
 - 回执请回写：`llm-radar.lab/documents/handoff/`，并在本件 frontmatter 置 `status: closed` 或 `upstream_implemented`。
+
+---
+
+**上游回执**（2026-12-06）：`documents/handoff/20261206-from-hermes-manager-1acl-board-caliber-receipt.md`
+—— §1.4-1 / §2 / §3 早已修（基线）；§1.4-2（R1 产物串味）由 hermes-manager CL661 `36eacbd2` 修复；§1.4-3 / §1.4-4 仍未做，已登记 P2。
+
+### 收件方复核（2026-12-06 20:3x，只读，未跑他仓测试）
+
+| 回执条目 | 复核方式 | 结果 |
+|:--|:--|:--|
+| §2 `quality-check.py` 明细截断 | `quality-check.py --full -p <本仓> --json` 数 `details` 数组长度 | ✅ 不再截断：`no_frontmatter` **239 条**（远超 10）、`missing_fields` 7 + `invalid` 2 = `issues` 9，计数与明细自洽 |
+| §3 `hm 1acl board --json` | 直接跑 | ✅ `--json` rc=0 且回合法 JSON（6253B，顶层 `status/check/shells/data/assets_ok/gate_contract`）；`--bogus` rc=2 且合法参数列表与 help 同源 |
+| §2 R1 修复（CL661 `36eacbd2`） | 扫全部账本找新事件 `artifact-mismatch` | ⚠️ 事件尚未在任何账本触发（0 次）—— 修复上线后没有回路再撞到「产物属于别步」的分支，故只能确认「新事件已定义」，不能确认线上的拦截行为 |
+| §1.4-1 判定条件（watch 降级 `pickup`） | 未复核 | ⏸ 需读 `scripts/hm-1acl-watch.py` 源码或触发一次告警，属他仓代码面，未点名授权前不做 |
+| §1.4-3 / §1.4-4（exit 行 / 末 3 行） | 核 CL022 账本 | ✅ 与回执一致：8 行里 `rc`、`duration_s` 全为 `null`，`dispatch:3 spawn:3 already-produced:2` ⇒ 次数可证、成败不可证 |
+
+本仓侧回归基线（供上游复测用）：`LLM-RADAR-CL022.jsonl` 的两行 `already-produced` 是**历史串味样本**
+（`design-review ← solutions/…-design-v1.0.md`、`impl-audit ← reports/…-ops-check-20261130.md`），
+`scripts/ledger_dump.py <编号>` 对这两行应稳定返回 rc=1；上游改完后新账本不应再出现同类行。
