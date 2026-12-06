@@ -33,6 +33,14 @@ def _cred(ok, auth_at=None, detail='auth_token 在（.x.com）'):
             'cookies': 3 if ok else 0, 'detail': detail, 'source': 'profile'}
 
 
+def _check(result, label):
+    """按 label 取 checks 行 —— 不用 checks[-1]，免得每次追加新行都要改定位。"""
+    for ch in result['checks']:
+        if ch['label'] == label:
+            return ch
+    raise AssertionError(f'checks 缺 {label}: {[c["label"] for c in result["checks"]]}')
+
+
 class TestXLoginValue:
     def test_logged_in_reports_credential_age(self, monkeypatch):
         mod = _mod()
@@ -87,8 +95,8 @@ class TestXLoginValue:
 
 
 class TestStatusWiring:
-    def test_check_is_appended_last_and_does_not_move_earlier_indexes(self, monkeypatch):
-        """既有 6 项的 label 顺序不动，「X 登录」必须在末尾"""
+    def test_check_is_appended_after_existing_rows(self, monkeypatch):
+        """既有 6 项顺序不动；「X 登录」紧随其后（后续追加的新行只许排在它后面）"""
         mod = _mod()
         monkeypatch.setattr(mod, '_chrome_credential',
                             lambda profile: _cred(True, (NOW - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M:%SZ')))
@@ -96,8 +104,8 @@ class TestStatusWiring:
         result = collector.status(json_mode=False, now=NOW.replace(tzinfo=None))
         labels = [c['label'] for c in result['checks']]
         assert labels[:6] == ['数据日期', '实体数', '质量门禁', 'Git 同步', '热点数', '外部依赖']
-        assert labels[-1] == 'X 登录'
-        assert result['checks'][-1]['status'] in ('ok', 'warning', 'info')
+        assert labels.index('X 登录') == 6
+        assert _check(result, 'X 登录')['status'] in ('ok', 'warning', 'info')
 
     def test_warning_does_not_flip_main_status(self, monkeypatch):
         """X 未登录只作 checks 附属 warning，不改主 status（主 status 仍由数据/凭据看 DeepSeek 决定）"""
@@ -106,5 +114,5 @@ class TestStatusWiring:
                             lambda profile: _cred(False, None, 'profile 内无 auth_token（需人工登录）'))
         collector = mod._silent_collector()
         before = collector.status(json_mode=False, now=NOW.replace(tzinfo=None))
-        assert before['checks'][-1]['value'] == '未登录'
+        assert _check(before, 'X 登录')['value'] == '未登录'
         assert 'X' not in before['message'], '主 status message 不该被 X 登录吸收'

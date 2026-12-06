@@ -1915,6 +1915,15 @@ hotspots 数组中每个元素格式：
         if remap_fields:
             self._print_info(f'引用重映射: 更新 {remap_fields} 个 related_* 字段')
 
+        # ---- 引用归一 (C1 2026-12-06): 抽取侧写出的显示名 → 现存实体 id ----
+        # 只做「归一键能唯一对上」的改写（'Claude' → claude、'Mira Murati' → mira-murati）；
+        # 已归档 / 纯噪声一律原样保留 —— 丢弃是有损决策，需要单独立项。
+        ref_norm_fixed, ref_still_dangling = self._normalize_related_refs(snapshot)
+        if ref_norm_fixed:
+            self._print_info(f'引用归一: 修正 {ref_norm_fixed} 个 related_* 引用')
+        if ref_still_dangling:
+            self._print_info(f'引用悬空: 仍有 {ref_still_dangling} 个引用对不上现存实体（未改写）')
+
         # ---- 时间衰减: 对所有实体应用热度时间衰减 ----
         decay_count = 0
         for dim in ['providers', 'people', 'tools', 'llms']:
@@ -2467,6 +2476,65 @@ hotspots 数组中每个元素格式：
                 n = n[:-len(suffix)]
         return n.lower()
 
+    # 引用字段 → 目标维度（C1：合并末尾的引用归一 / 重映射共用同一张表）
+    _RELATED_DIMS = {'related_providers': 'providers', 'related_people': 'people',
+                     'related_tools': 'tools', 'related_llms': 'llms'}
+
+    def _normalize_related_refs(self, snapshot):
+        """把 related_* 里的显示名按归一键改写成现存实体 id（C1 2026-12-06）。
+
+        → (fixed, dangling)：
+          · 只改写「归一键唯一命中现存实体」的引用（'Claude' → claude、'Mira Murati' → mira-murati）；
+          · 归一键冲突（歧义）、已归档、纯噪声一律**原样保留**并计入 dangling ——
+            丢弃是有损决策，需要单独立项，不在合并路径里做。
+        """
+        missing = object()
+        valid, index = {}, {}
+        for dim in set(self._RELATED_DIMS.values()):
+            items = snapshot.get(dim, []) or []
+            valid[dim] = {e.get('id') for e in items if e.get('id')}
+            idx = {}
+            for e in items:
+                eid = e.get('id')
+                if not eid:
+                    continue
+                for key in (eid, e.get('name')):
+                    if not key:
+                        continue
+                    k = self._entity_norm_key(key)
+                    if not k:
+                        continue
+                    prev = idx.get(k, missing)
+                    idx[k] = eid if prev in (missing, eid) else None   # None = 歧义，不可改写
+            index[dim] = idx
+
+        fixed = dangling = 0
+        for dim in list(self._RELATED_DIMS.values()) + ['hotspots']:
+            for ent in snapshot.get(dim, []) or []:
+                for field, target in self._RELATED_DIMS.items():
+                    vals = ent.get(field)
+                    if not isinstance(vals, list) or not vals:
+                        continue
+                    out, changed = [], False
+                    for v in vals:
+                        if v in valid[target]:
+                            if v in out:                     # 同一条引用写了两次 ⇒ 收成一条
+                                changed = True
+                                continue
+                            out.append(v)
+                            continue
+                        hit = index[target].get(self._entity_norm_key(v), missing)
+                        if hit is not missing and hit is not None and hit not in out:
+                            out.append(hit)
+                            changed = True
+                            fixed += 1
+                        else:
+                            out.append(v)
+                            dangling += 1
+                    if changed:
+                        ent[field] = out
+        return fixed, dangling
+
     def _fuzzy_name_dedup(self, items, alias_out=None):
         """对实体列表进行模糊名称去重。
 
@@ -2973,6 +3041,9 @@ hotspots 数组中每个元素格式：
         # P2 (daily-checker 转交 2026-11-29): X 登录判据只读 profile 凭证,
         # 不探 CDP、不看 Chrome 是否启动 —— 无 Chrome 时 `lr chrome --status` 判不了登录, 当 cp 用会夜里误报。
         x_login_value, x_login_status = _x_login_check(now)
+        # B1 (2026-12-06): 驱动一致性 —— 把 CL021 的 fail-fast 判据前置成主动巡检,
+        # 不用等下一轮采集失败才发现 Chrome 自更新后驱动没跟上。纯本地 --version, 不起浏览器。
+        driver_value, driver_status = _driver_check()
 
         checks = [
             {'label': '数据日期', 'value': display_time or 'n/a', 'status': freshness},
@@ -2984,6 +3055,8 @@ hotspots 数组中每个元素格式：
             {'label': '外部依赖', 'value': dep_value, 'status': dep_status},
             # P2: 同样只追加末尾（索引 0..5 保持不动）
             {'label': 'X 登录', 'value': x_login_value, 'status': x_login_status},
+            # B1: 仍追加末尾（索引 0..6 保持不动）
+            {'label': '驱动一致性', 'value': driver_value, 'status': driver_status},
         ]
 
         actions = [
@@ -3538,6 +3611,27 @@ def _x_login_check(now=None):
     else:
         age = f'{age_h / 24:.1f}d 前'
     return f'已登录 · 凭证 {age}', 'ok'
+
+
+def _driver_check():
+    """(value, status) —— chromedriver 与 Chrome 主版本一致性（CL021 判据的主动巡检面）。
+
+    只跑 `--version` 探明两侧主版本，不起浏览器、不依赖 CDP；与 `_driver_gate()` 同一候选序，
+    因此「`lr run` 会用什么驱动」和「状态页说什么」不会各说一套。
+    status: ok = 一致 / warning = 不一致（下一轮采集会被闸门拦下）/ info = 探测不到（不制造告警）。
+    """
+    try:
+        want = LLMRadarCollector._chrome_major_version()
+        if want is None:
+            return '未知（读不到 Chrome）', 'info'
+        path, _source, major = LLMRadarCollector._probe_chromedriver(warn_on_mismatch=False)
+        if not path or not major:
+            return '未知（找不到驱动）', 'info'
+        if major == want:
+            return f'一致 {want}', 'ok'
+        return f'不一致 Chrome {want} ≠ 驱动 {major}', 'warning'
+    except Exception:                               # noqa: BLE001  判据自身异常不得打死 status
+        return '未知（探测失败）', 'info'
 
 
 def _chrome_status(port, profile):

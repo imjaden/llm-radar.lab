@@ -113,7 +113,7 @@ class TestStatusOk:
         c, mod = status_env
         result = _run_status(c, mod)
         labels = [ch['label'] for ch in result['checks']]
-        assert labels == ['数据日期', '实体数', '质量门禁', 'Git 同步', '热点数', '外部依赖', 'X 登录']
+        assert labels == ['数据日期', '实体数', '质量门禁', 'Git 同步', '热点数', '外部依赖', 'X 登录', '驱动一致性']
         # 实体数: 5 providers + 3 people = 8
         entity_check = result['checks'][1]
         assert entity_check['value'] == '8 (5/3/0/0/0)'
