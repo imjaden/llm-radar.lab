@@ -10,6 +10,7 @@ Karpathy Principles - AI编程四大原则
 4. 目标驱动 - 测试先行，验证闭环 → "修bug"→"写测试复现→让测试通过"
 
 Version: 1.0(2026-06-11)
+契约: login-check-contract v1.0（`chrome --status` 的 provider/logged/kind/evidence/checked_at + rc 0/2）
 Description
 - LLM Radar 数据采集脚本
 - 抓取 LLM 行业新闻 → LLM 提取实体 → 合并到 snapshot.json

@@ -18,21 +18,22 @@ def _load_cli_module():
     return mod
 
 
-def test_chrome_status_not_ready_returns_1(tmp_path, monkeypatch, capsys):
-    """`lr chrome --status`: 无 Chrome **且**无凭据 → 快速 exit 1 + 起窗提示 (不依赖 chromedriver)。
+def test_chrome_status_both_sources_exhausted_returns_2(tmp_path, monkeypatch, capsys):
+    """`lr chrome --status`: 无 Chrome **且**库不可用（两源都用尽）→ rc 2（契约 v1.0）。
 
-    2026-11-29 (CL019) 起退出码只跟 credential 走: 无 Chrome 但 profile 里 auth_token 在 = rc 0。
-    这里给一个空 profile 目录, 让 credential 判据确定性地为 False (不读真 profile)。
+    2026-06-11 → 2026-11-29 (CL019)：退出码曾只看 credential；2026-12-06 起按
+    `login-check-contract v1.0`：跑通（含未登录）0、两源都用尽 2、rc=1 弃用。
+    这里给一个不存在的 profile 目录（无 Cookies 库）让「两源都用尽」确定性地成立。
     """
     mod = _load_cli_module()
     monkeypatch.setattr(mod, '_cdp_ready', lambda *a, **k: False)
     monkeypatch.setattr(mod, '_x_probe_only', lambda timeout=2.0: {'ok': False, 'class': 'timeout',
                                                                    'elapsed': 2.0, 'via': None})
     rc = mod._cmd_chrome(['--status', '--port', '19999', '--profile', str(tmp_path / 'empty-profile')])
-    assert rc == 1
+    assert rc == 2
     out = capsys.readouterr().out
     assert '未就绪' in out
-    assert '凭据: 缺失' in out
+    assert '凭据: 判不了' in out          # 两源都用尽 ⇒ 判不了（不是「缺失」）
     assert 'lr chrome' in out
 
 

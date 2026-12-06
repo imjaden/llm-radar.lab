@@ -118,7 +118,11 @@ class TestContractFields:
             assert key in data, key
         assert data['provider'] == 'x' and data['kind'] == 'cookie'
         assert isinstance(data['logged'], bool)
-        assert data['evidence'] and 'auth_token' in data['evidence'] or data['evidence']
+        assert data['evidence']
+        # 守卫：evidence 只写通道/名字，出现 `=` 或长十六进制串就是泄漏 cookie 值
+        assert '=' not in data['evidence']
+        assert not any(len(tok) > 16 and all(c in '0123456789abcdef' for c in tok.lower())
+                       for tok in data['evidence'].split())
 
     def test_checked_at_is_probe_time_not_auth_at(self, tmp_path, monkeypatch, capsys):
         _, data = _run(_mod(), monkeypatch, tmp_path, capsys, cdp_ready=False, rows=X_TOKEN)

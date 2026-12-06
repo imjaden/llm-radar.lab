@@ -82,7 +82,10 @@ tests/test_chrome_network_gate.py   +5 −4   （零副作用用例的桩补 db_
 tests/test_preflight.py            +22 −8   （x_login 三个桩改 _chrome_status，另加「判不了 ⇒ warn」一例）
 tests/test_login_contract.py      +178（新） 三态穷举 + 并集钉子 + 字段钉
 ```
-契约版本标注：`_chrome_status` / `_chrome_credential` docstring 各带 `契约: login-check-contract v1.0`。
+契约版本标注：**模块头 docstring** 加 `契约: login-check-contract v1.0（provider/logged/kind/evidence/checked_at + rc 0/2）`
+（契约 §8.2 要求写在模块 docstring，便于 `grep -r "login-check-contract"` 找齐实现方）；`_chrome_status` / `_chrome_credential` 函数 docstring 同标。
+脚本 `Version: 1.0(2026-06-11)` **未动**（本次是对齐契约，不是新版本特性）；对外可识别口径 = 模块头契约行 + 本笔 commit。
+`_chrome_state()`（`chrome --wait` 轮询用）仍返回 bool 且有测试钉住 —— 它是 CDP-only 的等待循环，不参与三态派生，本次未改。
 
 ## 5. 边界说明（未做 / 不改）
 
