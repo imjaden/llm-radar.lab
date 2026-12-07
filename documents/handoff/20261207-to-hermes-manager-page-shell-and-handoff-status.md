@@ -66,7 +66,7 @@ $ cd ~/CodeSpace/llm-radar.lab && hm check all .
 
 ## 2. `hm handoff docs`：把 `hm handoff generate` 的自动快照计成「缺 status」
 
-> **状态：已闭环（2026-12-07 19:5x 行为复核）** —— 上游未单独回执本节，但其工具行为已变：
+> **状态：已闭环（2026-12-07 20:0x 上游权威回执 + 19:5x 本仓行为复核）** —— 上游工具行为已变：
 > `hm-handoff-docs.py --root documents/handoff --no-check` 现输出「**跳过自动快照 3 份**」且「缺 status **0** 份」
 > （此前为「缺 status 3 份」）。
 > **权威回执（含提交锚定）**：`20261207-from-hermes-manager-handoff-snapshot-receipt.md` ·
