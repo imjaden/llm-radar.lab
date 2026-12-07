@@ -8,6 +8,7 @@ author: ops
 profile: ops
 status: pending
 target_repo: hermes-manager
+receipt: documents/handoff/20261207-from-hermes-manager-page-shell-receipt.md
 tags: [handoff, templates, pagedocs, handoff-docs, gate-caliber]
 ---
 
@@ -16,6 +17,11 @@ tags: [handoff, templates, pagedocs, handoff-docs, gate-caliber]
 本件由 `llm-radar.lab` ops 会话提出。两条都**不是**本仓可修项：一条的页面注册表在仓外，另一条的检查器会把自动快照当成人工件。
 
 ## 1. `hm check templates`：5 个页壳判「页文件缺失」，而本仓没有这些页
+
+> **状态：已闭环（2026-12-07 19:4x 上游回执，本仓 19:50 复核）** —— 上游把判据改为「本仓托管才判」
+> （页面或其生成器存在即托管，否则整组跳过），模板登记表同类。本仓实测 `hm check all` **11/11 通过**、
+> `hm check templates` rc=0 跳过、`ls -d web feishu-channel` 两条均不存在。回执原文与复核表见
+> `documents/handoff/20261207-from-hermes-manager-page-shell-receipt.md`。以下为原始记录，保留不改。
 
 ### 1.1 现象
 
@@ -56,6 +62,8 @@ $ cd ~/CodeSpace/llm-radar.lab && hm check all .
 - 建议二选一：① 从该检查器的模块清单里把 llm-radar 名下的 5 条摘除或改指真实宿主仓（web console 页属于 hermes-manager，`feishu-channel` 属其自身模块）；② 若确有「每仓必须有这些页」的设计意图，请在契约里写明并在本仓建骨架——但需先说明这些页的宿主与用途。
 
 ## 2. `hm handoff docs`：把 `hm handoff generate` 的自动快照计成「缺 status」
+
+> **状态：open** —— 未在上游第一份回执范围内，仍等回执。
 
 ### 2.1 现象
 
