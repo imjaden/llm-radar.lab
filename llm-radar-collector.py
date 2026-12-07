@@ -3892,11 +3892,17 @@ def _cmd_chrome(args):
 
 
 # ===== CLI 治理: 分组 help / positional 拦截 (2026-08-23) =====
+def _print_header(title):
+    """统一 help 段头分隔线（cli-args-reference §8：不手绘 ===，走同一 helper）。"""
+    rule = '=' * 60
+    print(rule)
+    print(title)
+    print(rule)
+
+
 def print_grouped_help():
     """hm-style 分组帮助 (📖 标题 + 【】分类 + 2/10 空格缩进)"""
-    print('============================================================')
-    print('📖 LLM Radar (llm-radar / lr) 使用说明')
-    print('============================================================')
+    _print_header('📖 LLM Radar (llm-radar / lr) 使用说明')
     print('【功能概述】')
     print('  LLM 行业情报采集与数据管理（抓取 → 提取 → 合并 → 推送）')
     print()
@@ -3913,12 +3919,13 @@ def print_grouped_help():
     print('          重置源连续失败计数')
     print('  selenium-check')
     print('          检查 Chrome/ChromeDriver 环境')
-    print('  chrome [--open|--wait|--status] [--port N] [--profile DIR] [--secondary] [--no-ensure]')
+    print('  chrome [--open|--wait|--status] [--port N] [--profile DIR] [--secondary] [--no-ensure]'
+          '   （--status --json 适用）')
     print('          手工启动/检查调试 Chrome (chrome-twitter-cdp), 人工登录 X 用')
     print('          起窗前先判 x.com 可达, 不通则按需拉起 FlClash; 仍不通 exit 2 不白等')
     print()
     print('【数据管理】')
-    print('  status [--json]')
+    print('  status [--json]        （--json 适用: 机器面解析，stdout 纯 JSON）')
     print('          数据新鲜度 + 质量门禁 + Git 分叉状态（checkpoint 协议）')
     print()
     print('【Git 集成】')
@@ -3928,6 +3935,7 @@ def print_grouped_help():
     print('          git add + commit + push')
     print()
     print('【定时任务】')
+    print('  ⚠️ 危险 --remove: 先 --list 预览，删了不可撤销')
     print('  crontab --add|--remove|--list|--update|--status [schedule]')
     print(f'          管理定时任务（默认 schedule: {CRON_SCHEDULE}）')
     print('  crontab help')
@@ -3949,7 +3957,8 @@ def print_command_usage(command):
         'fetch': '用法: lr fetch [source]  — 抓取新闻源（默认全部源）',
         'run': '用法: lr run [source] [--force]  — 采集+提取+合并+推送（6h 节流, --force 绕过）',
         'commit': '用法: lr commit [message]  — git add + commit',
-        'crontab': '用法: lr crontab --add|--remove|--list|--update|--status [schedule]',
+        'crontab': ('用法: lr crontab --add|--remove|--list|--update|--status [schedule]'
+                    '  ⚠️ 危险 --remove: 先 --list 预览，删了不可撤销'),
         'chrome': '用法: lr chrome [--open] [--wait] [--status [--json]] [--port N] [--profile DIR] '
                   '[--secondary] [--timeout N]  — 起/复用调试 Chrome（缺页面自动补）, 人工登录用',
     }
@@ -4204,7 +4213,8 @@ def main():
         elif args[0] == '--update':
             crontab_update(args[1] if len(args) > 1 else None)
         else:
-            print('Usage: crontab --add|--remove|--list|--update|--status [schedule]')
+            print('Usage: crontab --add|--remove|--list|--update|--status [schedule]'
+                  '  ⚠️ 危险 --remove: 先 --list 预览，删了不可撤销')
 
     elif command == 'commit':
         msg = ' '.join(args) if args else f'manual@llm-radar: update data ({datetime.now().strftime("%Y-%m-%d %H:%M")})'
