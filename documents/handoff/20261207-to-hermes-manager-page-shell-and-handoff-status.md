@@ -6,7 +6,7 @@ version: 1.0
 date: 2026-12-07
 author: ops
 profile: ops
-status: pending
+status: closed
 target_repo: hermes-manager
 receipt: documents/handoff/20261207-from-hermes-manager-page-shell-receipt.md
 tags: [handoff, templates, pagedocs, handoff-docs, gate-caliber]
@@ -63,7 +63,9 @@ $ cd ~/CodeSpace/llm-radar.lab && hm check all .
 
 ## 2. `hm handoff docs`：把 `hm handoff generate` 的自动快照计成「缺 status」
 
-> **状态：open** —— 未在上游第一份回执范围内，仍等回执。
+> **状态：已闭环（2026-12-07 19:5x 行为复核）** —— 上游未单独回执本节，但其工具行为已变：
+> `hm-handoff-docs.py --root documents/handoff --no-check` 现输出「**跳过自动快照 3 份**」且「缺 status **0** 份」
+> （此前为「缺 status 3 份」）。判定依据取实际输出，不取承诺；如需 sha 锚定请上游补提交号。
 
 ### 2.1 现象
 

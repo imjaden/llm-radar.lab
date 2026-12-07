@@ -8,7 +8,10 @@ date: 2026-10-27
 from_repo: /Users/jadenli/CodeSpace/llm-radar.lab
 target_repo: /Users/jadenli/CodeSpace/daily-checker
 related: DAILY-CHECKER-CL191 / crossrepo-llm-radar-staleness-20261027
-status: 已上线（2026-10-27 11:5x，本仓 main）
+status: closed
+deployed: 2026-10-27 11:5x（本仓 main）
+target_check: "grep -q 'staleness-receipt-20261027' features.md && grep -q '09:45' scripts/config.yaml"
+upstream_receipt: DAILY-CHECKER-CL191（ad3a0f7，2026-12-07）
 ---
 
 # 回执：陈旧度改为「判定点」口径（当天首采 / 应到时刻 + 宽限）
@@ -88,3 +91,20 @@ critical: age > 48h（不受判定点保护） 或 snapshot 缺失 或 全局失
   逐一对齐两处实现（防口径漂移）；
 - 真机复现：用线上 payload 把 `last_run_at` 替换为「昨日 19:33」⇒ `07:42` 静默、`10:11` 报
   `数据过期 … > 12h [判定点 10:10 已过]`。
+
+## 上游回执（2026-12-07 · DAILY-CHECKER-CL191）
+
+target 仓 `~/CodeSpace/daily-checker` 回执：本件的判定点口径与 12h/48h 阈值已吸收，三处锚点齐。
+
+| 锚点 | 位置 | 内容 |
+|:--|:--|:--|
+| 评估行口径 | `features.md:254` | ok（未到判定点 或 age ≤12h）/ warning（12h<age≤48h）/ critical（age>48h，不受判定点保护） |
+| 回执登记 | `features.md:255` | 抄录本件路径 + 判定点算法（first_success_today + 30min；未首采 → 10:10）+ `STALE_HOURS` 默认 12（旧 7h 作废） |
+| 静默窗 | `scripts/config.yaml:147-148` | `quiet_windows: [["00:00","09:45"]]` · `quiet_weekends: false` |
+| 透传点 | `checkpoints/10-llm-radar.sh:12` | `exec lr status --json`（判据只在上游，本仓不复制逻辑） |
+| 上游提交 | `ad3a0f7` | `docs@features: CL191 上游回执吸收（判定点口径 + 12h 阈值订正 + 残留闭合）` |
+
+本仓复核（2026-12-07 19:5x）：`cd ~/CodeSpace/daily-checker && grep -q 'staleness-receipt-20261027' features.md && grep -q '09:45' scripts/config.yaml; echo rc=$?` → **rc=0**。
+
+⇒ frontmatter 置 `status: closed` + `target_check`（见上）+ `upstream_receipt: DAILY-CHECKER-CL191（ad3a0f7）`；
+原 `status: 已上线（2026-10-27 11:5x，本仓 main）` 的自由文本迁到 `deployed:` 键，信息未丢。
