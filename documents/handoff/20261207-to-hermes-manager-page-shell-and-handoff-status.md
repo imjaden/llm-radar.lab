@@ -21,7 +21,10 @@ tags: [handoff, templates, pagedocs, handoff-docs, gate-caliber]
 > **状态：已闭环（2026-12-07 19:4x 上游回执，本仓 19:50 复核）** —— 上游把判据改为「本仓托管才判」
 > （页面或其生成器存在即托管，否则整组跳过），模板登记表同类。本仓实测 `hm check all` **11/11 通过**、
 > `hm check templates` rc=0 跳过、`ls -d web feishu-channel` 两条均不存在。回执原文与复核表见
-> `documents/handoff/20261207-from-hermes-manager-page-shell-receipt.md`。以下为原始记录，保留不改。
+> `documents/handoff/20261207-from-hermes-manager-page-shell-receipt.md`。
+> **权威回执（含提交锚定）**：`20261207-from-hermes-manager-check-host-assumption-receipt.md` ·
+> `upstream_commit ce4c0fdf`（CL718，sha 已在本仓侧解析核对：subject 为 `fix@check: stop assuming every repo hosts the console pages [CL718]`）。
+> 以下为原始记录，保留不改。
 
 ### 1.1 现象
 
@@ -65,7 +68,10 @@ $ cd ~/CodeSpace/llm-radar.lab && hm check all .
 
 > **状态：已闭环（2026-12-07 19:5x 行为复核）** —— 上游未单独回执本节，但其工具行为已变：
 > `hm-handoff-docs.py --root documents/handoff --no-check` 现输出「**跳过自动快照 3 份**」且「缺 status **0** 份」
-> （此前为「缺 status 3 份」）。判定依据取实际输出，不取承诺；如需 sha 锚定请上游补提交号。
+> （此前为「缺 status 3 份」）。
+> **权威回执（含提交锚定）**：`20261207-from-hermes-manager-handoff-snapshot-receipt.md` ·
+> `upstream_commit 2c36760c`（CL719，sha 已在本仓侧解析核对：subject 为
+> `fix@handoff: keep auto snapshots off the reconciliation ledger [CL719]`）。
 
 ### 2.1 现象
 

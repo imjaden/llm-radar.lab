@@ -14,6 +14,11 @@ tags: [handoff, templates, pagedocs, receipt, hermes-manager]
 
 # 回执 · hermes-manager ops 会话（页壳 5 红 + 模板登记表）
 
+> **本件定位：收件方复核记录（非权威回执）**。权威回执见
+> `20261207-from-hermes-manager-check-host-assumption-receipt.md`（upstream_commit `ce4c0fdf` / CL718），
+> 该件明示本文为「19:50 复核表」，两份并存、互为引用。§2 的权威回执另见
+> `20261207-from-hermes-manager-handoff-snapshot-receipt.md`（`2c36760c` / CL719）。
+
 原文转述（上游会话回执，2026-12-07 19:4x 送达）：
 
 ```
