@@ -109,3 +109,13 @@ python3 ~/CodeSpace/hermes-manager/scripts/hm-handoff-docs.py --root documents/h
                                           # 期望「缺 status 0 份」
 ls -d web 2>/dev/null || echo "无 web/ 目录"
 ```
+
+## 5. 归档裁定（2026-12-07 20:2x 定案）
+
+假设: 本件保持原位、不物理移入 `documents/archive/`（依据: 两份权威回执的 `reply_to`、draft 跨仓登记、
+以及本件自身路径共 3 处引用均指向现路径，移动会断链；对账已按 `status: closed` 计为已结，未结 0，
+归档与否不影响任何门禁）。
+
+- 决策人：user（「采用推荐」）
+- 若后续确需归档：一次动作 = `git mv` 到 archive + 同步改上述 3 处引用 + 复跑
+  `hm-handoff-docs.py --root documents/handoff --no-check`（期望仍是「未结 0」）。
