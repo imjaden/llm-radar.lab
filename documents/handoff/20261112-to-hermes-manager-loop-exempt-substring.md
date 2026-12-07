@@ -1,3 +1,15 @@
+---
+title: 转交 · hm loop exempt 子串 glob 误判（阻塞 CL-SEC11 豁免）
+topic: handoff
+type: handoff
+version: 1.0
+date: 2026-11-12
+author: ops
+profile: ops
+status: closed
+target_repo: hermes-manager
+---
+
 # 转交 · `hm loop exempt` 子串 glob 误判（阻塞 CL-SEC11 豁免）
 
 生成于 2026-11-12，from llm-radar.lab → hermes-manager（`hm` CLI）。

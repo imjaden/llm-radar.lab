@@ -1,3 +1,15 @@
+---
+title: 回执 · Twitter 采集侧 ensure-proxy（CL151）
+topic: handoff
+type: handoff-receipt
+version: 1.0
+date: 2026-10-24
+author: ops
+profile: ops
+status: closed
+target_repo: hermes-manager
+---
+
 # 回执：Twitter 采集侧 ensure-proxy（CL151）
 
 - 日期：2026-10-24

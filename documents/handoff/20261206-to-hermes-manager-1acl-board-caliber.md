@@ -6,7 +6,7 @@ version: 1.1
 date: 2026-12-06
 author: ops
 profile: ops
-status: upstream_implemented
+status: closed
 receipt: documents/handoff/20261206-from-hermes-manager-1acl-board-caliber-receipt.md
 target_repo: hermes-manager
 loop: LLM-RADAR-CL023
