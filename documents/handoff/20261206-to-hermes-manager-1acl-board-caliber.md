@@ -77,7 +77,13 @@ v1.1（2026-12-06）：按 `cache/closed-loop/dispatch/*.jsonl` 账本复核，�
    产物与步骤不匹配时**不得**判 already-produced；对「产物存在但步骤 JSON 缺失」应告警而不是静默跳过。
 3. **给账本补 exit 行**：`event=exit`，带 `rc` / `duration_s` / 末行摘要；「连续 N 次失败」按 `rc != 0` 计数。
    建议同时落一个 `duration_s`，否则「秒退」这类判断也只能靠猜。
+   > **✅ 已实施（2026-12-08 上游回执 + 本仓复核）**：`6f78440f`（727 号）给 wrapper 加「有 spawn 无 exit」的兜底写点；
+   > `46a72fd1`（729 号）修掉兜底行遮蔽真 rc —— 消费方取最后一条 `rc` 非 null 的 exit，并标 `rc_source=real|backfill|null`
+   > （`lib_loop.py:7267/7317/7334` 已核）。兜底行 `rc=null` 不伪造成功。回执见
+   > `20261208-from-hermes-manager-ledger-exit-receipt.md`。
 4. **告警附账本末 3 行原文**，让人一眼看出是「没派」「派了没起」还是「起了挂了」。
+   > **✅ 已实施（同一笔 `46a72fd1`）**：连续失败达阈值时 `last_msg` 追加账本末 3 行（event/step/pid/rc/HH:MM:SS），
+   > 同出口 JSON 带 `ledger_tail` 供机读。
 
 ## 2. 次项 A：`quality-check.py` 明细截断
 
