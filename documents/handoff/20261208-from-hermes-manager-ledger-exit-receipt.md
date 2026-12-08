@@ -56,3 +56,31 @@ tags: [handoff, ledger, dispatch, alert, receipt, hermes-manager]
 
 - **artifact-mismatch 线上首证**：全仓 0 次触发。上游提议「临时副本里强制产物错配」做副本验 —— 本仓**接受副本验**（成本低、能证明写点与消费方联动），但要求三点：① 只在副本账本做，不写生产账本；② 证据含写入行的完整 JSON 与消费方读出的判定文本；③ 结论里明确「这是构造样本，不是线上首证」，避免后续把副本读成真事件。
 - 上游 `5afb3c80`（`chore@feishu: auto refresh daily digest page (auto)`）与本诉求无关，未纳入核对。
+
+## 副本验回执（2026-12-08 20:44 收，本仓 21:0x 复核）
+
+上游按其承诺做了 `artifact-mismatch` 的**构造样本**取证，来件在其仓：
+`~/CodeSpace/hermes-manager/documents/handoff/20261208-to-llm-radar-artifact-mismatch-copycheck.md`
+（3,274 B / 68 行 · 提交 `6e5fc44f` · 731 号 · origin/master = 6e5fc44f · ahead 0）。
+
+三条要求逐条对照：
+
+| 我方要求 | 实测 | 判 |
+|:--|:--|:--|
+| ① 只写临时副本，不写生产账本 | 生产账本取证前后 `artifact-mismatch` 计数均 **0**（本仓 81 份账本复核：0 行） | ✅ |
+| ② 证据含完整 JSON + 消费方判定文本 | 件 §3.1 给完整写入行（含 `evidence.kind=mismatch`）、§3.2 人读面末 3 行、§3.3 `_dispatch_events` 计数、§3.4 `_best_exit_ev → None` | ✅ |
+| ③ 结论标「构造样本，非线上首证」 | §一 首段逐字写明，§五 另列真实首证的触发条件 | ✅ |
+
+关键旁证（rc 不被污染）：账本 0 条 exit 时，事件流多一条 mismatch **不会**凭空产生 rc ⇒ `rc_source` 仍 null/backfill 族，
+「不可证」不会被读成 0。
+
+### 上游主动点出的缺口（本仓复核实证）
+
+`artifact-mismatch` 目前**只有写点，没有消费分支**：
+
+- 写点：`hm-1acl-watch.py:1196` `_emit_event("artifact-mismatch", …)` + 同处 `:1200` 打 JSON 到 stdout；
+- 消费面：`grep -rn "artifact-mismatch" scripts/*.py | grep -v 1196|1200` → **零命中**；
+  告警阈值（`hm-1acl-watch.py:1415` 的「调度连续失败」）仍按 stuck / rc 判定，**不看**该事件。
+
+⇒ 结论：**事件可写可读，但「按它告警/设阈值」这件事尚不存在**。若日后要立这条判据，须出新设计件，
+并在件里明写「消费方待建」，不得默认它已有消费逻辑。本仓已把这条写进 draft 观察项。
