@@ -136,6 +136,18 @@ message   「影响：<对数据/页面的后果> · 下一步：<可复制命�
 
 AppleScript 合法性：生成串经 `osacompile` 只编译不执行 ⇒ 编译通过（转义、emoji、中文标点均合法）。
 
+**行为面实拍（2026-12-09 20:52，真发一条横幅并截屏）**：
+
+```
+$ osascript -e 'display notification "已恢复：X 热点采集恢复正常（登录态有效，可正常抓取）" \
+                with title "🟢 llm-radar · 已恢复" subtitle "无需操作"'      → rc=0
+$ screencapture -x /tmp/lr-notify-banner.png                                → 2,178,961 B
+渲染实测（截图逐字读）：title 🟢 llm-radar · 已恢复 / subtitle 无需操作 /
+正文「已恢复：X 热点采集恢复正常（登录态有效，可正常抓取）」按两行折行、无截断；
+🟢 在 title 前正常显示为绿点。截图存证：cache/records/lr-notify-banner-20261209.png（gitignored）
+```
+
+
 ## 6. 落地件与判据
 
 | 件 | 作用 |
