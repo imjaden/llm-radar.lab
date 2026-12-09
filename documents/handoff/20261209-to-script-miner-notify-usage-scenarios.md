@@ -96,3 +96,10 @@ message   = 行动入口（查看 / 手工）+ 溯源行
 - 只在贵仓文档补一章（或按贵仓格式改写后合并）；本件不要求改任何代码。
 - 本仓不改贵仓文件、不代提交、不代推送。
 - 若贵仓判断该章应并入其它文档（如 `reference/` 或 features），按贵仓结构落即可，回执给出落点路径与 `target_check` 实际 rc 即可。
+
+## 5. 转交记录
+
+- **2026-12-09 21:0x**：用户已手工转交（prompt 由 llm-radar ops 打印，用户自行带进 script-miner 会话）。
+  本仓不代派、不代改他仓；件保持 `status: pending`，直到对方回执给出落点与 `target_check` 实测 rc。
+  回执到达后处置：改 `status: closed` + `upstream_receipt:` 记录，重跑
+  `python3 ~/CodeSpace/hermes-manager/scripts/hm-handoff-docs.py --root documents/handoff --no-check` 确认未结归零。
