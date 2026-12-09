@@ -165,16 +165,19 @@ def _ensure_proxy_ready(timeout=None):
 def _notify_login_required():
     """macOS 本地通知: 登录态失效需人工登录 (best-effort, 失败静默)。
 
-    与 FlClash 通知同通道 (osascript display notification, title=llm-radar), 不引入飞书/webhook。
-    触发点: main() 收到 cmd_collect 的 exit 2 (登录墙) 时, 每轮最多一次。
+    与告警分流同通道（osascript display notification，`llm-radar` 命名空间），不引入飞书/webhook。
+    三槽口径与 scripts/llm_radar_alert.py 的 BUSINESS 表一致：title「🔐 llm-radar · X 登录失效」
+    / subtitle 说清现状 / message 给可复制命令。触发点: main() 收到 cmd_collect 的 exit 2 (登录墙) 时,
+    每轮最多一次。
     """
     if platform.system() != 'Darwin':
         return False
-    msg = 'X 登录态失效，需人工登录: lr chrome --wait'
+    msg = '影响：X 热点与推文停止更新 · 下一步：lr chrome --wait（已登录浏览器 + ≥1 页面）'
     try:
         r = subprocess.run(
             ['osascript', '-e',
-             f'display notification "{msg}" with title "llm-radar"'],
+             'display notification "%s" with title "%s" subtitle "%s"'
+             % (msg, '🔐 llm-radar · X 登录失效', '登录态已失效 · 需人工扫码')],
             capture_output=True, timeout=5)
         return r.returncode == 0
     except Exception:

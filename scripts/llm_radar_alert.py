@@ -7,8 +7,9 @@
    同 kind 在 DEDUPE_HOURS 内不重复（默认 24h，天然不会刷屏）。
 2. **事实源只有 metrics/ts 产物**，不重新探网、不重新跑采集（可以被任意时刻安全调用）。
 3. **best-effort**：通知发不出去也返回 0，绝不影响采集退出码；`--json` 模式下人类行一律 stderr。
-4. **默认本地通道**（osascript，与 X 登录墙同一条 `title=llm-radar` 通道），
-   `--channel feishu` 才走网关；无凭据依赖。
+4. **默认本地通道**（osascript，与 X 登录墙同一条「llm-radar」命名空间通道），
+   `--channel feishu` 才走网关；无凭据依赖。文案走**业务语言**三槽（title / subtitle / message），
+   内部 kind 只作去重键（见 BUSINESS / RECOVERY 表）：人读面不出现 `x_health` 这类标识符。
 
 用法:
     python3 scripts/llm_radar_alert.py check [--dry-run] [--channel local|feishu|none] [--json]
@@ -38,6 +39,62 @@ DEDUPE_HOURS = float(os.environ.get('LLM_RADAR_ALERT_DEDUPE_HOURS') or 24.0)
 RETRY_GATE = {'model': 2, 'quota': 2, 'network': 3, 'other': 3}
 DEGRADED_FAILS = 3
 X_HEALTH_PATH = REPO_ROOT / 'cache' / 'state' / 'x-health.json'
+
+# ── 业务语言表（2026-12-09 定稿）────────────────────────────────────────────
+# 内部 kind 只作**去重键与溯源**，不进人读文案：通知里出现 `x_health` 这类标识符时，
+# 用户读不出「哪个业务坏了、要不要动手」。三槽口径（与上游四槽同源，缺 group 一槽）：
+#   title    「<级别图标> llm-radar · <业务对象·事件>」
+#   subtitle 「<当前状态> · <是否需人工>」        （osascript 支持，此前未用）
+#   message  「影响：… · 下一步：<可复制命令>」   （AppleScript 正文不能含裸换行 ⇒ 单行串接）
+LEVEL_ICON = {'critical': '🔴', 'warning': '🟡', 'info': '🟢'}
+BUSINESS = {
+    'auth_missing': {'title': '采集中断', 'subtitle': 'DeepSeek 凭据未配置 · 需人工补',
+                     'impact': '新数据停止更新',
+                     'action': '在 .env 填 DEEPSEEK_API_KEY 后运行 lr run --force'},
+    'auth': {'title': '采集中断', 'subtitle': 'DeepSeek 鉴权失败 401/403 · 需人工核对',
+             'impact': '新数据停止更新',
+             'action': '核对 .env 的 DEEPSEEK_API_KEY 后运行 lr run --force'},
+    'model': {'title': '采集受阻', 'subtitle': 'DeepSeek 模型不可用 · 会自动重试',
+              'impact': '本轮可能少采', 'action': '换用可用模型或稍后重试 lr run --force'},
+    'quota': {'title': '采集受阻', 'subtitle': 'DeepSeek 额度/限流 · 等窗口恢复',
+              'impact': '本轮可能少采', 'action': '等待窗口恢复或换 key 后 lr run --force'},
+    'network': {'title': '采集受阻', 'subtitle': '网络不可达 · 需检查代理',
+                'impact': '本轮可能少采', 'action': '检查网络/代理后 lr fetch qbitai'},
+    'other': {'title': '采集失败', 'subtitle': '未分类错误 · 需看日志',
+              'impact': '本轮数据可能不完整',
+              'action': '看 cache/logs/llm-radar-collector/collector.log 尾部'},
+    'stale': {'title': '数据停止更新', 'subtitle': '超过阈值无新数据 · 需人工',
+              'impact': '页面停留在旧数据',
+              'action': 'lr status；crontab -l | grep llm-radar；./llm-radar-run.sh run'},
+    'source_degraded': {'title': '部分源被跳过', 'subtitle': '连败源已降级 · 其余源正常',
+                        'impact': '部分来源的新闻缺失', 'action': 'lr fetch <源> 单源排查'},
+    'x_health': {'title': 'X 热点中断', 'subtitle': 'X 采集链路异常 · 需人工',
+                 'impact': 'X 热点板块停止更新',
+                 'action': 'lr chrome --wait；lr chrome --status'},
+}
+BUSINESS_FALLBACK = {'title': '采集异常', 'subtitle': '未分类问题 · 需人工',
+                     'impact': '采集可能受影响', 'action': 'lr status'}
+# 恢复回执：必须说清「恢复后是什么状态」，且一律含「已恢复」（tests 钉住）
+RECOVERY = {
+    'auth_missing': '已恢复：DeepSeek 凭据已补全，采集恢复正常',
+    'auth': '已恢复：DeepSeek 鉴权已通过，采集恢复正常',
+    'model': '已恢复：模型调用恢复正常',
+    'quota': '已恢复：额度/限流已解除，采集恢复正常',
+    'network': '已恢复：网络已连通，采集恢复正常',
+    'other': '已恢复：采集失败已消失，采集恢复正常',
+    'stale': '已恢复：数据已恢复更新',
+    'source_degraded': '已恢复：所有数据源均已恢复抓取',
+    'x_health': '已恢复：X 热点采集恢复正常（登录态有效，可正常抓取）',
+}
+
+
+def _present(level, kind, detail=''):
+    """(alert|recovery) → (title, subtitle, text) 三槽业务文案。"""
+    b = BUSINESS.get(kind) or BUSINESS_FALLBACK
+    title = f"{LEVEL_ICON.get(level, '🟡')} llm-radar · {b['title']}"
+    subtitle = b['subtitle'] if not detail else f"{b['subtitle']}（{detail}）"
+    text = f"影响：{b['impact']} · 下一步：{b['action']}"
+    return title, subtitle, text
 
 
 def _parse_ts(value):
@@ -97,7 +154,8 @@ def classify(metrics=None, ts_data=None, now=None, x_health=None, stale_hours=No
         gate = RETRY_GATE.get(kind, 1)
         if consec >= gate:
             alerts.append({'level': level, 'kind': kind,
-                           'text': f'{text}（连败 {consec} 轮）', 'fix': fix})
+                           'text': f'{text}（连败 {consec} 轮）', 'fix': fix,
+                           'detail': f'连败 {consec} 轮'})
 
     # —— 数据陈旧（比 last_error 更根本：采集器没跑起来时只有它能说话）
     last_run = _parse_ts(ts_data.get('last_run_at'))
@@ -109,6 +167,7 @@ def classify(metrics=None, ts_data=None, now=None, x_health=None, stale_hours=No
                 'text': f'数据陈旧 {age_h:.1f}h（阈值 {stale_hours:g}h，最近一轮 '
                         f'{last_run.strftime("%m-%d %H:%M")}）',
                 'fix': 'lr status；crontab -l | grep llm-radar；./llm-radar-run.sh run',
+                'detail': f'{age_h:.1f}h 未更新 · 最近一轮 {last_run.strftime("%m-%d %H:%M")}',
             })
 
     # —— 降级源（连续失败 ≥3 被跳过，静默降级会让人以为「今天没新闻」）
@@ -121,6 +180,7 @@ def classify(metrics=None, ts_data=None, now=None, x_health=None, stale_hours=No
             'level': 'warning', 'kind': 'source_degraded',
             'text': f'源已降级跳过: {", ".join(degraded)}（连败 ≥{DEGRADED_FAILS}）',
             'fix': f'lr fetch {degraded[0]} 单源排查',
+            'detail': f'{", ".join(degraded)} 连败 ≥{DEGRADED_FAILS}',
         })
 
     # —— X 采集链路（登录墙 / page target=0 的静默故障，由巡检写入 sidecar）
@@ -132,6 +192,7 @@ def classify(metrics=None, ts_data=None, now=None, x_health=None, stale_hours=No
                 'level': 'critical', 'kind': 'x_health',
                 'text': f'X 采集链路异常: {x_health.get("detail") or x_health["status"]}',
                 'fix': 'lr chrome --wait；lr chrome --status',
+                'detail': x_health.get('detail') or x_health['status'],
             })
     return alerts
 
@@ -157,19 +218,33 @@ def decide(alerts, state=None, now=None, dedupe_hours=None):
             if last is None or (now - last) >= timedelta(hours=dedupe_hours):
                 send = True
         if send:
-            out.append({'level': a['level'], 'kind': kind,
-                        'title': 'llm-radar 告警' if a['level'] == 'critical'
-                                 else 'llm-radar 提示',
-                        'text': f"{a['text']} ⇒ {a['fix']}"})
+            title, subtitle, text = _present(a['level'], kind, a.get('detail') or '')
+            out.append({'level': a['level'], 'kind': kind, 'title': title,
+                        'subtitle': subtitle, 'text': text})
             state[kind] = {'level': a['level'], 'last_sent_at': now.isoformat(),
                            'text': a['text']}
     # 恢复回执（必须发一条，否则「还在报吗」无从判断）
     for kind in list(state):
         if kind not in seen:
-            out.append({'level': 'info', 'kind': kind, 'title': 'llm-radar 恢复',
-                        'text': f'已恢复: {kind}'})
+            out.append({'level': 'info', 'kind': kind, 'title': '🟢 llm-radar · 已恢复',
+                        'subtitle': '无需操作',
+                        'text': RECOVERY.get(kind, f'已恢复：{kind} 相关问题已消失')})
             state.pop(kind, None)
     return out, state
+
+
+def _osa_escape(s):
+    """AppleScript 双引号字符串转义（\\ 与 " 两个都必转，否则整条命令被截断）。"""
+    return str(s).replace('\\', '\\\\').replace('"', '\\"')
+
+
+def _osa_notification(title, subtitle, text):
+    """三槽通知的 AppleScript 源码（正文不能含裸换行 ⇒ 调用方须先串成单行）。"""
+    parts = [f'display notification "{_osa_escape(text)}"',
+             f'with title "{_osa_escape(title)}"']
+    if subtitle:
+        parts.append(f'subtitle "{_osa_escape(subtitle)}"')
+    return ' '.join(parts)
 
 
 def deliver(messages, channel='local', dry_run=False):
@@ -182,16 +257,16 @@ def deliver(messages, channel='local', dry_run=False):
     for m in messages:
         try:
             if channel == 'feishu':
+                line = f"{m['title']} · {m['subtitle']}" if m.get('subtitle') else m['title']
                 cmd = ['hermes', 'send', '--to', os.environ.get('LLM_RADAR_ALERT_TO', 'feishu'),
-                       f"{m['title']}: {m['text']}"]
+                       f"{line}｜{m['text']}"]
                 r = subprocess.run(cmd, capture_output=True, timeout=20)
             else:  # local: 与 X 登录墙同一条 osascript 通道
                 if sys.platform != 'darwin':
                     return ok
-                safe = m['text'].replace('"', '\\"')
                 r = subprocess.run(
                     ['osascript', '-e',
-                     f'display notification "{safe}" with title "{m["title"]}"'],
+                     _osa_notification(m['title'], m.get('subtitle') or '', m['text'])],
                     capture_output=True, timeout=10)
             ok += 1 if r.returncode == 0 else 0
         except Exception:

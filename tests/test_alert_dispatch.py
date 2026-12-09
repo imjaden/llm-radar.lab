@@ -161,3 +161,81 @@ def test_collector_wires_dispatch_after_metrics_write():
     body = src[src.index('def _dispatch_alerts'):]
     assert 'except Exception' in body, '告警失败不得冒泡到采集退出码'
     assert 'self._log_stream()' in body, '--json 模式下人类行必须走 stderr'
+
+
+# ---------- 业务语言三槽（2026-12-09 定稿；痛点：通知里出现 `已恢复 x_health`）----------
+
+ALL_KINDS = ['auth_missing', 'auth', 'model', 'quota', 'network', 'other',
+             'stale', 'source_degraded', 'x_health']
+
+
+def test_every_kind_has_business_copy_and_no_internal_token():
+    """9 类判据都有业务文案；title/subtitle/message 三槽齐；内部 kind 不得进人读面。"""
+    assert set(A.BUSINESS) == set(ALL_KINDS), 'BUSINESS 表必须覆盖 classify() 的全部 kind'
+    for kind in ALL_KINDS:
+        title, subtitle, text = A._present('critical', kind, '连败 3 轮')
+        assert title.startswith('🔴 llm-radar · '), title
+        assert subtitle and '连败 3 轮' in subtitle, '具体读数进 subtitle'
+        assert text.startswith('影响：') and '下一步：' in text, text
+        for slot in (title, subtitle, text):
+            assert kind not in slot, f'内部标识符 {kind} 出现在人读文案: {slot}'
+            assert '⇒' not in slot, '旧拼接符不得回潮'
+
+
+def test_warning_and_critical_share_business_copy_but_differ_in_icon():
+    t_warn, _, _ = A._present('warning', 'network')
+    t_crit, _, _ = A._present('critical', 'network')
+    assert t_warn.startswith('🟡 ') and t_crit.startswith('🔴 ')
+    assert t_warn.split(' ', 1)[1] == t_crit.split(' ', 1)[1], '级别只换图标，不换对象名'
+
+
+def test_recovery_copy_names_the_business_object():
+    """痛点钉：恢复回执必须说清「哪个业务恢复了」，而不是回吐 kind。"""
+    _, st = A.decide([{'level': 'critical', 'kind': 'x_health', 'text': 't', 'fix': 'f'}],
+                     {}, now=NOW)
+    msgs, st2 = A.decide([], st, now=NOW + timedelta(minutes=30))
+    assert len(msgs) == 1
+    m = msgs[0]
+    assert m['level'] == 'info' and m['title'] == '🟢 llm-radar · 已恢复'
+    assert '已恢复' in m['text'] and 'X 热点采集' in m['text']
+    assert 'x_health' not in m['text'] and 'x_health' not in m['title']
+    assert st2 == {}
+
+
+def test_recovery_table_covers_every_kind():
+    assert set(A.RECOVERY) == set(ALL_KINDS)
+    for kind, line in A.RECOVERY.items():
+        assert line.startswith('已恢复：'), line
+        assert kind not in line, f'恢复文案不得含内部标识符: {line}'
+
+
+def test_deliver_sends_subtitle_to_osascript(monkeypatch):
+    """三槽必须真落到 osascript：subtitle 槽此前完全没用上。"""
+    seen = {}
+
+    class _R:
+        returncode = 0
+
+    def fake_run(argv, **kwargs):
+        seen['argv'] = argv
+        return _R()
+
+    monkeypatch.setattr(A.subprocess, 'run', fake_run)
+    msgs = [{'level': 'critical', 'kind': 'x_health',
+             'title': '🔴 llm-radar · X 热点中断',
+             'subtitle': 'X 采集链路异常 · 需人工',
+             'text': '影响：X 热点板块停止更新 · 下一步：lr chrome --wait'}]
+    assert A.deliver(msgs, channel='local') == 1
+    script = seen['argv'][seen['argv'].index('-e') + 1]
+    assert script.startswith('display notification "')
+    assert 'with title "🔴 llm-radar · X 热点中断"' in script
+    assert 'subtitle "X 采集链路异常 · 需人工"' in script
+    assert '\n' not in script, 'AppleScript 字符串不能含裸换行'
+
+
+def test_x_login_notification_uses_the_same_slot_caliber():
+    """S2（X 登录墙）与 S1 同一命名空间，不再只有裸 title=llm-radar。"""
+    src = (ROOT / 'scripts' / 'twitter-collector.py').read_text(encoding='utf-8')
+    assert '🔐 llm-radar · X 登录失效' in src
+    assert 'subtitle' in src
+    assert 'title=llm-radar' not in src, '旧口径（裸 title）不得回潮'
