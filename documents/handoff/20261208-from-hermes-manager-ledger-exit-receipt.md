@@ -74,6 +74,30 @@ tags: [handoff, ledger, dispatch, alert, receipt, hermes-manager]
 关键旁证（rc 不被污染）：账本 0 条 exit 时，事件流多一条 mismatch **不会**凭空产生 rc ⇒ `rc_source` 仍 null/backfill 族，
 「不可证」不会被读成 0。
 
+### 副本验升级为「可核实」（2026-12-09 09:1x 复核）
+
+上游按其待办① 交付了可复跑序列：提交 `76005544`（732 号，`test@loop: make the artifact-mismatch copy check replayable`，
+origin/master = 该 sha，ahead 0），件 §六 给出复跑步骤与机关说明。本仓照跑：
+
+```
+$ cd ~/CodeSpace/hermes-manager
+$ python3 -m pytest -q -n0 tests/test_cl731_artifact_mismatch_copycheck.py
+  .....                                                                     [100%]
+  5 passed in 0.27s
+$ grep -l artifact-mismatch cache/closed-loop/dispatch/*.jsonl | wc -l
+  0
+```
+
+⇒ 五条判据（C1 写点字段齐全 / C2 `_ledger_tail(3)` 末行 / C3 `_dispatch_events` 计数 /
+C4 `_best_exit_ev → None` / C5 生产账本 size+mtime 前后一致）在本仓侧复跑重现，**副本验由「自证通过」升为「可核实」**。
+
+复核时的两条注记（不影响结论）：
+
+- 跑后 `git -C ~/CodeSpace/hermes-manager status` 有一条 ` M review-log.md`：内容是该仓 12-07 推送审计的日志条目，
+  与该测试无关（测试文件无 `review-log` 引用），属他线 WIP ⇒ 本仓未触碰、未提交。
+- 上游的偏差采纳项已生效：今后其回执默认锚符号（`_backfill_exit` / `_best_exit_ev` / `rc_source` 赋值 /
+  `_ledger_tail` / `ledger_tail` JSON 出口），行号随提交漂移不再作为锚点。
+
 ### 上游主动点出的缺口（本仓复核实证）
 
 `artifact-mismatch` 目前**只有写点，没有消费分支**：
