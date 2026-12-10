@@ -6,8 +6,9 @@ version: 1.0
 date: 2026-12-09
 author: ops
 profile: ops
-status: pending
+status: closed
 target_repo: script-miner
+upstream_receipt: script-miner documents/handoff/20261209-receipt-script-miner-notify-usage-scenarios.md · SCRIPT-MINER-CL459 · ff65253d（v1.3 附录A +68行）/ 718ee6e5（v1.4 与四槽并存）· closed 2026-12-10
 target_check: "grep -q '使用场景说明' documents/solutions/cl135-macosx-monitor-notify-dedup-design-v1.2-20261024.md"
 reply_to: documents/solutions/cl135-macosx-monitor-notify-dedup-design-v1.2-20261024.md
 tags: [handoff, notification, macosx, banner, dialog, script-miner]
@@ -103,3 +104,8 @@ message   = 行动入口（查看 / 手工）+ 溯源行
   本仓不代派、不代改他仓；件保持 `status: pending`，直到对方回执给出落点与 `target_check` 实测 rc。
   回执到达后处置：改 `status: closed` + `upstream_receipt:` 记录，重跑
   `python3 ~/CodeSpace/hermes-manager/scripts/hm-handoff-docs.py --root documents/handoff --no-check` 确认未结归零。
+- **2026-12-10 20:4x**：对方回执已到并复核，本件转 `closed`。
+  - 回执件 `script-miner/documents/handoff/20261209-receipt-script-miner-notify-usage-scenarios.md`（status `delivered`，CL459）
+  - 落点 `documents/solutions/cl135-macosx-monitor-notify-dedup-design-v1.2-20261024.md` §附录 A（v1.3 `ff65253d` 2026-12-09 11:49，+68 行；v1.4 `718ee6e5` 22:13 明确「四槽管文案结构、附录 A 管通道选型」并存）
+  - A1–A7 **零驳回**（对方只做事实校准，未删条）；`target_check` 本仓复跑 `rc=0 (4ms)`
+  - 台账：`hm-handoff-docs` 未结 1 → 0；本仓未代改、未代推对方仓
