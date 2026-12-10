@@ -57,3 +57,10 @@ tags: [handoff, receipt, 1acl, board, ledger, quality-check]
 - 本仓侧只新增本件，未改动源件（其 `status: closed` 保持不变：`closed` 是终点态，改 `upstream_implemented` 反而降级）。
 - 判据可复跑：§1 的四条命令 + `hm check quality .` + `hm 1acl board --bogus; echo rc=$?`，
   账本侧 `python3` 直读 `cache/closed-loop/dispatch/LLM-RADAR-CL02x.jsonl` 的 event 计数即可。
+
+## 6. 转交记录
+
+- **2026-12-10 11:0x**：用户已手工粘贴转交（三行回执 + 本件路径带入 hermes-manager 会话）。
+  本仓不代派、不代改他仓；件保持 `status: closed`。
+- 上游可据此关闭 `HERMES-MANAGER-CL677`（回执已给）与 `HERMES-MANAGER-CL683`（账本结论已复核）。
+  若上游回执要求改本件措辞或补判据，按「时点差」处理，不据此重开已结件。
