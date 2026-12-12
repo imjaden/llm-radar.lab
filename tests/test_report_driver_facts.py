@@ -124,12 +124,22 @@ def test_proxy_state_three_states(rf, monkeypatch):
 
 def test_digest_contains_proxy_line(rf, monkeypatch):
     _stub_flclash(monkeypatch, True, True)
+    # CI 没有 data/ 产物：日报形态与取数解耦，只钉「代理行」这一条
+    monkeypatch.setattr(rf, 'snapshot_facts', lambda: {
+        'gen': '2026-12-12T09:00:00', 'age': 1.0, 'stats': {}, 'hotspots': [],
+        'twitter': {'accounts': 0, 'tweets': 0, 'hhmm': '09:00'},
+        'dyn': {'llms': 0, 'providers': 0, 'people': 0, 'tools': 0}})
+    monkeypatch.setattr(rf, 'health_facts', lambda: {'sources_ok': 1, 'sources_total': 1, 'degraded': []})
+    monkeypatch.setattr(rf, 'recovery_line', lambda *a, **k: '')
     lines = [ln for ln in rf.build_digest().splitlines() if ln.startswith('- 代理：')]
     assert len(lines) == 1 and '7890 可用' in lines[0]
 
 
 def test_alert_surfaces_proxy_anomaly(rf, monkeypatch):
     _stub_flclash(monkeypatch, True, False)
+    monkeypatch.setattr(rf, 'log_failure_evidence', lambda now=None: None)
+    monkeypatch.setattr(rf, 'github_state',
+                        lambda now=None, refresh=False: {'ok': True, 'http': 200, 'ms': 10, 'error': ''})
     msg = rf.build_alert({'age': 9.0, 'gen': '2026-10-26T00:00:00Z'},
                          {'driver_mismatch': None, 'degraded': [], 'consecutive_fails': 0,
                           'first_fail': ''}, ['stale'])
