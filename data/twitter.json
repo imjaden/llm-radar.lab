@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T12:25:05Z",
+  "generated_at": "2026-12-12T22:25:04Z",
   "retention": "30/24h",
   "targets": [
     {
@@ -13,10 +13,10 @@
           "forward": "by @dhh: The U.S. SAFE AI Act is a de facto ban on open-weight AI models. The original creator stays fully responsible for damages, even for unintended harm caused by a third party's fine-tuning. The bill explicitly prohibits excluding this liability by contract. Since released weights",
           "posted_at": "2026-12-11T20:56:58Z",
           "url": "https://x.com/dhh/status/2131493467507626099",
-          "views": 43293,
-          "replies": 30,
-          "retweets": 181,
-          "likes": 1769,
+          "views": 51916,
+          "replies": 38,
+          "retweets": 210,
+          "likes": 2084,
           "images": null
         },
         {
@@ -25,10 +25,10 @@
           "forward": "by @dhh: Gemini 4 Neon from @GeminiApp has hit the Agents on Rails benchmark, landing in current first place: \n- 69.6% accuracy\n- $4.41 per run\n- And approx 21 minutes per task\n\n(Gemini 4 Neon ran in Google's own Antigravity agent, and Claude Fable 5.2 in Claude Code. Most models on the",
           "posted_at": "2026-12-11T15:40:44Z",
           "url": "https://x.com/dhh/status/2131413884795760648",
-          "views": 99263,
-          "replies": 130,
-          "retweets": 76,
-          "likes": 1861,
+          "views": 112227,
+          "replies": 136,
+          "retweets": 83,
+          "likes": 1989,
           "images": null
         },
         {
@@ -37,10 +37,10 @@
           "forward": null,
           "posted_at": "2026-12-11T15:36:34Z",
           "url": "https://x.com/dhh/status/2131412837989859634",
-          "views": 28367,
-          "replies": 16,
-          "retweets": 17,
-          "likes": 471,
+          "views": 32276,
+          "replies": 17,
+          "retweets": 19,
+          "likes": 557,
           "images": null
         },
         {
@@ -49,10 +49,10 @@
           "forward": "by @dhh: I just open sourced Apple’s entire ecosystem running at near-native speed for linux, and Windows (with WSL supoort)\n\nMeet Simbox - Unmodified ARM64 iOS, iPadOS, watchOS & tvOS 27.2 simulators (zero macOS VM)\n\niPhone Duo with live 3D hinge (`0° / 90° / 180°`)\n\nFull macOS 26 & 27",
           "posted_at": "2026-12-11T01:47:06Z",
           "url": "https://x.com/dhh/status/2131204094530330902",
-          "views": 361567,
-          "replies": 148,
-          "retweets": 256,
-          "likes": 5681,
+          "views": 371484,
+          "replies": 153,
+          "retweets": 260,
+          "likes": 5793,
           "images": null
         },
         {
@@ -61,10 +61,10 @@
           "forward": null,
           "posted_at": "2026-09-24T01:40:05Z",
           "url": "https://x.com/dhh/status/2102936073642869121",
-          "views": 3491395,
+          "views": 3492469,
           "replies": 452,
-          "retweets": 1537,
-          "likes": 9689,
+          "retweets": 1536,
+          "likes": 9690,
           "images": null
         }
       ]
@@ -80,10 +80,10 @@
           "forward": "by @bcherny: Claude Duet is out of research preview.\n\nIt's a proactive agent for work that checks connected tools like your email and calendar and picks up tasks without waiting to be asked.\n\nAvailable in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist.",
           "posted_at": "2026-12-10T19:15:19Z",
           "url": "https://x.com/bcherny/status/2131105499487887415",
-          "views": 250833,
-          "replies": 399,
-          "retweets": 119,
-          "likes": 2437,
+          "views": 258539,
+          "replies": 404,
+          "retweets": 122,
+          "likes": 2459,
           "images": [
             "https://pbs.twimg.com/media/HZMo7vBWAAA49U7.jpg"
           ]
@@ -94,10 +94,10 @@
           "forward": null,
           "posted_at": "2026-12-09T21:29:39Z",
           "url": "https://x.com/bcherny/status/2130776914809979363",
-          "views": 229495,
+          "views": 230811,
           "replies": 207,
-          "retweets": 123,
-          "likes": 1622,
+          "retweets": 124,
+          "likes": 1624,
           "images": null
         },
         {
@@ -106,7 +106,7 @@
           "forward": "by @bcherny: MCP turns two! What started as a protocol for connecting AI apps to tools and data is evolving to standardize how agents communicate and orchestrate work.\n\nWe’re bringing more of these agentic capabilities to Claude with Skills over MCP and Tasks.",
           "posted_at": "2026-11-24T18:14:56Z",
           "url": "https://x.com/bcherny/status/2125292098165612585",
-          "views": 796683,
+          "views": 797108,
           "replies": 348,
           "retweets": 411,
           "likes": 6876,
@@ -118,7 +118,7 @@
           "forward": "by @bcherny: Introducing Claude Ship (beta): Claude can review your pull requests, work on fixes, and approve the ones your team's policy allows.\n\nThe goal is to help you ship code as fast as you can write it.",
           "posted_at": "2026-11-23T20:21:12Z",
           "url": "https://x.com/bcherny/status/2124961485801836573",
-          "views": 700686,
+          "views": 701002,
           "replies": 363,
           "retweets": 373,
           "likes": 7996,
@@ -132,15 +132,39 @@
       "url": "https://x.com/sama",
       "tweets": [
         {
+          "id": "2131870791688175710",
+          "text": "6.3 Astra can create complex software systems, discover new math, automate big chunks of boring work, control robots, and\n\nit can even order you a lobster salad",
+          "forward": null,
+          "posted_at": "2026-12-12T21:56:19Z",
+          "url": "https://x.com/sama/status/2131870791688175710",
+          "views": 107859,
+          "replies": 400,
+          "retweets": 174,
+          "likes": 3336,
+          "images": null
+        },
+        {
+          "id": "2131815797458923800",
+          "text": "enjoy!",
+          "forward": "by @sama: We made a transcendent update to our math repo. https:// github.com/openai/math/bl ob/main/history.md#december-12-2026 …",
+          "posted_at": "2026-12-12T18:17:47Z",
+          "url": "https://x.com/sama/status/2131815797458923800",
+          "views": 232294,
+          "replies": 192,
+          "retweets": 134,
+          "likes": 3003,
+          "images": null
+        },
+        {
           "id": "2131570395572842785",
           "text": "check out its wave simulation lol",
           "forward": null,
           "posted_at": "2026-12-12T02:02:39Z",
           "url": "https://x.com/sama/status/2131570395572842785",
-          "views": 176252,
-          "replies": 62,
-          "retweets": 22,
-          "likes": 772,
+          "views": 250155,
+          "replies": 81,
+          "retweets": 31,
+          "likes": 960,
           "images": null
         },
         {
@@ -149,10 +173,10 @@
           "forward": null,
           "posted_at": "2026-12-12T02:00:41Z",
           "url": "https://x.com/sama/status/2131569901655429287",
-          "views": 498529,
-          "replies": 590,
-          "retweets": 456,
-          "likes": 11439,
+          "views": 715337,
+          "replies": 729,
+          "retweets": 565,
+          "likes": 15128,
           "images": null
         },
         {
@@ -161,10 +185,10 @@
           "forward": "by @sama: GPT-6.3 Astra makes a pretty good case for the $100 ChatGPT plan.\n\n$20 to $100 to $200",
           "posted_at": "2026-12-12T00:26:33Z",
           "url": "https://x.com/sama/status/2131546209353634026",
-          "views": 480856,
-          "replies": 323,
-          "retweets": 185,
-          "likes": 4626,
+          "views": 682849,
+          "replies": 382,
+          "retweets": 246,
+          "likes": 6194,
           "images": null
         },
         {
@@ -173,34 +197,10 @@
           "forward": "by @sama: GPT-6.3 Astra can build things end to end that no model could before.\n\nIncluding this video.\n\nIt sets the frontier across coding, visual design, and professional work—and is a better collaborator along the way.\n\nRolling out today, with 3x more usage for Plus, Pro, and Business vs",
           "posted_at": "2026-12-11T19:31:10Z",
           "url": "https://x.com/sama/status/2131471874437841004",
-          "views": 1078735,
-          "replies": 968,
-          "retweets": 1035,
-          "likes": 22962,
-          "images": null
-        },
-        {
-          "id": "2131471538729955377",
-          "text": "Some early testers said 6.3 Astra is the best at pretty much everything--coding, getting work done, making videos and games, clear communication, long-horizon tasks, etc.\n\nThey assumed it was going to be a very premium model.\n\nWe are excited to make it work for daily use.",
-          "forward": null,
-          "posted_at": "2026-12-11T19:29:50Z",
-          "url": "https://x.com/sama/status/2131471538729955377",
-          "views": 871294,
-          "replies": 870,
-          "retweets": 725,
-          "likes": 19826,
-          "images": null
-        },
-        {
-          "id": "2131470545187221862",
-          "text": "Everything comes together to let you build things end to end in a way we have never seen before. Give it something hard!\n\nTo help with that, we are 3x'ing subscription limits compared to GPT-6.2, and it's quite token efficient.",
-          "forward": null,
-          "posted_at": "2026-12-11T19:25:53Z",
-          "url": "https://x.com/sama/status/2131470545187221862",
-          "views": 764596,
-          "replies": 795,
-          "retweets": 808,
-          "likes": 18382,
+          "views": 1409341,
+          "replies": 1081,
+          "retweets": 1218,
+          "likes": 26538,
           "images": null
         }
       ]
@@ -216,10 +216,10 @@
           "forward": null,
           "posted_at": "2026-12-10T18:17:36Z",
           "url": "https://x.com/claudeai/status/2131090972218196100",
-          "views": 300602,
-          "replies": 40,
-          "retweets": 46,
-          "likes": 1524,
+          "views": 307191,
+          "replies": 43,
+          "retweets": 48,
+          "likes": 1535,
           "images": null
         },
         {
@@ -228,10 +228,10 @@
           "forward": null,
           "posted_at": "2026-12-10T18:17:35Z",
           "url": "https://x.com/claudeai/status/2131090969177334183",
-          "views": 5612404,
-          "replies": 1480,
-          "retweets": 4238,
-          "likes": 26916,
+          "views": 5718282,
+          "replies": 1503,
+          "retweets": 4289,
+          "likes": 27079,
           "images": [
             "https://pbs.twimg.com/media/HZMo7vBWAAA49U7.jpg"
           ]
@@ -242,122 +242,36 @@
           "forward": null,
           "posted_at": "2026-12-10T16:23:47Z",
           "url": "https://x.com/claudeai/status/2131062331207569431",
-          "views": 543115,
-          "replies": 431,
-          "retweets": 538,
-          "likes": 7349,
+          "views": 553892,
+          "replies": 436,
+          "retweets": 545,
+          "likes": 7404,
           "images": null
         },
         {
-          "id": "2120206368619831597",
-          "text": "With Claude Whiteboards, talk through a messy plan and Claude lays it out on a board your team can edit. With Claude Sheets, ask for a tracker or a budget and you get a working spreadsheet you can all keep building.\n\nIn beta on paid plans.",
+          "id": "2130738235211129256",
+          "text": "Introducing Explore, a new page in Claude for finding artifacts people share and making your own version.\n\nCompanies on Team and Enterprise plans get their own Explore page, and anyone can browse a public one.\n\nIn beta on web and desktop.",
           "forward": null,
-          "posted_at": "2026-11-10T17:26:04Z",
-          "url": "https://x.com/claudeai/status/2120206368619831597",
-          "views": 973616,
-          "replies": 68,
-          "retweets": 208,
-          "likes": 3504,
-          "images": null
-        },
-        {
-          "id": "2120174847435162015",
-          "text": "Original origami animals with printable instructions, tested by Fable 5.2 using its own folding simulator.",
-          "forward": null,
-          "posted_at": "2026-11-10T15:20:49Z",
-          "url": "https://x.com/claudeai/status/2120174847435162015",
-          "views": 230736,
-          "replies": 30,
-          "retweets": 59,
-          "likes": 1488,
-          "images": null
-        },
-        {
-          "id": "2120174844822298730",
-          "text": "A thread of early experiments with Claude Fable 5.2:\n\nA 3D model of a cell, built entirely from code one organelle at a time. Built by @kevin_t_ngo .",
-          "forward": null,
-          "posted_at": "2026-11-10T15:20:48Z",
-          "url": "https://x.com/claudeai/status/2120174844822298730",
-          "views": 1479505,
-          "replies": 481,
-          "retweets": 1634,
-          "likes": 17639,
-          "images": null
-        },
-        {
-          "id": "2119899461983822264",
-          "text": "Fable 5.2 wrote its own specifications, selected the components, routed the four-layer circuit boards, designed enclosures for 3D printing, and programmed the software.\n\nEach board was ready for manufacture in under a day. All three devices work without any modifications.",
-          "forward": null,
-          "posted_at": "2026-11-09T21:06:32Z",
-          "url": "https://x.com/claudeai/status/2119899461983822264",
-          "views": 692565,
-          "replies": 53,
-          "retweets": 216,
-          "likes": 4127,
-          "images": null
-        },
-        {
-          "id": "2119899459761131615",
-          "text": "During pre-release testing, Claude Fable 5.2 and Claude Mythos 5.2 worked on ambitious projects in many different fields. Here are a few.\n\nFrom a one-paragraph prompt, Fable 5.2 designed three working electronic devices, including this home voice assistant hub.",
-          "forward": null,
-          "posted_at": "2026-11-09T21:06:31Z",
-          "url": "https://x.com/claudeai/status/2119899459761131615",
-          "views": 7256585,
-          "replies": 808,
-          "retweets": 4676,
-          "likes": 42965,
-          "images": null
-        },
-        {
-          "id": "2119867115968594305",
-          "text": "Fable 5.2 and Mythos 5.2 performed as well as, or better than, our recent models on most alignment measures.\n\nThe model was also tested before release by external evaluators, including the @AISecurityInst , @FrontierDesign2 , and @METR_Evals .",
-          "forward": null,
-          "posted_at": "2026-11-09T18:58:00Z",
-          "url": "https://x.com/claudeai/status/2119867115968594305",
-          "views": 1054865,
-          "replies": 64,
-          "retweets": 142,
-          "likes": 4900,
-          "images": null
-        },
-        {
-          "id": "2119867114450268322",
-          "text": "Introducing Claude Fable 5.2 and Claude Mythos 5.2, designed to tackle the most daunting technical challenges.\n\nThey’re capable collaborators on ambitious projects in many fields, and show improvements in areas like coding, reasoning, and vision.",
-          "forward": null,
-          "posted_at": "2026-11-09T18:57:59Z",
-          "url": "https://x.com/claudeai/status/2119867114450268322",
-          "views": 21467818,
-          "replies": 3207,
-          "retweets": 16200,
-          "likes": 96435,
+          "posted_at": "2026-12-09T18:55:57Z",
+          "url": "https://x.com/claudeai/status/2130738235211129256",
+          "views": 5941675,
+          "replies": 1072,
+          "retweets": 3760,
+          "likes": 25862,
           "images": [
-            "https://pbs.twimg.com/media/HWtIJNLWUAAcc7I.jpg"
+            "https://pbs.twimg.com/media/HZHnR-CWQAAh3z-.jpg"
           ]
         },
         {
-          "id": "2118403114890137895",
-          "text": "Introducing Personal Finance in Claude, in beta in the US.\n\nConnect the accounts you choose, and Claude answers your money questions in everyday language, from your own balances and transactions. Access is read-only, and Claude can't move, manage, or invest your money.",
+          "id": "2130738238063354047",
+          "text": "The public page has ideas from Anthropic and other creators, like a card your whole team can sign, or a garden that grows when a teammate gets a shout-out in Slack.\n\nBrowse without logging in: https:// claude.ai/explore The public page isn't available in the EU or UK.",
           "forward": null,
-          "posted_at": "2026-11-05T18:00:35Z",
-          "url": "https://x.com/claudeai/status/2118403114890137895",
-          "views": 12863566,
-          "replies": 1596,
-          "retweets": 5532,
-          "likes": 47366,
-          "images": [
-            "https://pbs.twimg.com/media/HWYUk7ZWwAAcrVe.jpg"
-          ]
-        },
-        {
-          "id": "2118403117779988744",
-          "text": "Like the rest of Claude, Personal Finance has no ads or sponsored recommendations. It helps you understand your money, and it isn’t designed to give investment advice.\n\nRolling out gradually in the US on the Pro, Max, and Ultra plans:",
-          "forward": null,
-          "posted_at": "2026-11-05T18:00:35Z",
-          "url": "https://x.com/claudeai/status/2118403117779988744",
-          "views": 696918,
-          "replies": 83,
-          "retweets": 71,
-          "likes": 2239,
+          "posted_at": "2026-12-09T18:55:57Z",
+          "url": "https://x.com/claudeai/status/2130738238063354047",
+          "views": 386087,
+          "replies": 75,
+          "retweets": 83,
+          "likes": 1121,
           "images": null
         }
       ]
@@ -368,15 +282,27 @@
       "url": "https://x.com/openclaw",
       "tweets": [
         {
+          "id": "2131873199340298612",
+          "text": "Solid use case",
+          "forward": "by @openclaw: Turns out a lot of the skills you need to succeed in SEO/AEO are the same ones you need to succeed on X\n\nSEO gurus make it seem like some mystical dark art that only they can do\n\nAnd then they charge you $8000 a month to do it\n\nBut all it takes is an eye for detail, knowing what",
+          "posted_at": "2026-12-12T22:05:53Z",
+          "url": "https://x.com/openclaw/status/2131873199340298612",
+          "views": 4421,
+          "replies": 0,
+          "retweets": 0,
+          "likes": 6,
+          "images": null
+        },
+        {
           "id": "2131638437518467545",
           "text": "We just shipped OpenClaw 2026.12.10, a small patch to get GPT-6.3 Astra working properly with your ChatGPT subscription.\n\nThanks for your patience! 🦞",
           "forward": null,
           "posted_at": "2026-12-12T06:33:02Z",
           "url": "https://x.com/openclaw/status/2131638437518467545",
-          "views": 16032,
-          "replies": 16,
-          "retweets": 20,
-          "likes": 136,
+          "views": 24188,
+          "replies": 22,
+          "retweets": 25,
+          "likes": 224,
           "images": null
         },
         {
@@ -385,10 +311,10 @@
           "forward": null,
           "posted_at": "2026-12-11T22:39:22Z",
           "url": "https://x.com/openclaw/status/2131519236917154184",
-          "views": 17798,
-          "replies": 12,
+          "views": 20369,
+          "replies": 14,
           "retweets": 21,
-          "likes": 146,
+          "likes": 164,
           "images": null
         },
         {
@@ -397,22 +323,10 @@
           "forward": "by @openclaw: GPT-6.3 Astra can build things end to end that no model could before.\n\nIncluding this video.\n\nIt sets the frontier across coding, visual design, and professional work—and is a better collaborator along the way.\n\nRolling out today, with 3x more usage for Plus, Pro, and Business vs",
           "posted_at": "2026-12-11T20:02:51Z",
           "url": "https://x.com/openclaw/status/2131479848019530056",
-          "views": 28713,
-          "replies": 19,
-          "retweets": 19,
-          "likes": 312,
-          "images": null
-        },
-        {
-          "id": "2131233870012158414",
-          "text": "Open and community built.",
-          "forward": "by @openclaw: yay, my first feature PR to @openclaw got merged 🦞, it's a Notion Scribe!\n\nreally excited about the new memory system (Knowledge). it can learn from a variety of context sources, such as your sessions ofc, Slack, Gmail, and Granola.\n\n...but not from Notion, which is where a lot",
-          "posted_at": "2026-12-11T03:45:25Z",
-          "url": "https://x.com/openclaw/status/2131233870012158414",
-          "views": 16409,
-          "replies": 5,
-          "retweets": 7,
-          "likes": 72,
+          "views": 32102,
+          "replies": 20,
+          "retweets": 23,
+          "likes": 384,
           "images": null
         },
         {
@@ -421,7 +335,7 @@
           "forward": null,
           "posted_at": "2026-11-24T17:00:43Z",
           "url": "https://x.com/openclaw/status/2125273417561850199",
-          "views": 363192,
+          "views": 363612,
           "replies": 213,
           "retweets": 469,
           "likes": 1955,
@@ -440,10 +354,10 @@
           "forward": null,
           "posted_at": "2026-12-11T21:30:09Z",
           "url": "https://x.com/NousResearch/status/2131501817972580595",
-          "views": 128477,
-          "replies": 91,
-          "retweets": 98,
-          "likes": 1550,
+          "views": 159454,
+          "replies": 113,
+          "retweets": 120,
+          "likes": 2053,
           "images": null
         },
         {
@@ -452,10 +366,10 @@
           "forward": null,
           "posted_at": "2026-12-10T21:48:06Z",
           "url": "https://x.com/NousResearch/status/2131143945644376161",
-          "views": 12723,
+          "views": 13608,
           "replies": 8,
           "retweets": 9,
-          "likes": 187,
+          "likes": 191,
           "images": null
         },
         {
@@ -464,10 +378,10 @@
           "forward": null,
           "posted_at": "2026-12-10T21:48:04Z",
           "url": "https://x.com/NousResearch/status/2131143940719903039",
-          "views": 203238,
-          "replies": 146,
-          "retweets": 452,
-          "likes": 3692,
+          "views": 207311,
+          "replies": 148,
+          "retweets": 456,
+          "likes": 3718,
           "images": null
         },
         {
@@ -476,9 +390,9 @@
           "forward": null,
           "posted_at": "2026-12-09T22:37:49Z",
           "url": "https://x.com/NousResearch/status/2130794072285553120",
-          "views": 422757,
-          "replies": 249,
-          "retweets": 396,
+          "views": 424336,
+          "replies": 252,
+          "retweets": 395,
           "likes": 3731,
           "images": null
         },
@@ -488,10 +402,10 @@
           "forward": null,
           "posted_at": "2026-12-08T20:13:49Z",
           "url": "https://x.com/NousResearch/status/2130395444509323555",
-          "views": 2013305,
-          "replies": 679,
-          "retweets": 1796,
-          "likes": 14489,
+          "views": 2018053,
+          "replies": 678,
+          "retweets": 1798,
+          "likes": 14495,
           "images": null
         }
       ]
@@ -507,10 +421,10 @@
           "forward": null,
           "posted_at": "2026-11-13T14:24:44Z",
           "url": "https://x.com/deepseek_ai/status/2121247896918253875",
-          "views": 1439332,
-          "replies": 632,
+          "views": 1442453,
+          "replies": 633,
           "retweets": 1855,
-          "likes": 12576,
+          "likes": 12574,
           "images": null
         },
         {
@@ -519,7 +433,7 @@
           "forward": null,
           "posted_at": "2026-11-13T14:24:44Z",
           "url": "https://x.com/deepseek_ai/status/2121247899699036516",
-          "views": 227346,
+          "views": 228955,
           "replies": 48,
           "retweets": 32,
           "likes": 754,
@@ -531,10 +445,10 @@
           "forward": null,
           "posted_at": "2026-10-20T09:30:19Z",
           "url": "https://x.com/deepseek_ai/status/2112476496283775135",
-          "views": 7263825,
+          "views": 7266301,
           "replies": 1781,
-          "retweets": 7271,
-          "likes": 43957,
+          "retweets": 7270,
+          "likes": 43956,
           "images": null
         },
         {
@@ -543,7 +457,7 @@
           "forward": null,
           "posted_at": "2026-10-20T09:30:19Z",
           "url": "https://x.com/deepseek_ai/status/2112476498598957056",
-          "views": 545970,
+          "views": 546745,
           "replies": 39,
           "retweets": 82,
           "likes": 2656,
@@ -555,7 +469,7 @@
           "forward": null,
           "posted_at": "2026-10-17T08:35:56Z",
           "url": "https://x.com/deepseek_ai/status/2111375646223933650",
-          "views": 629700,
+          "views": 630018,
           "replies": 68,
           "retweets": 164,
           "likes": 2500,
@@ -567,10 +481,10 @@
           "forward": null,
           "posted_at": "2026-10-17T08:35:54Z",
           "url": "https://x.com/deepseek_ai/status/2111375640717033777",
-          "views": 8542124,
-          "replies": 1626,
-          "retweets": 6963,
-          "likes": 37159,
+          "views": 8543802,
+          "replies": 1627,
+          "retweets": 6965,
+          "likes": 37157,
           "images": null
         },
         {
@@ -579,10 +493,22 @@
           "forward": "by @deepseek_ai: DeepSeek Harness for desktop is now available on macOS and Windows.",
           "posted_at": "2026-10-02T07:00:07Z",
           "url": "https://x.com/deepseek_ai/status/2105915715241062644",
-          "views": 625141,
+          "views": 625426,
           "replies": 288,
           "retweets": 471,
-          "likes": 4949,
+          "likes": 4947,
+          "images": null
+        },
+        {
+          "id": "2097930608790167907",
+          "text": "🚀 Introducing DeepSeek-V4.1-Flash: smarter, faster, more efficient.\n\n🔹 Introducing the smallest model in our new architecture family, with native visual understanding.\n🔹 Designed for greater capability, faster inference, higher throughput, and scaling to larger models.\n\n1/6",
+          "forward": null,
+          "posted_at": "2026-09-10T06:10:09Z",
+          "url": "https://x.com/deepseek_ai/status/2097930608790167907",
+          "views": 7279149,
+          "replies": 1103,
+          "retweets": 4801,
+          "likes": 28694,
           "images": null
         }
       ]
@@ -598,10 +524,10 @@
           "forward": "by @JeffDean: Wow Jeff this is amazing, rooting for you folks. Please don't be strangers.",
           "posted_at": "2026-12-03T07:19:33Z",
           "url": "https://x.com/JeffDean/status/2128388655459004626",
-          "views": 168412,
+          "views": 168607,
           "replies": 48,
           "retweets": 46,
-          "likes": 1887,
+          "likes": 1890,
           "images": null
         },
         {
@@ -610,10 +536,10 @@
           "forward": "by @JeffDean: Not in the founder job description: @DoorDash a @Starlink and climbing on the roof of our new Palo Alto office to get everyone online in under an hour.\n\nGrateful to build @DiscoLoopAI with my cofounders @JeffDean , @quocleix and @Sanjay_Ghemawat , our amazing founding team, and",
           "posted_at": "2026-12-03T07:03:54Z",
           "url": "https://x.com/JeffDean/status/2128384715107537258",
-          "views": 282727,
+          "views": 282889,
           "replies": 113,
           "retweets": 130,
-          "likes": 3637,
+          "likes": 3639,
           "images": null
         },
         {
@@ -622,10 +548,10 @@
           "forward": null,
           "posted_at": "2026-12-02T18:10:10Z",
           "url": "https://x.com/JeffDean/status/2128190001368490247",
-          "views": 20826,
+          "views": 20909,
           "replies": 2,
           "retweets": 6,
-          "likes": 129,
+          "likes": 131,
           "images": null
         },
         {
@@ -634,10 +560,10 @@
           "forward": null,
           "posted_at": "2026-12-02T18:09:36Z",
           "url": "https://x.com/JeffDean/status/2128189859361952102",
-          "views": 96341,
+          "views": 96450,
           "replies": 66,
           "retweets": 92,
-          "likes": 1073,
+          "likes": 1074,
           "images": null
         },
         {
@@ -665,10 +591,10 @@
           "forward": null,
           "posted_at": "2026-12-10T23:09:12Z",
           "url": "https://x.com/AndrewYNg/status/2131164355777700156",
-          "views": 307948,
-          "replies": 362,
-          "retweets": 742,
-          "likes": 5941,
+          "views": 322446,
+          "replies": 376,
+          "retweets": 765,
+          "likes": 6074,
           "images": null
         },
         {
@@ -677,10 +603,10 @@
           "forward": null,
           "posted_at": "2026-12-07T18:23:29Z",
           "url": "https://x.com/AndrewYNg/status/2130005290460541181",
-          "views": 392456,
-          "replies": 346,
-          "retweets": 803,
-          "likes": 5516,
+          "views": 393977,
+          "replies": 347,
+          "retweets": 805,
+          "likes": 5523,
           "images": null
         },
         {
@@ -689,10 +615,10 @@
           "forward": "by @AndrewYNg: Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
           "posted_at": "2026-12-01T22:38:13Z",
           "url": "https://x.com/AndrewYNg/status/2127895067151225017",
-          "views": 228049,
+          "views": 228298,
           "replies": 161,
           "retweets": 223,
-          "likes": 4522,
+          "likes": 4525,
           "images": null
         },
         {
@@ -701,10 +627,10 @@
           "forward": null,
           "posted_at": "2026-11-04T19:56:18Z",
           "url": "https://x.com/AndrewYNg/status/2118069849142558737",
-          "views": 105444,
+          "views": 105611,
           "replies": 190,
           "retweets": 42,
-          "likes": 478,
+          "likes": 480,
           "images": null
         },
         {
@@ -713,10 +639,10 @@
           "forward": null,
           "posted_at": "2026-08-14T16:29:42Z",
           "url": "https://x.com/AndrewYNg/status/2088302050706686198",
-          "views": 7138516,
+          "views": 7139571,
           "replies": 635,
           "retweets": 4650,
-          "likes": 24905,
+          "likes": 24908,
           "images": null
         }
       ]
@@ -732,10 +658,10 @@
           "forward": null,
           "posted_at": "2026-11-26T02:31:52Z",
           "url": "https://x.com/karpathy/status/2125779541952246039",
-          "views": 3466120,
-          "replies": 1867,
-          "retweets": 3600,
-          "likes": 29990,
+          "views": 3472123,
+          "replies": 1868,
+          "retweets": 3601,
+          "likes": 30021,
           "images": null
         },
         {
@@ -744,10 +670,10 @@
           "forward": "by @karpathy: Weekend hack: HackerTube. I was annoyed with YouTube's recommendations so I had Claude filter down 43M comments over 20 years of HN to 6,454 videos that keep being recommended. *Significantly* better viewing experience, ~2 hours with Opus 5.5: https:// hackertube.org - Excellent",
           "posted_at": "2026-11-07T17:07:31Z",
           "url": "https://x.com/karpathy/status/2119114537442189652",
-          "views": 1252085,
+          "views": 1254793,
           "replies": 781,
           "retweets": 1065,
-          "likes": 9790,
+          "likes": 9795,
           "images": null
         },
         {
@@ -756,10 +682,10 @@
           "forward": null,
           "posted_at": "2026-11-01T18:14:46Z",
           "url": "https://x.com/karpathy/status/2116957135661945283",
-          "views": 6263479,
+          "views": 6267888,
           "replies": 2460,
-          "retweets": 6750,
-          "likes": 52993,
+          "retweets": 6751,
+          "likes": 52998,
           "images": null
         },
         {
@@ -768,10 +694,10 @@
           "forward": "by @karpathy: Judging by my tl there is a growing gap in understanding of AI capability.\n\nThe first issue I think is around recency and tier of use. I think a lot of people tried the free tier of ChatGPT somewhere  last year and allowed it to inform their views on AI a little too much. This is x.com/staysaasy/stat…",
           "posted_at": "2026-10-11T19:12:37Z",
           "url": "https://x.com/karpathy/status/2109361546505966046",
-          "views": 7151346,
+          "views": 7152990,
           "replies": 2290,
-          "retweets": 8301,
-          "likes": 44607,
+          "retweets": 8300,
+          "likes": 44615,
           "images": null
         }
       ]
