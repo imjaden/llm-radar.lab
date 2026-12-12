@@ -1,0 +1,84 @@
+# 功能模块 ↔ 知识库覆盖表（模块真源 · 上游 CL839 §A）
+#
+# 口径：本仓是「单项目采集 + 静态看板」，模块真源只登记用户真正敲/点的入口，
+#       不把内部函数当模块。每行回答「叫什么 / 什么形态 / 从哪进 / 哪篇文档背书 / 谁负责」。
+#
+# 门禁：`hm check knowledge`（并入 `hm check all`）
+#   E1 kb 三元（group/section/item）必须在 web/knowledge/taxonomy.json 里精确命中
+#   E2 该 tax 条目的 source 文件必须存在
+#   E3 taxonomy 孤儿条目（source 缺失）判红
+#   「tax 有、本表无」只报清单不判红（择要登记，逐步收敛）
+#
+# 形态枚举沿用上游：hm子命令 | web页 | cron | skill
+#   本仓的 `lr` / `llm-radar` 属命令行工具，按上游枚举归入 `hm子命令`（无独立 cli 枚举）。
+
+version: 1
+updated: 2026-12-12
+owner: ops
+
+modules:
+  # ── 采集管线 ──────────────────────────────────────────────
+  - id: collector
+    name: 主采集器（新闻源 → 实体 → 快照 → 推送）
+    form: cron
+    entry: ./llm-radar-run.sh run（cron 40 * * * *）
+    kb: {group: pipeline, section: 采集与入库, item: 主采集器}
+    owner: ops
+
+  - id: twitter-collector
+    name: X 热点采集（CDP + 登录态）
+    form: cron
+    entry: scripts/twitter-collector-cron.sh（cron 20 * * * *）
+    kb: {group: pipeline, section: 外部数据源, item: X 热点采集与登录态}
+    owner: ops
+
+  # ── 人机入口 ──────────────────────────────────────────────
+  - id: cli-lr
+    name: 命令行入口（lr / llm-radar）
+    form: hm子命令
+    entry: lr run|status|chrome|auto-push
+    kb: {group: interface, section: 命令行, item: 命令行入口 lr}
+    owner: ops
+
+  - id: dashboard
+    name: 数据看板与变更页
+    form: web页
+    entry: https://llm-radar.lab.jaden.tech/
+    kb: {group: interface, section: 站点, item: 数据看板与变更页}
+    owner: ops
+
+  # ── 运行与自愈 ────────────────────────────────────────────
+  - id: report-feishu
+    name: 采集报告与飞书告警（cron watchdog）
+    form: cron
+    entry: cron llm-radar-collect-watch（scripts/llm-radar-collect-report.py）
+    kb: {group: operations, section: 通知, item: 采集报告与飞书告警}
+    owner: ops
+
+  - id: alert-local
+    name: 本机通知三槽（osascript）
+    form: cron
+    entry: lr run 内自动派发（scripts/llm_radar_alert.py）
+    kb: {group: operations, section: 通知, item: 本机通知三槽}
+    owner: ops
+
+  - id: driver-guard
+    name: chromedriver 跟随 Chrome（守卫 + 一致性检查）
+    form: cron
+    entry: cron llm-radar-chromedriver-guard（:05 每小时）
+    kb: {group: operations, section: 依赖, item: chromedriver 跟随 Chrome}
+    owner: ops
+
+  - id: proxy-ensure
+    name: 代理自愈（FlClash 按需拉起 + 7890 探测）
+    form: hm子命令
+    entry: lr chrome（起窗前 ensure）/ scripts/flclash_proxy.py
+    kb: {group: operations, section: 依赖, item: 代理自愈 FlClash}
+    owner: ops
+
+  - id: git-sync
+    name: Git 同步与自动推送
+    form: hm子命令
+    entry: lr auto-push（rebase → 语义并集 → dead-letter，全程不 force push）
+    kb: {group: operations, section: 同步, item: Git 同步与自动推送}
+    owner: ops

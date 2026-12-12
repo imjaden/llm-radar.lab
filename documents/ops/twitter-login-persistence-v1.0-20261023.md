@@ -88,7 +88,7 @@ GUI 会话拉起的同一 profile 无以上任何报错 ⇒ 对外正常。所�
 | 断言 | 结果 |
 |:---|:---|
 | `launchctl print gui/501/com.jaden.llm-radar-twitter-chrome` | `state = running`、`pid = 8334`、`runs = 2`、`last exit code = 0` |
-| launchd 实例启动窗口 keychain 异常 | `security_exception|ACCESS_DENIED|Failed to decrypt` = **0** |
+| launchd 实例启动窗口 keychain 异常 | `security_exception\|ACCESS_DENIED\|Failed to decrypt` = **0** |
 | KeepAlive 自愈 | `kill -TERM 7866` → 4s 内重拉为 8334、`runs` 1→2，**重启后 `/json/list` 仍是 `Home / X`**（plist URL 参数已生效、登录态不随重启丢失） |
 | 端到端采集 | `bash scripts/twitter-collector-cron.sh --force` → 「9222 已就绪 (外部常驻实例), 复用, 不释放」+ 10 账号 × **30 条 = 300** + `✅ 写盘` + `✅ push 成功` + exit 0 |
 | 收尾 | `cache/pids/` 空、pid 8334 未变（未被采集器杀）；`git rev-list --left-right --count origin/main...HEAD` = `0 0` |

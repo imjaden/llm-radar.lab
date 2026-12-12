@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "updated": "2026-12-12",
+  "owner": "ops",
+  "note": "目录真源（上游 CL839 §A）：每条 source 必须是真实存在的文件，hm check knowledge 逐条断言（E3 孤儿判红）。模块表 config/feature-modules.yaml 通过 group/section/title 三元引用本文件。",
+  "items": [
+    {
+      "group": "pipeline",
+      "section": "采集与入库",
+      "title": "主采集器",
+      "source": "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md",
+      "desc": "新闻源抓取 → 实体提取 → 快照合并 → 质量门禁 → 推送；cron 40 * * * *，6h 节流"
+    },
+    {
+      "group": "pipeline",
+      "section": "采集与入库",
+      "title": "数据流与产物",
+      "source": "documents/pipeline/data-flow-v1.0-20260622.md",
+      "desc": "data/snapshot.json 与 data/twitter.json 的生成链、字段口径与保留窗口"
+    },
+    {
+      "group": "pipeline",
+      "section": "外部数据源",
+      "title": "X 热点采集与登录态",
+      "source": "documents/ops/twitter-login-persistence-v1.0-20261023.md",
+      "desc": "CDP 9222 + 已登录 profile；登录墙通知、5h 节流、掉登录态的可读信号"
+    },
+    {
+      "group": "interface",
+      "section": "命令行",
+      "title": "命令行入口 lr",
+      "source": "documents/handbooks/llm-radar-cli-governance-handbook-v1.0-20260908.md",
+      "desc": "lr/llm-radar 子命令口径（run/fetch/merge/status/chrome/auto-push）与 --json 契约"
+    },
+    {
+      "group": "interface",
+      "section": "站点",
+      "title": "数据看板与变更页",
+      "source": "documents/handbooks/llm-radar-frontend-handbook-v1.0-20260908.md",
+      "desc": "index.html / changelog.html 无 build step；GitHub Pages 发布"
+    },
+    {
+      "group": "operations",
+      "section": "通知",
+      "title": "采集报告与飞书告警",
+      "source": "documents/ops/collect-report-notify-v1.0-20261023.md",
+      "desc": "21:00 日报 + 每小时告警 watchdog；证据优先根因、外部依赖行、睡眠抑制门（v1.1 §7）"
+    },
+    {
+      "group": "operations",
+      "section": "通知",
+      "title": "本机通知三槽",
+      "source": "documents/ops/system-notify-v1.0-20261209.md",
+      "desc": "osascript title/subtitle/message 三槽；业务语言替代内部 kind；无 group 去重"
+    },
+    {
+      "group": "operations",
+      "section": "依赖",
+      "title": "chromedriver 跟随 Chrome",
+      "source": "documents/ops/chromedriver-auto-follow-v1.0-20261026.md",
+      "desc": "Chrome 静默自更新后自动补驱动；fail-fast 判据与驱动一致性行"
+    },
+    {
+      "group": "operations",
+      "section": "依赖",
+      "title": "代理自愈 FlClash",
+      "source": "documents/ops/cl151-ensure-proxy-v1.0-20261024.md",
+      "desc": "按需拉起 FlClash 并探测 7890；「进程在但端口不通」= Gatekeeper 待确认"
+    },
+    {
+      "group": "operations",
+      "section": "同步",
+      "title": "Git 同步与自动推送",
+      "source": "documents/handbooks/llm-radar-git-sync-handbook-v1.0-20260908.md",
+      "desc": "rebase → 语义并集 _converge_fork → dead-letter，全程不 force push"
+    },
+    {
+      "group": "delivery",
+      "section": "部署",
+      "title": "Linux 部署",
+      "source": "documents/ops/linux-deployment-v1.0-20260701.md",
+      "desc": "服务端工作树与 cron 槽位（3/11/19 点采集）"
+    },
+    {
+      "group": "delivery",
+      "section": "最佳实践",
+      "title": "CI 问题排查",
+      "source": "documents/ops/github-ci-issues-v1.0-20260704.md",
+      "desc": "GitHub Actions 队列/容量类红与重跑判据"
+    }
+  ]
+}
