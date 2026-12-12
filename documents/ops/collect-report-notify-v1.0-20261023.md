@@ -3,7 +3,9 @@
 > 需求：把「每天采集了什么」以飞书消息呈现，而不是只留日志。
 > 定稿口径（2026-10-23 用户样张，逐字实现）：日期只出现在产物时间行（MM-DD）、分隔用 `・`、
 > 中英文/数字之间补空格、`**…**` 为字面星号（飞书纯文本不渲染 markdown，用户已知并接受）、
-> 异常消息为「根因优先」（根因 → 数据陈旧 → 连败 → 修复指令）。
+> 异常消息为「根因优先」（根因 → 数据陈旧 → 连败 → 修复指令）；
+> **v1.1（2026-12-12）起改为「证据优先」**：每条根因必须能指认证据（`metrics.run_history` / 日志末行 /
+> pmset / ioreg），无证据时明说「无证据」，禁止用兜底话术代替（见 §7）。
 >
 > 相关：`twitter-login-persistence-v1.0-20261023.md`（X 侧登录态）、channel-notify-protocol（通知规范）。
 
@@ -169,3 +171,104 @@ hermes cron list --profile ops | grep llm-radar            # 两个 job 的 next
   若要缩短，需另加一条早间 07:xx 的探活（属调度变更，`AGENTS.md` Ask First）。
 - **O-8 `age` 解析 fail-open**：见 §3.1 末条（`...Z` 格式 ⇒ `age=None` ⇒ 不告警）。修法是 tz-aware 解析
   + `age is None → stale`，属**优先级最高**的脚本侧待修项（当前只是尚未踩到）。
+
+---
+
+## 7. v1.1（2026-12-12）证据优先根因 · 外部依赖行 · 睡眠抑制门
+
+### 7.1 起因（一条真实误报）
+
+2026-12-10 08:5x 收到：
+
+```
+🔴 LLM Radar 异常
+**根因分析**
+- 采集器末轮失败，详见 cache/logs/llm-radar-collector/collector.log
+- 数据陈旧：快照产物 12-09 21:43（11.2h 前，阈值 6.5h）
+```
+
+三条实测把这句话推翻了：
+
+| 断言 | 实测 |
+|:--|:--|
+| 「末轮失败」 | `data/metrics.json` → `run_history` 末条 `2026-12-09T21:43:06 success=true error_kind=null` |
+| 「详见 collector.log」 | 该日志**2026-12-10 全天 0 行**（无任何失败字样，也无任何内容） |
+| 真实形态 | 下一轮 `12-10 09:42` 才发生 ⇒ 真实原因是「11–12h 没有新一轮」（6h 间隔 + 夜间休眠丢槽），不是失败 |
+
+老实现 `build_alert()` 的兜底分支（「其它根因都没命中 ⇒ 写末轮失败」）是这句话的唯一来源。
+
+### 7.2 根因决策表（按证据优先级取第一条命中，禁止编造）
+
+| 优先级 | 根因 | 证据来源 | 正文写法 |
+|:--|:--|:--|:--|
+| 1 | 代理异常 | `flclash_proxy`：进程在但 7890 不通（Gatekeeper 待确认） | `代理异常：在运行但 7890 不可达…` |
+| 2 | 驱动不匹配 | `chromedriver-manager check --json`（24h 内日志回退） | `chromedriver 158 与本机 Chrome 159 不匹配` |
+| 3 | 源降级 | `metrics.source_health[源].consecutive_fails ≥ 3` | `源降级：x / y（N 个源连续失败 ≥3）` |
+| 4 | 末轮失败 | `run_history` 末条 `success=false`（+ `error_kind`；日志 24h 内真含失败字样时贴末行原文） | `末轮失败（12-10 08:40・error_kind=network）` + `日志末行：…` |
+| 5 | 采集器未运行 | `run_history` 末条 `success=true` 且 `now-末轮 > 7h`（6h 间隔 + 1h 容差） | `采集器未运行：末轮成功于 12-09 21:43，此后 11.2h 无新一轮` |
+| 6 | 数据未刷新 | 末轮成功且间隔正常，但 `snapshot.generated_at` 陈旧 | `数据未刷新：末轮采集成功但产物未更新（疑似节流跳过/写盘失败）` |
+| 7 | 无证据 | `run_history` 为空 | `根因无证据：metrics.run_history 无记录（不猜测）` |
+
+另加首行业务句，取代读者自行推断：
+
+```
+- 触发原因：资讯数据过期（11.2h > 6.5h，产物 12-09 21:43）；采集器 11.2h 未运行
+- 触发原因：信息源无法访问：x、y（2 个 ≥3 连败）
+```
+
+### 7.3 外部依赖行（固定出现在告警正文）
+
+```
+- 外部依赖：FlClash 未运行（按需启动）・GitHub 可达 200（418ms）
+- 外部依赖：FlClash 运行中・7890 可用・GitHub 不可达（timeout）
+```
+
+- FlClash：复用 `proxy_state()` 三态（未运行 / 运行且 7890 可用 / 在运行但端口不通）。
+- GitHub：`HEAD https://github.com/trending?since=weekly`（3s 超时）——选它因为 `github.com/trending` 本身就是信源
+  （`llm-radar-collector.py:267`），比探测首页更贴题；结果缓存 10min（`cache/records/collect-report-netprobe.json`），
+  探测失败只降级为 `未知`，不阻断告警。
+- 实测基线（2026-12-12，代理未开时）：github.com 200 / 418ms、api 200 / 598ms、raw 200 / 1233ms
+  ⇒ **「代理没开」≠「采不到」**，读者据此可排除代理假设。
+
+### 7.4 睡眠抑制门（`scripts/sleep_gate.py`）
+
+口径（用户 2026-12-12 裁定）：**pmset 睡眠窗口** 或 **合盖 ∧ 锁屏** ⇒ 抑制。
+
+| 探针 | 命令 | 真机实测（2026-12-12） |
+|:--|:--|:--|
+| 睡眠 | `pmset -g log`（末事件 ∈ Sleep/DarkWake 且在 5 分钟宽限内） | 末事件 `Wake 14:53:02` |
+| 合盖 | `ioreg -r -k AppleClamshellState -d 4` | `"AppleClamshellState" = No` |
+| 锁屏 | `ioreg -n Root -d1 -a \| plutil -p -` | `"IOConsoleLocked" => false` |
+
+（`pyobjc/Quartz` 本机不可用；`CGSessionCopyCurrentDictionary` 在 macOS 26 已无该键 —— 故不采用。）
+
+抑制效果：**空 stdout**（cron 静默）+ 落 `cache/records/collect-report-deferred.jsonl` 一行
+（`at/reason/detail/reasons/age_h`）+ **不写 STATE、不计连败**；醒来后若仍异常，按新指纹正常补发。
+人工排查：`python3 scripts/sleep_gate.py --json`。
+
+### 7.5 落点变更（单真源）
+
+| 之前 | 现在 |
+|:--|:--|
+| `~/.hermes/profiles/ops/scripts/llm-radar-collect-report.py`（18,548 B，**不在任何 git 仓**） | `<repo>/scripts/llm-radar-collect-report.py`（受 git 管理，2026-12-12 迁入） |
+| `llm-radar-report-watch.py` 直接 exec 同目录实现 | 同文件只留薄壳：exec `<repo>/scripts/…`，`LLM_RADAR_REPO` 可覆盖 |
+
+旧 profile 副本改名为 `llm-radar-collect-report.py.pre-move-20261212` 留档（不再被执行）。
+
+### 7.6 判据与复跑
+
+```
+python3 scripts/sleep_gate.py --json                      # 睡眠门三态
+python3 scripts/llm-radar-collect-report.py --alert        # 正常态应 rc=0 且无输出
+python3 scripts/llm-radar-collect-report.py --no-sleep-gate --alert   # 手工强制走告警判定
+python3 -m pytest tests/test_collect_report_evidence.py tests/test_report_driver_facts.py -q -n0
+```
+
+新增测试（9 例）钉住：无失败证据不得说「末轮失败」、未运行来自 `run_history` 间隔、
+日志末行只在真命中时引用、合盖∧锁屏 vs 只合盖、睡眠期零输出且不写 STATE、GitHub 探测降级 unknown。
+
+### 7.7 观察项（v1.1 新增）
+
+- **O-9 deferred 首次触发**：上线后第一次夜间断采应出现 deferred 行、且**无飞书消息**；若仍来消息 ⇒ 门的判据或调用位置有偏差。
+- **O-10 GitHub 探测的误报面**：GitHub 偶发 5xx 会显示「不可达（HTTP 5xx）」但不影响告警成立；连续 3 次以上才值得怀疑网络。
+- **O-11 O-6/O-8 已处理**：driver 不匹配现在仍在根因段输出（未并入触发条件，保持原判据）；`age` 解析已改用 tz 容错（`fromisoformat` 支持 `Z`）。

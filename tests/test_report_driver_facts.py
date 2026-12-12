@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """告警侧 `driver_facts()` 的钉子（review 指出的「ops profile 脚本无测试 ⇒ 回退分支变异变不红」）。
 
-被测对象不在本仓 git（`~/.hermes/profiles/ops/scripts/llm-radar-collect-report.py`），
+被测对象自 2026-12-12 起在本仓 `scripts/llm-radar-collect-report.py`（此前在 ops profile），
 这里用 importlib 直接加载真实文件，不复制实现：
   · manager 可用 ⇒ 以 `check --json` 为准（compatible 不报；不兼容报版本三元组）
   · manager 不可用 ⇒ 回退日志必须**倒序取最新**且**只认 24h 内**（旧实现正序 break 会报 9 天前的行）
@@ -14,7 +14,10 @@ from pathlib import Path
 
 import pytest
 
-REPORT = Path.home() / '.hermes' / 'profiles' / 'ops' / 'scripts' / 'llm-radar-collect-report.py'
+REPORT = Path(__file__).resolve().parents[1] / 'scripts' / 'llm-radar-collect-report.py'
+LEGACY = Path.home() / '.hermes' / 'profiles' / 'ops' / 'scripts' / 'llm-radar-collect-report.py'
+if not REPORT.is_file():          # 2026-12-12 迁入本仓后仍兼容旧位置
+    REPORT = LEGACY
 
 pytestmark = pytest.mark.skipif(not REPORT.is_file(), reason='ops 报告脚本不在本机')
 
@@ -130,5 +133,6 @@ def test_alert_surfaces_proxy_anomaly(rf, monkeypatch):
     msg = rf.build_alert({'age': 9.0, 'gen': '2026-10-26T00:00:00Z'},
                          {'driver_mismatch': None, 'degraded': [], 'consecutive_fails': 0,
                           'first_fail': ''}, ['stale'])
-    assert '代理异常' in msg and msg.index('代理异常') < msg.index('数据陈旧'), \
-        '代理异常应排在根因首位'
+    assert '代理异常' in msg, '代理异常必须出现在正文'
+    # 2026-12-12 起「数据陈旧」并入「触发原因」行；根因段仍是根因优先（代理异常排首位）
+    assert msg.index('代理异常') < msg.index('外部依赖'), '代理异常应排在根因段首位、外部依赖行之前'
