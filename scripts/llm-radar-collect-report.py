@@ -33,6 +33,9 @@ NET_CACHE = REPO / 'cache' / 'records' / 'collect-report-netprobe.json'
 RECOVERIES = REPO / 'cache' / 'records' / 'collect-report-recoveries.json'
 RECOVERY_TTL_HOURS = 24
 RUN_IDLE_HOURS = 7.0           # 6h 最小采集间隔 + 1h 容差（D3 裁定 2026-12-12）
+WAKE_GRACE_HOURS = 2.0        # 长睡刚醒：空档属睡眠丢槽，不属采集器停摆（2026-12-13）
+DEFERRED_MAX_LINES = 1000     # deferred 记账上限（行）
+DEFERRED_KEEP_DAYS = 30       # deferred 记账保留窗（天）
 NET_TTL_MIN = 10               # GitHub 探测结果缓存（避免每小时重复外呼）        # 恢复记录只在日报里说一次（CL363 STOP-3）
 LOG = REPO / 'cache' / 'logs' / 'llm-radar-collector' / 'collector.log'
 
@@ -408,6 +411,67 @@ def root_causes(f, h, reasons, now=None):
     return root
 
 
+def wake_grace_state(now=None):
+    """最近一次唤醒时刻（判「长睡刚醒」用）；门不可用 ⇒ 空 dict（不抑制）。"""
+    try:
+        sys.path.insert(0, str(REPO / 'scripts'))
+        from sleep_gate import last_wake as _last_wake            # noqa: PLC0415
+        return _last_wake(now=now)
+    except Exception as e:                                         # noqa: BLE001
+        return {'last_wake_at': '', 'seconds_since': None, 'error': f'门不可用 {type(e).__name__}'}
+
+
+def sleep_break_state(f, h, reasons, now=None):
+    """→ {sleep_break, detail}。
+
+    只抑制「纯数据过期」形态：末轮成功、间隔 > RUN_IDLE_HOURS、且机器在宽限内刚唤醒
+    ⇒ 空档是睡眠丢槽，采集器并未停摆。带 fails/degraded 的异常一律照报（宁报不抑）。
+    """
+    if not reasons or 'fails' in reasons or 'degraded' in reasons:
+        return {'sleep_break': False, 'detail': ''}
+    gap = run_gap_hours(h, now)
+    if h.get('last_run_success') is not True or gap is None or gap <= RUN_IDLE_HOURS:
+        return {'sleep_break': False, 'detail': ''}
+    lw = wake_grace_state(now=now)
+    secs = lw.get('seconds_since')
+    if secs is None or secs < 0 or secs > WAKE_GRACE_HOURS * 3600:
+        return {'sleep_break': False, 'detail': ''}
+    return {'sleep_break': True,
+            'detail': f"唤醒 {secs / 60:.0f} 分钟前（{lw['last_wake_at'][11:]}）・空档 {gap:.1f}h"}
+
+
+def _trim_deferred(now=None):
+    """把 deferred 记账裁剪到「30 天 ∧ 1000 行」，避免无界增长（保留最新）；无变化不写盘。"""
+    try:
+        if not DEFERRED.exists():
+            return
+        rows = [ln for ln in DEFERRED.read_text(encoding='utf-8').splitlines() if ln.strip()]
+        kept = [ln for ln in rows if not _older_than_days(_at_of(ln), DEFERRED_KEEP_DAYS, now)]
+        kept = kept[-DEFERRED_MAX_LINES:]
+        if len(kept) != len(rows):
+            DEFERRED.write_text('\n'.join(kept) + ('\n' if kept else ''), encoding='utf-8')
+    except OSError:
+        pass
+
+
+def _at_of(line):
+    try:
+        return json.loads(line).get('at') or ''
+    except Exception:                                              # noqa: BLE001
+        return ''
+
+
+def _older_than_days(at, days, now=None):
+    """`at` 形如 '2026-12-13 09:55'；解析不了 ⇒ 视为不旧（不误删）。"""
+    if not at or len(at) < 10:
+        return False
+    try:
+        ts = datetime.strptime(at[:10], '%Y-%m-%d')
+    except ValueError:
+        return False
+    return ((now or datetime.now()) - ts).days > days
+
+
 def record_deferred(gate, f, reasons, now_s):
     """睡眠抑制记账：一行 JSON，供事后核对「这段时间不是没异常，是没发」。"""
     try:
@@ -419,6 +483,7 @@ def record_deferred(gate, f, reasons, now_s):
                                 ensure_ascii=False) + '\n')
     except OSError:
         pass
+    _trim_deferred()
 
 
 def sleep_gate_state(now=None):
@@ -594,6 +659,12 @@ def main():
             if gate['suppressed']:
                 # D3：睡中/合盖∧锁屏 ⇒ 不发、不改 STATE、不计次，只记一行 deferred
                 record_deferred(gate, f, reasons, now_s)
+                return 0
+            sb = sleep_break_state(f, h, reasons)
+            if sb['sleep_break']:
+                # 长睡刚醒：空档是睡眠丢槽而非采集器停摆，同样不发、不计次
+                record_deferred({'reason': '睡眠断采（唤醒宽限）', 'detail': sb['detail']},
+                                f, reasons, now_s)
                 return 0
 
         if not reasons:

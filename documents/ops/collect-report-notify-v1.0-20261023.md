@@ -272,3 +272,73 @@ python3 -m pytest tests/test_collect_report_evidence.py tests/test_report_driver
 - **O-9 deferred 首次触发**：上线后第一次夜间断采应出现 deferred 行、且**无飞书消息**；若仍来消息 ⇒ 门的判据或调用位置有偏差。
 - **O-10 GitHub 探测的误报面**：GitHub 偶发 5xx 会显示「不可达（HTTP 5xx）」但不影响告警成立；连续 3 次以上才值得怀疑网络。
 - **O-11 O-6/O-8 已处理**：driver 不匹配现在仍在根因段输出（未并入触发条件，保持原判据）；`age` 解析已改用 tz 容错（`fromisoformat` 支持 `Z`）。
+
+## 8. v1.2（2026-12-13）长睡唤醒宽限 · deferred 有界 · 真源 CI 断言
+
+### 8.1 起因（v1.1 留下的那条误报面）
+
+v1.1 的门只回答「**此刻**是否在睡」。它不回答「**刚醒**但还没来得及采集」这一形态：
+
+```
+合盖 10h（22:00 → 08:00）→ 08:00 唤醒 → 08:55 watchdog 运行
+  run_history 末条 = 昨日 21:43 success=true，gap ≈ 11.2h > 7h
+  ⇒ 命中「采集器未运行」分支 ⇒ 发告警
+真实情况：机器睡了 10h，采集器没坏，下一次 :40 槽就会恢复
+```
+
+2026-12-13 复查实测：`deferred.jsonl` 已有 4 行抑制记录（12-12 22:55 / 12-13 00:08 / 08:55 / 09:55），
+说明门在工作；但只要睡眠跨过 7h，醒来第一次判定就会误报 —— 这是**一定会再发生**的形态，不是偶发。
+
+### 8.2 唤醒宽限判据（`WAKE_GRACE_HOURS = 2.0`）
+
+```
+sleep_break_state(f, h, reasons, now)
+  前置：reasons 不含 fails / degraded（带真实失败的异常一律照报，宁报不抑）
+  ① 末轮 success=true 且 gap > RUN_IDLE_HOURS(7h)
+  ② pmset 最后一次 Wake 距今 ≤ 2h（`sleep_gate.last_wake()`）
+  ⇒ 判「睡眠断采（唤醒宽限）」：空 stdout、不写 STATE、不计次、deferred 记一行
+```
+
+为什么宽限取 2h：采集 cron 每小时 :40，醒来后 1h 内必定有一轮；2h 给「唤醒后又锁屏」留余量。
+超过 2h 仍无新一轮 ⇒ 才是真的停摆，照报「采集器未运行」。
+
+`last_wake()` 读不到（无 Wake 事件 / pmset 异常）⇒ 返回空值 ⇒ **不抑制**（fail-open，漏抑比误抑安全）。
+
+### 8.3 deferred 记账有界（`DEFERRED_MAX_LINES=1000` / `DEFERRED_KEEP_DAYS=30`）
+
+每日最多约 24 行，一年上万行 ⇒ 追加写会无界增长。现在每次追加后裁剪：先按 30 天丢老行，
+再留最新 1000 行；无变化不写盘（常见路径零 IO）。
+
+### 8.4 真源与门禁进 CI（`tests/test_knowledge_sources.py`，5 例）
+
+本仓 CI 只跑 pytest，`hm check` 靠人工。2026-12-12 修门禁时才发现
+`documents/ops/twitter-login-persistence-…:91` 的裸 `|` 早就把表格切坏，而它只在人工跑门禁时才红。
+现在改为 CI 断言：
+
+| 断言 | 判据 |
+|:--|:--|
+| 目录条目可用 | 每条 `source` 文件存在且非空 |
+| 模块 ↔ 目录闭合 | 模块表 `kb` 三元在 taxonomy 精确命中 **1** 次 |
+| 无孤儿 | taxonomy 每条都被模块表引用（否则永远是 warn） |
+| 形态合法 | `form ∈ {hm子命令, web页, cron, skill}`，且 `entry` 非空 |
+| 被索引文档表格自洽 | 列数 == 表头列数（`\|` 是字面竖线） |
+
+### 8.5 判据与复跑
+
+```bash
+python3 scripts/sleep_gate.py --json                     # 三态 + 末次事件
+python3 -c "import sys;sys.path.insert(0,'scripts');from sleep_gate import last_wake;print(last_wake())"
+python3 scripts/llm-radar-collect-report.py --alert       # 正常态 rc=0 且无输出
+python3 -m pytest tests/test_collect_report_evidence.py tests/test_knowledge_sources.py -q -n0
+```
+
+新增 5 例（长睡刚醒静默 / 唤醒 3h 外照报 / 读不到唤醒不猜 / 带 fails 不抑制 / deferred 有界），
+以及 5 例真源断言；负向验证：假 source、模块三元指空、表格裸 `|` 三种注错均被判红。
+
+### 8.6 观察项（v1.2）
+
+- **O-12 唤醒宽限的首个真实样本**：下次长睡（>7h）醒来后 2h 内应只落一条「睡眠断采」deferred、无消息；
+  若仍来「未运行」⇒ 宽限条件或 `last_wake` 解析有偏差。复查 2026-12-20。
+- **O-13 2h 宽限是否够**：若出现「唤醒后 2.5h 才恢复采集」的场景（锁屏后再次休眠），宽限需上调或改为
+  「按睡眠区间计数」。复查 2026-12-20。
+

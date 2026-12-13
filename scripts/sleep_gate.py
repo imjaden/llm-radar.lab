@@ -73,6 +73,35 @@ def sleep_state(run=None, now=None, grace_min=DEFAULT_GRACE_MIN):
     return out
 
 
+def last_wake(run=None, now=None):
+    """→ {last_wake_at, seconds_since, error}。
+
+    用途：长睡刚醒时，采集空档是「睡眠丢槽」而不是「采集器停摆」——
+    只看 gap 会把两者混为一谈（2026-12-13 复查发现的误报面）。
+    找不到 Wake 事件就明说，不拿 Sleep 时刻冒充。
+    """
+    run = run or _run
+    out = {'last_wake_at': '', 'seconds_since': None, 'error': ''}
+    try:
+        text = run(['pmset', '-g', 'log'])
+    except Exception as exc:                       # pmset 缺失 / 权限
+        out['error'] = f'{type(exc).__name__}: {exc}'
+        return out
+    wakes = [m.groupdict() for m in _PMSET_RE.finditer(text or '') if m.group('ev') == 'Wake']
+    if not wakes:
+        out['error'] = 'pmset 日志无 Wake 事件'
+        return out
+    out['last_wake_at'] = wakes[-1]['ts']
+    ref = now or datetime.now(timezone.utc).astimezone()
+    try:
+        ts = datetime.strptime(out['last_wake_at'], '%Y-%m-%d %H:%M:%S').replace(tzinfo=ref.tzinfo)
+    except ValueError:
+        out['error'] = '时间戳格式异常'
+        return out
+    out['seconds_since'] = (ref - ts).total_seconds()
+    return out
+
+
 def lid_closed(run=None):
     """→ True 合盖 / False 开盖 / None 读不到（不据此判）。"""
     run = run or _run

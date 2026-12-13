@@ -166,3 +166,67 @@ def test_main_still_alerts_when_awake(rf, monkeypatch, tmp_path, capsys):
     out = capsys.readouterr().out
     assert 'LLM Radar 异常' in out and '外部依赖' in out
     assert json.loads(state.read_text())['active'] is True
+
+
+# ── 2026-12-13：长睡刚醒不算「采集器未运行」·deferred 有界 ────────────────
+
+def _stub_env(rf, monkeypatch):
+    monkeypatch.setattr(rf, 'log_failure_evidence', lambda now=None: None)
+    monkeypatch.setattr(rf, 'proxy_state', lambda: '未运行（按需启动）')
+    monkeypatch.setattr(rf, 'github_state',
+                        lambda now=None, refresh=False: {'ok': True, 'http': 200, 'ms': 400, 'error': ''})
+
+
+def test_sleep_break_true_only_for_recent_wake(rf, monkeypatch):
+    """gap 超阈值 + 刚唤醒（30min）⇒ 判睡眠断采；唤醒 3h 或没睡 ⇒ 不判（照报未运行）。"""
+    f, h = _facts(age=11.2)
+    monkeypatch.setattr(rf, 'wake_grace_state',
+                        lambda now=None: {'last_wake_at': '2026-12-10 08:25:00', 'seconds_since': 1800})
+    assert rf.sleep_break_state(f, h, ['stale'], now=NOW)['sleep_break'] is True
+
+    monkeypatch.setattr(rf, 'wake_grace_state',
+                        lambda now=None: {'last_wake_at': '2026-12-10 05:55:00', 'seconds_since': 3 * 3600})
+    assert rf.sleep_break_state(f, h, ['stale'], now=NOW)['sleep_break'] is False, '宽限 2h 外不许抑制'
+
+    monkeypatch.setattr(rf, 'wake_grace_state', lambda now=None: {'last_wake_at': '', 'seconds_since': None})
+    assert rf.sleep_break_state(f, h, ['stale'], now=NOW)['sleep_break'] is False, '读不到唤醒时刻不许猜'
+
+
+def test_sleep_break_never_hides_failures(rf):
+    """带 fails/degraded 的异常一律照报：睡眠宽限只解释「没跑」，不解释「跑失败」。"""
+    f, h = _facts(fails=3)
+    assert rf.sleep_break_state(f, h, ['stale', 'fails'], now=NOW)['sleep_break'] is False
+
+
+def test_wake_grace_keeps_stdout_empty(rf, monkeypatch, tmp_path, capsys):
+    """端到端：刚唤醒的长空档 ⇒ 空 stdout、不写 STATE、落一行「睡眠断采」deferred。"""
+    monkeypatch.setattr(rf, 'STATE', tmp_path / 'state.json')
+    monkeypatch.setattr(rf, 'DEFERRED', tmp_path / 'deferred.jsonl')
+    monkeypatch.setattr(rf, 'snapshot_facts', lambda: _facts()[0])
+    monkeypatch.setattr(rf, 'health_facts', lambda: _facts()[1])
+    monkeypatch.setattr(rf, 'alert_reasons', lambda f, h: ['stale'])
+    monkeypatch.setattr(rf, 'sleep_gate_state',
+                        lambda now=None: {'suppressed': False, 'reason': '', 'detail': '',
+                                          'asleep': False, 'lid_closed': False, 'locked': False})
+    monkeypatch.setattr(rf, 'wake_grace_state',
+                        lambda now=None: {'last_wake_at': '2026-12-10 08:25:00', 'seconds_since': 1800})
+    monkeypatch.setattr(sys, 'argv', ['llm-radar-collect-report.py', '--alert'])
+    assert rf.main() == 0
+    assert capsys.readouterr().out.strip() == '', '刚唤醒不该发告警'
+    assert not (tmp_path / 'state.json').exists(), '抑制不改 STATE'
+    row = json.loads((tmp_path / 'deferred.jsonl').read_text(encoding='utf-8').splitlines()[-1])
+    assert '睡眠断采' in row['reason'] and '空档' in row['detail']
+
+
+def test_deferred_is_bounded(rf, monkeypatch, tmp_path):
+    """deferred 不许无界增长：超上限留最新 1000 行，超 30 天的老行丢弃。"""
+    path = tmp_path / 'deferred.jsonl'
+    monkeypatch.setattr(rf, 'DEFERRED', path)
+    rows = [json.dumps({'at': f'2026-12-{10 - (i // 500) % 3:02d} 09:{i % 60:02d}', 'reason': 'r'},
+                       ensure_ascii=False) for i in range(1005)]
+    rows.insert(0, json.dumps({'at': '2026-09-01 09:00', 'reason': 'ancient'}, ensure_ascii=False))
+    path.write_text('\n'.join(rows) + '\n', encoding='utf-8')
+    rf._trim_deferred(now=datetime(2026, 12, 13, 12, 0))
+    kept = path.read_text(encoding='utf-8').splitlines()
+    assert len(kept) == 1000, f'上限 1000，实际 {len(kept)}'
+    assert 'ancient' not in kept[0], '过保留窗的老行应被丢弃'
