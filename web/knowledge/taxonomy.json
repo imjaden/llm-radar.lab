@@ -2,7 +2,7 @@
   "version": 1,
   "updated": "2026-12-12",
   "owner": "ops",
-  "note": "目录真源（上游 CL839 §A）：每条 source 必须是真实存在的文件，hm check knowledge 逐条断言（E3 孤儿判红）。模块表 config/feature-modules.yaml 通过 group/section/title 三元引用本文件。",
+  "note": "目录真源（上游 CL839 §A）：每条 source 必须是真实存在的文件，hm check knowledge 逐条断言（E3 孤儿判红）。口径收窄（2026-12-12）：只收「模块表引用得到的能力条目」，运维/交付类文档留在 documents/ 不占目录位，以免出现「tax 有、模块无」的长期 warn。",
   "items": [
     {
       "group": "pipeline",
@@ -10,13 +10,6 @@
       "title": "主采集器",
       "source": "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md",
       "desc": "新闻源抓取 → 实体提取 → 快照合并 → 质量门禁 → 推送；cron 40 * * * *，6h 节流"
-    },
-    {
-      "group": "pipeline",
-      "section": "采集与入库",
-      "title": "数据流与产物",
-      "source": "documents/pipeline/data-flow-v1.0-20260622.md",
-      "desc": "data/snapshot.json 与 data/twitter.json 的生成链、字段口径与保留窗口"
     },
     {
       "group": "pipeline",
@@ -73,20 +66,6 @@
       "title": "Git 同步与自动推送",
       "source": "documents/handbooks/llm-radar-git-sync-handbook-v1.0-20260908.md",
       "desc": "rebase → 语义并集 _converge_fork → dead-letter，全程不 force push"
-    },
-    {
-      "group": "delivery",
-      "section": "部署",
-      "title": "Linux 部署",
-      "source": "documents/ops/linux-deployment-v1.0-20260701.md",
-      "desc": "服务端工作树与 cron 槽位（3/11/19 点采集）"
-    },
-    {
-      "group": "delivery",
-      "section": "最佳实践",
-      "title": "CI 问题排查",
-      "source": "documents/ops/github-ci-issues-v1.0-20260704.md",
-      "desc": "GitHub Actions 队列/容量类红与重跑判据"
     }
   ]
 }
