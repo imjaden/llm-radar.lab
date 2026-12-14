@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T10:25:51Z",
+  "generated_at": "2026-12-14T00:24:38Z",
   "retention": "30/24h",
   "targets": [
     {
@@ -8,63 +8,394 @@
       "url": "https://x.com/dhh",
       "tweets": [
         {
+          "id": "2132229519482187825",
+          "text": "Not even my racing sim is safe from Omarchy! @tobi cooked so hard I don't even need Windows to control my wheel, pedals, or anything else needed to get ready for Daytona. WE CAN FIX EVERYTHING!",
+          "forward": null,
+          "posted_at": "2026-12-13T21:41:47Z",
+          "url": "https://x.com/dhh/status/2132229519482187825",
+          "views": 29739,
+          "replies": 44,
+          "retweets": 10,
+          "likes": 596,
+          "images": null
+        },
+        {
+          "id": "2132141909879701734",
+          "text": "Grateful to @davidsenra and @R_Mohr for recording this intellectual, technological, and sporting partnership for all to enjoy!",
+          "forward": null,
+          "posted_at": "2026-12-13T15:53:39Z",
+          "url": "https://x.com/dhh/status/2132141909879701734",
+          "views": 9678,
+          "replies": 3,
+          "retweets": 2,
+          "likes": 85,
+          "images": [
+            "https://pbs.twimg.com/media/HZbheFPXEAEdT_g?format=png&name=medium",
+            "https://pbs.twimg.com/media/HZbhhCpWcAAw6XI?format=png&name=medium"
+          ]
+        },
+        {
+          "id": "2132139099393847349",
+          "text": "Tobi and I have chased the same computer highs since the 80s. From IRC to the board room. From Rails to Omarchy. From the sim to Daytona and Le Mans. My dearest friend, collaborator, and codriver. Tech bros for life.",
+          "forward": "by @dhh: A very special conversation with @tobi and @dhh : 0:00 Web 2.0 was the bootloader for AI 12:58 DHH is working 20-hour days? 16:32 How DHH was the original prompt engineer 23:26 Could Shopify run on 300 people? 30:46 Why DHH & Tobi would love to start over 33:20 The pie is",
+          "posted_at": "2026-12-13T15:42:29Z",
+          "url": "https://x.com/dhh/status/2132139099393847349",
+          "views": 77275,
+          "replies": 54,
+          "retweets": 67,
+          "likes": 1601,
+          "images": null
+        },
+        {
           "id": "2131493467507626099",
           "text": "\"We must dig deep in our doctrine and remember that we are not descended from fearful men\" — Murrow, 1954",
           "forward": "by @dhh: The U.S. SAFE AI Act is a de facto ban on open-weight AI models. The original creator stays fully responsible for damages, even for unintended harm caused by a third party's fine-tuning. The bill explicitly prohibits excluding this liability by contract. Since released weights",
           "posted_at": "2026-12-11T20:56:58Z",
           "url": "https://x.com/dhh/status/2131493467507626099",
-          "views": 56203,
-          "replies": 41,
-          "retweets": 214,
-          "likes": 2164,
+          "views": 60601,
+          "replies": 45,
+          "retweets": 220,
+          "likes": 2228,
+          "images": [
+            "https://pbs.twimg.com/media/HZQaB3FWMAAYMHv?format=jpg&name=small",
+            "https://pbs.twimg.com/media/HZQaB3FXEAA9QWr?format=jpg&name=small"
+          ]
+        },
+        {
+          "id": "2130014348143702382",
+          "text": "This.",
+          "forward": "by @dhh: The mindset of Dana White:",
+          "posted_at": "2026-12-07T18:59:29Z",
+          "url": "https://x.com/dhh/status/2130014348143702382",
+          "views": 54945,
+          "replies": 29,
+          "retweets": 52,
+          "likes": 1201,
           "images": null
         },
         {
-          "id": "2131413884795760648",
-          "text": "Half the running cost of Opus, better performance. This Rails eval is spot on for what it feels like to run Neon.",
-          "forward": "by @dhh: Gemini 4 Neon from @GeminiApp has hit the Agents on Rails benchmark, landing in current first place: \n- 69.6% accuracy\n- $4.41 per run\n- And approx 21 minutes per task\n\n(Gemini 4 Neon ran in Google's own Antigravity agent, and Claude Fable 5.2 in Claude Code. Most models on the",
-          "posted_at": "2026-12-11T15:40:44Z",
-          "url": "https://x.com/dhh/status/2131413884795760648",
-          "views": 116523,
-          "replies": 138,
-          "retweets": 86,
-          "likes": 2026,
-          "images": null
-        },
-        {
-          "id": "2131412837989859634",
-          "text": "Burnout dualies at Daytona!",
+          "id": "2130012970159943924",
+          "text": "I love how accessible my favorite things really are. A Coca Cola, a S25 Edge phone, an XPS14 laptop, a nice watch, fast fiber internet, a Lofree Flow84 keyboard, and a subscription to Gemini Ultra. All of this for a few thousand dollars!",
           "forward": null,
-          "posted_at": "2026-12-11T15:36:34Z",
-          "url": "https://x.com/dhh/status/2131412837989859634",
-          "views": 34257,
-          "replies": 18,
+          "posted_at": "2026-12-07T18:54:00Z",
+          "url": "https://x.com/dhh/status/2130012970159943924",
+          "views": 269300,
+          "replies": 209,
+          "retweets": 96,
+          "likes": 4463,
+          "images": null
+        },
+        {
+          "id": "2130011620222923128",
+          "text": "I wish I would have kept just one machine with the original Omarchy on! We've managed to bring even the first version all the way to today. But alas I've sacrificed that on the alter of testing, reinstalls, and dev churn.",
+          "forward": "by @dhh: Omarchy turned 400 days old on my old Huawei laptop. Not once ran into something that stopped working out of nowhere. Pretty smooth and exciting ride",
+          "posted_at": "2026-12-07T18:48:38Z",
+          "url": "https://x.com/dhh/status/2130011620222923128",
+          "views": 47101,
+          "replies": 27,
+          "retweets": 18,
+          "likes": 643,
+          "images": null
+        },
+        {
+          "id": "2130010715071131901",
+          "text": "The best developer setup today is a deck and a shed. I'd take an AMD 395/495 for the shed and a Panther Lake or Snapdragon for the deck. Endless battery life on the road, superior local power for the home.",
+          "forward": null,
+          "posted_at": "2026-12-07T18:45:02Z",
+          "url": "https://x.com/dhh/status/2130010715071131901",
+          "views": 120987,
+          "replies": 79,
+          "retweets": 41,
+          "likes": 1166,
+          "images": null
+        },
+        {
+          "id": "2130008488759964016",
+          "text": "Even the most advanced civilization can fall apart in thirty years once the people who built it are gone.",
+          "forward": "by @dhh: JUST IN: Johannesburg’s new mayor reveals South Africa’s wealthiest city has just 8 days of operating cash remaining.",
+          "posted_at": "2026-12-07T18:36:12Z",
+          "url": "https://x.com/dhh/status/2130008488759964016",
+          "views": 608283,
+          "replies": 285,
+          "retweets": 1084,
+          "likes": 13549,
+          "images": null
+        },
+        {
+          "id": "2130007427432976396",
+          "text": "High agency is the unobtanium of new epoch.",
+          "forward": null,
+          "posted_at": "2026-12-07T18:31:58Z",
+          "url": "https://x.com/dhh/status/2130007427432976396",
+          "views": 162150,
+          "replies": 110,
+          "retweets": 180,
+          "likes": 2496,
+          "images": null
+        },
+        {
+          "id": "2129905935539687899",
+          "text": "Just sent this picture as a spec sheet to our installer. I love what's happening on the frontier, but we need more serious homelabs to be ready for the resistance if ever needed. Prepping with a proper open-weights collection!",
+          "forward": "by @dhh: Our house in Toronto had this fancy glassed wine cellar, but we are not big wine drinkers. \n\nAnyways, it had good climate control so here is my rack cellar.",
+          "posted_at": "2026-12-07T11:48:41Z",
+          "url": "https://x.com/dhh/status/2129905935539687899",
+          "views": 255905,
+          "replies": 164,
+          "retweets": 90,
+          "likes": 2720,
+          "images": [
+            "https://pbs.twimg.com/media/HSgYLPkXEAErBVs?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2129845880480268586",
+          "text": "As usual, this is not a chip for compiling your monster Rust program or the Linux kernel. It needs to be paired with a powerful shed. But if you do, it's a glorious place to use the web, terminals, agents, and everything else a maker needs. Did I mention it's an OLED??",
+          "forward": null,
+          "posted_at": "2026-12-07T07:50:03Z",
+          "url": "https://x.com/dhh/status/2129845880480268586",
+          "views": 21537,
+          "replies": 5,
+          "retweets": 0,
+          "likes": 108,
+          "images": null
+        },
+        {
+          "id": "2129845480331088089",
+          "text": "Not even sure you need the 16GB version of that awesome Zenbook X1. I've spent even more days now with the 8GB setup, which Best Buy sells for just $499(???). It's a great machine — at any price!",
+          "forward": null,
+          "posted_at": "2026-12-07T07:48:27Z",
+          "url": "https://x.com/dhh/status/2129845480331088089",
+          "views": 72320,
+          "replies": 84,
           "retweets": 20,
-          "likes": 585,
-          "images": null
+          "likes": 916,
+          "images": [
+            "https://pbs.twimg.com/media/HY661OiXEAAELBr?format=jpg&name=medium"
+          ]
         },
         {
-          "id": "2131204094530330902",
-          "text": "Apple's lock-in is being picked at a ferocious rate.",
-          "forward": "by @dhh: I just open sourced Apple’s entire ecosystem running at near-native speed for linux, and Windows (with WSL supoort)\n\nMeet Simbox - Unmodified ARM64 iOS, iPadOS, watchOS & tvOS 27.2 simulators (zero macOS VM)\n\niPhone Duo with live 3D hinge (`0° / 90° / 180°`)\n\nFull macOS 26 & 27",
-          "posted_at": "2026-12-11T01:47:06Z",
-          "url": "https://x.com/dhh/status/2131204094530330902",
-          "views": 373988,
-          "replies": 153,
-          "retweets": 262,
-          "likes": 5799,
-          "images": null
-        },
-        {
-          "id": "2102936073642869121",
-          "text": "It's pencils down, people. Writing code by hand is no longer an economically viable skill for most programmers at most companies. But the future of making software has never been brighter. Don't you dare black pill this beautiful moment! https:// youtu.be/vDjW_dRyKXY?si =6FsfJXS22mk52gyu …",
+          "id": "2129490478382948837",
+          "text": "I've been using my @Asus Zenbook A14 X1 a lot this week. These computers flopped hard when they launched on Windows because nothing worked. But on Omarchy? It's sublime! OLED screen! Super responsive. Great keyboard. INSANE battery life. $599 for 16GB!! https:// bestbuy.com/product/asus-z enbook-14-14-2k-oled-laptop-snapdragon-x1-26-100-2026-16gb-memory-256gb-storage-copilot-pc-arctic-blue/JJGHGS6HW6 …",
           "forward": null,
-          "posted_at": "2026-09-24T01:40:05Z",
-          "url": "https://x.com/dhh/status/2102936073642869121",
-          "views": 3493493,
-          "replies": 452,
-          "retweets": 1536,
-          "likes": 9689,
+          "posted_at": "2026-12-06T08:17:48Z",
+          "url": "https://x.com/dhh/status/2129490478382948837",
+          "views": 136427,
+          "replies": 125,
+          "retweets": 53,
+          "likes": 1674,
+          "images": [
+            "https://pbs.twimg.com/media/HY139BvWsAADG4X?format=jpg&name=medium",
+            "https://pbs.twimg.com/media/HY14Kx3XAAAcWlv?format=png&name=900x900"
+          ]
+        },
+        {
+          "id": "2129484952115028407",
+          "text": "\"Our reverence for the trust might be a distraction getting in the way of finding common ground and getting things done\"",
+          "forward": "by @dhh: I really don't want the feminization hypothesis to be right, but when you see results like these (from Horowitz et al. 2018's survey of soc faculty -- 14% response rate)...",
+          "posted_at": "2026-12-06T07:55:51Z",
+          "url": "https://x.com/dhh/status/2129484952115028407",
+          "views": 19027,
+          "replies": 2,
+          "retweets": 2,
+          "likes": 98,
+          "images": [
+            "https://pbs.twimg.com/media/HAQPYkBaoAAykPS?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2129483276490281021",
+          "text": "I was shocked how well Qwen4 runs on my trusted XPS14 too! Same with Inkling 2 Mini. These are legitimately useful, powerful models. It's not frontier, but it's literally in your backpack! Everyone should have at least some super intelligence in there.",
+          "forward": "by @dhh: Qwen4-35B on a 2500$ Dell XPS\n\n- 38 tok/s decode\n- 461 tok/s prefill\n- 512K context window\n- vision supported\n\nAll on CPU, even this low memory bandwidth is faster than GPT models lol while between GPT-6-Luna on AA v5",
+          "posted_at": "2026-12-06T07:49:11Z",
+          "url": "https://x.com/dhh/status/2129483276490281021",
+          "views": 101100,
+          "replies": 119,
+          "retweets": 105,
+          "likes": 1984,
+          "images": [
+            "https://pbs.twimg.com/media/HYxbstnXsAAeVry?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2129470377982050404",
+          "text": "Essential analysis of our times.",
+          "forward": "by @dhh: How I came to see the “Great Feminization” as the most significant event of our century—and a potential threat to civilization. https:// compactmag.com/article/the-gr eat-feminization/ …",
+          "posted_at": "2026-12-06T06:57:56Z",
+          "url": "https://x.com/dhh/status/2129470377982050404",
+          "views": 454689,
+          "replies": 69,
+          "retweets": 252,
+          "likes": 4184,
+          "images": null
+        },
+        {
+          "id": "2129465813862162494",
+          "text": "Change, momentum, and adoption first comes gradually then all at once.",
+          "forward": "by @dhh: In a new job posting, EA has confirmed that they are working on bringing their Javelin anti-cheat to SteamOS devices, including the #SteamDeck and #SteamMachine : https:// steamdeckhq.com/ea-working-on- anti-cheat-support-steamos/ …",
+          "posted_at": "2026-12-06T06:39:48Z",
+          "url": "https://x.com/dhh/status/2129465813862162494",
+          "views": 37899,
+          "replies": 26,
+          "retweets": 20,
+          "likes": 686,
+          "images": null
+        },
+        {
+          "id": "2129257748151906548",
+          "text": "Training Omarchy's upcoming voice mode with adversarial questioning. I swear I didn't write this script 🤣",
+          "forward": null,
+          "posted_at": "2026-12-05T16:53:01Z",
+          "url": "https://x.com/dhh/status/2129257748151906548",
+          "views": 121050,
+          "replies": 125,
+          "retweets": 78,
+          "likes": 2011,
+          "images": null
+        },
+        {
+          "id": "2128974813524078615",
+          "text": "Wow! Qwen4 35B completed the fastest pong game challenge so far. Just five minutes for a great pong version on the AMD 495 monster. Running at around 100 tok/s. Local AI is getting so fun!\n\n(Screenshot from the new Game Vibes Studio in Omarchy 4.6!)",
+          "forward": null,
+          "posted_at": "2026-12-04T22:08:44Z",
+          "url": "https://x.com/dhh/status/2128974813524078615",
+          "views": 71402,
+          "replies": 107,
+          "retweets": 63,
+          "likes": 1618,
+          "images": [
+            "https://pbs.twimg.com/media/HYui1TWXIAAURdK?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2128967425181811082",
+          "text": "We've worked incredibly hard on this release. So proud of how much we accomplished in just four weeks. Insane agent acceleration! And now we have secure boot AND Fortnite!!! Ready for a family Omarchy-powered battle royale here in this house 😄",
+          "forward": "by @dhh: Omarchy 4.6 is finally here with easy access to local ai, runs on RTX/DGX Spark + Pi 4 + Snapdragon, works in China, plays Fortnite, has new dock and improved traditional desktop, custom icons, five new bespoke applications, and 1000 other PRs merged! https:// omarchy.org/news/2026/12/o marchy-4-6/ …",
+          "posted_at": "2026-12-04T21:39:23Z",
+          "url": "https://x.com/dhh/status/2128967425181811082",
+          "views": 179657,
+          "replies": 172,
+          "retweets": 139,
+          "likes": 2822,
+          "images": [
+            "https://pbs.twimg.com/media/HYuciJVWUAA-eSx?format=jpg&name=medium",
+            "https://pbs.twimg.com/media/HYubmmGWwAANBCN?format=png&name=240x240"
+          ]
+        },
+        {
+          "id": "2128776320385503354",
+          "text": "Using a Razer Blade 18 with a 5090 to play possibly the greatest arcade game of 1990 is total overkill and totally awesome. This screen is CINEMATIC!",
+          "forward": null,
+          "posted_at": "2026-12-04T09:00:00Z",
+          "url": "https://x.com/dhh/status/2128776320385503354",
+          "views": 45395,
+          "replies": 60,
+          "retweets": 17,
+          "likes": 479,
+          "images": null
+        },
+        {
+          "id": "2128757988693274805",
+          "text": "Christmas is coming early this year!! Very excited to put this to test with Omarchy. Benchmarks look fantastic. After a few months of quiet, it seems like local AI is moving fast again.",
+          "forward": "by @dhh: Qwen4-35B-A3B is open-weight under Apache 2.0, ready to tackle your real-world tasks! 🎉\n\n⚡ Qwen4-35B-A3B:\n- A native multimodal MoE model (35B total, 3B activated), 1M-token native context.\n- Outperforms dense Qwen3.8-27B, and matches Qwen3.8-Flash-Next at ~1/3 the size.\n-",
+          "posted_at": "2026-12-04T07:47:09Z",
+          "url": "https://x.com/dhh/status/2128757988693274805",
+          "views": 78249,
+          "replies": 138,
+          "retweets": 54,
+          "likes": 1659,
+          "images": [
+            "https://pbs.twimg.com/media/HYqQBgwa8AAy9KG?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2128421704313582013",
+          "text": "I used to keep such an orderly desk. Now there are fucking laptops EVERYWHERE. \n\nAsk not what Linux can do for you, ask what you can do for Linux 🫡",
+          "forward": null,
+          "posted_at": "2026-12-03T09:30:53Z",
+          "url": "https://x.com/dhh/status/2128421704313582013",
+          "views": 221156,
+          "replies": 444,
+          "retweets": 194,
+          "likes": 5123,
+          "images": null
+        },
+        {
+          "id": "2128411313609318816",
+          "text": "The options you have with 2x DGX Spark for local AI are incredible now. The three big models are all seriously capable, and even the ones that'll fit on a single Spark are great. Omarchy offers them all as one-click setups via @tensorfold_dev and mostly @MiaAI_lab recipes.",
+          "forward": null,
+          "posted_at": "2026-12-03T08:49:35Z",
+          "url": "https://x.com/dhh/status/2128411313609318816",
+          "views": 110861,
+          "replies": 144,
+          "retweets": 107,
+          "likes": 1581,
+          "images": [
+            "https://pbs.twimg.com/media/HYmhetTWgAAudyp?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2128403021457482046",
+          "text": "Now isn't this so much better.",
+          "forward": "by @dhh: I love you @intel , but you got to stop putting these hard-to-remove stickers that leave residue on your laptops 😭",
+          "posted_at": "2026-12-03T08:16:38Z",
+          "url": "https://x.com/dhh/status/2128403021457482046",
+          "views": 87082,
+          "replies": 118,
+          "retweets": 30,
+          "likes": 1917,
+          "images": [
+            "https://pbs.twimg.com/media/HYmbQ3cXAAA87UU?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2128049899652460620",
+          "text": "This is exactly why we needed Jensen back at the helm. Open models, open weight, open source. We must have alternatives to the closed frontier. Then we can calmly enjoy both!",
+          "forward": "by @dhh: 🆕 NVIDIA is expanding its open model portfolio to advance U.S. technology leadership and help enterprises build AI with their own data and expertise across virtually every domain — from enterprise agents to robotics, autonomous vehicles and healthcare.\n\nNemotron 4 Super is",
+          "posted_at": "2026-12-02T08:53:27Z",
+          "url": "https://x.com/dhh/status/2128049899652460620",
+          "views": 78618,
+          "replies": 90,
+          "retweets": 170,
+          "likes": 3509,
+          "images": null
+        },
+        {
+          "id": "2128048191262036080",
+          "text": "Careful kids! You try Omarchy once, and you might just get hooked. Pre-agentic operating systems might suddenly seem dull and inert.",
+          "forward": "by @dhh: The plan was one week on @omarchy , then back to my trusty old Ubuntu 26.04 LTS.\n\nInstead, I’m now rolling it out across the whole homelab fleet, even on this old cupboard workstation.\n\nOnce you get a taste of Hyprland and a AI-ready workflow, there’s no going back.\n\nThis is",
+          "posted_at": "2026-12-02T08:46:40Z",
+          "url": "https://x.com/dhh/status/2128048191262036080",
+          "views": 45997,
+          "replies": 76,
+          "retweets": 39,
+          "likes": 963,
+          "images": null
+        },
+        {
+          "id": "2128046868743549129",
+          "text": "I'm actually surprised that any board member who voted to remove Jensen has not already resigned. Obviously you can't continue to serve counsel to a man you just tried to depose.",
+          "forward": "by @dhh: BREAKING: Nvidia is considering \"sweeping changes\" to its board following Jensen Huang crisis\n\n5 members have at least a 20% chance of leaving this year",
+          "posted_at": "2026-12-02T08:41:25Z",
+          "url": "https://x.com/dhh/status/2128046868743549129",
+          "views": 110519,
+          "replies": 109,
+          "retweets": 85,
+          "likes": 3065,
+          "images": [
+            "https://pbs.twimg.com/media/HYdw5AYXUAAmVQE?format=jpg&name=small",
+            "https://pbs.twimg.com/media/HYdw5b9WUAAwc5M?format=jpg&name=small"
+          ]
+        },
+        {
+          "id": "2128044988269252831",
+          "text": "Between @thinkymachines 's Inkling2 and now this, I think it's fair to say that America is back in the open-weight game. Look to see it! 🦅",
+          "forward": "by @dhh: Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
+          "posted_at": "2026-12-02T08:33:57Z",
+          "url": "https://x.com/dhh/status/2128044988269252831",
+          "views": 48651,
+          "replies": 55,
+          "retweets": 72,
+          "likes": 1766,
           "images": null
         }
       ]
@@ -80,10 +411,10 @@
           "forward": "by @bcherny: Claude Duet is out of research preview.\n\nIt's a proactive agent for work that checks connected tools like your email and calendar and picks up tasks without waiting to be asked.\n\nAvailable in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist.",
           "posted_at": "2026-12-10T19:15:19Z",
           "url": "https://x.com/bcherny/status/2131105499487887415",
-          "views": 262475,
-          "replies": 409,
-          "retweets": 125,
-          "likes": 2473,
+          "views": 265757,
+          "replies": 411,
+          "retweets": 126,
+          "likes": 2485,
           "images": [
             "https://pbs.twimg.com/media/HZMo7vBWAAA49U7.jpg"
           ]
@@ -94,11 +425,13 @@
           "forward": null,
           "posted_at": "2026-12-09T21:29:39Z",
           "url": "https://x.com/bcherny/status/2130776914809979363",
-          "views": 232460,
+          "views": 234188,
           "replies": 207,
           "retweets": 124,
-          "likes": 1628,
-          "images": null
+          "likes": 1634,
+          "images": [
+            "https://pbs.twimg.com/media/HZIKKO-acAA1Dk-?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2125292098165612585",
@@ -106,10 +439,10 @@
           "forward": "by @bcherny: MCP turns two! What started as a protocol for connecting AI apps to tools and data is evolving to standardize how agents communicate and orchestrate work.\n\nWe’re bringing more of these agentic capabilities to Claude with Skills over MCP and Tasks.",
           "posted_at": "2026-11-24T18:14:56Z",
           "url": "https://x.com/bcherny/status/2125292098165612585",
-          "views": 797856,
+          "views": 798689,
           "replies": 348,
-          "retweets": 411,
-          "likes": 6877,
+          "retweets": 412,
+          "likes": 6879,
           "images": null
         },
         {
@@ -118,10 +451,134 @@
           "forward": "by @bcherny: Introducing Claude Ship (beta): Claude can review your pull requests, work on fixes, and approve the ones your team's policy allows.\n\nThe goal is to help you ship code as fast as you can write it.",
           "posted_at": "2026-11-23T20:21:12Z",
           "url": "https://x.com/bcherny/status/2124961485801836573",
-          "views": 701546,
+          "views": 702107,
           "replies": 363,
           "retweets": 373,
-          "likes": 7996,
+          "likes": 7995,
+          "images": null
+        },
+        {
+          "id": "2108006118966665463",
+          "text": "Try it",
+          "forward": null,
+          "posted_at": "2026-10-08T01:26:38Z",
+          "url": "https://x.com/bcherny/status/2108006118966665463",
+          "views": 59484,
+          "replies": 29,
+          "retweets": 9,
+          "likes": 199,
+          "images": null
+        },
+        {
+          "id": "2107909939025052107",
+          "text": "Haiku 5.5 is a good Haiku.\n\nWith 100k token context, it's also 10x cheaper than Haiku 4.5",
+          "forward": "by @bcherny: Introducing Claude Haiku 5.5: the cheapest, fastest, and most capable small model we’ve ever released.\n\nOn average, it costs around 75% less to run than Claude Haiku 4.5.",
+          "posted_at": "2026-10-07T19:04:27Z",
+          "url": "https://x.com/bcherny/status/2107909939025052107",
+          "views": 166834,
+          "replies": 171,
+          "retweets": 75,
+          "likes": 2617,
+          "images": [
+            "https://pbs.twimg.com/media/HUC-jfVW8AAz_Ic.jpg"
+          ]
+        },
+        {
+          "id": "2107565497680314831",
+          "text": "Another example, my actual prompts",
+          "forward": "by @bcherny: I used Opus 5.5 to formally verify the Claude Agent SDK using Lean. A couple short prompts = 16 PRs fixing various bugs and race conditions. Video attached.\n\nTLA+ also works well. I sometimes combine Lean and TLA+ to look for issues around data flow, concurrency, and state mgmt.",
+          "posted_at": "2026-10-06T20:15:45Z",
+          "url": "https://x.com/bcherny/status/2107565497680314831",
+          "views": 122875,
+          "replies": 21,
+          "retweets": 20,
+          "likes": 487,
+          "images": null
+        },
+        {
+          "id": "2107565388250874193",
+          "text": "I am surprised that people are surprised this is how I prompt Claude.\n\nTalk to Claude the way you would a coworker. There's no secret to prompting. There's no need to be overly scaffolded or prescriptive for most tasks -- give Claude a goal, and it will figure it out.\n\nBack in",
+          "forward": "by @bcherny: Prompt",
+          "posted_at": "2026-10-06T20:15:19Z",
+          "url": "https://x.com/bcherny/status/2107565388250874193",
+          "views": 1544278,
+          "replies": 636,
+          "retweets": 1301,
+          "likes": 13966,
+          "images": null
+        },
+        {
+          "id": "2107532985897771152",
+          "text": "Prompt",
+          "forward": null,
+          "posted_at": "2026-10-06T18:06:34Z",
+          "url": "https://x.com/bcherny/status/2107532985897771152",
+          "views": 1126504,
+          "replies": 100,
+          "retweets": 149,
+          "likes": 1745,
+          "images": null
+        },
+        {
+          "id": "2107516876876362200",
+          "text": "I asked Opus 5.5 to make an interactive website companion for the latest @AcquiredFM Home Depot episode. It came out pretty nice!\n\nWater color illustrations all drawn by Claude, too: https:// claude.ai/artifact/RdE6u E7WozcP2MLfx3BDky … Episode here: https:// acquired.fm/episodes/home- depot …",
+          "forward": null,
+          "posted_at": "2026-10-06T17:02:33Z",
+          "url": "https://x.com/bcherny/status/2107516876876362200",
+          "views": 326904,
+          "replies": 128,
+          "retweets": 110,
+          "likes": 1906,
+          "images": null
+        },
+        {
+          "id": "2105756563302723721",
+          "text": "Mods are absolutely insane. You can now customize Claude to work and look the way you want by just prompting it.\n\nEach person works differently, so there's no reason why everyone should have an identical Claude experience. Make Claude your own, and share mods as plugins so others",
+          "forward": "by @bcherny: You can now mod Claude Code:\n\n- Change how it behaves\n- Customize the UI\n- Swap in your own features\n\nWrite one with a few lines of TypeScript, or have Claude build it for you. Mods ship inside plugins, so you install them with /plugin in the CLI or desktop app.\n\nA few examples:",
+          "posted_at": "2026-10-01T20:27:42Z",
+          "url": "https://x.com/bcherny/status/2105756563302723721",
+          "views": 930976,
+          "replies": 372,
+          "retweets": 314,
+          "likes": 5290,
+          "images": null
+        },
+        {
+          "id": "2104638725317923228",
+          "text": "Sonnet 5.5 fixing a bug with Claude Code.\n\n30% faster and 30% less usage.",
+          "forward": "by @bcherny: Introducing Claude Sonnet 5.5, the second model in the Claude 5.5 family.\n\nIt’s a clear upgrade over Sonnet 5, runs more than 30% faster, and costs up to 30% less for most work.",
+          "posted_at": "2026-09-28T18:25:49Z",
+          "url": "https://x.com/bcherny/status/2104638725317923228",
+          "views": 438784,
+          "replies": 279,
+          "retweets": 259,
+          "likes": 5902,
+          "images": [
+            "https://pbs.twimg.com/media/HTUthyeWIAAInna?format=jpg&name=360x360"
+          ]
+        },
+        {
+          "id": "2103691327699550598",
+          "text": "Can’t wait to see what you build.",
+          "forward": "by @bcherny: It’s now easier to build plugins for Claude.\n\nWe built a new portal to submit your plugin, track review, and see usage.\n\nPlugins package MCP and skills, and are becoming the way to build for Claude. MCP usage across Claude products is up 110x this year! https:// claude.com/blog/build-plu gins-for-claude …",
+          "posted_at": "2026-09-26T03:41:11Z",
+          "url": "https://x.com/bcherny/status/2103691327699550598",
+          "views": 364442,
+          "replies": 110,
+          "retweets": 29,
+          "likes": 1640,
+          "images": null
+        },
+        {
+          "id": "2103538666597691552",
+          "text": "Tag writes >50% of my PRs every day. It also does ~100% of my data analysis, and fixes most of our product feedback + bugs.\n\nIt's not like a regular Slack bot. It is proactive, programmable, it has memory, it has access to your connectors. With Opus 5.5 and Fable 5.1, it has",
+          "forward": "by @bcherny: Claude Tag in Slack can now use your personal connectors!\n\nYou can now securely access that Drive doc, Salesforce account, or Warehouse table that you have personal access to right where the work happens.\n\nAvail. on Teams today and Enterprise next week https:// claude.com/blog/claude-ta g-now-supports-personal-connectors-in-channels …",
+          "posted_at": "2026-09-25T17:34:34Z",
+          "url": "https://x.com/bcherny/status/2103538666597691552",
+          "views": 349546,
+          "replies": 209,
+          "retweets": 101,
+          "likes": 1497,
           "images": null
         }
       ]
@@ -137,10 +594,10 @@
           "forward": null,
           "posted_at": "2026-12-12T21:56:19Z",
           "url": "https://x.com/sama/status/2131870791688175710",
-          "views": 951471,
-          "replies": 1511,
-          "retweets": 1150,
-          "likes": 20351,
+          "views": 1451209,
+          "replies": 1881,
+          "retweets": 1476,
+          "likes": 25804,
           "images": null
         },
         {
@@ -149,10 +606,10 @@
           "forward": "by @sama: We made a transcendent update to our math repo. https:// github.com/openai/math/bl ob/main/history.md#december-12-2026 …",
           "posted_at": "2026-12-12T18:17:47Z",
           "url": "https://x.com/sama/status/2131815797458923800",
-          "views": 701736,
-          "replies": 259,
-          "retweets": 249,
-          "likes": 4602,
+          "views": 1080025,
+          "replies": 321,
+          "retweets": 318,
+          "likes": 5628,
           "images": null
         },
         {
@@ -161,10 +618,10 @@
           "forward": null,
           "posted_at": "2026-12-12T02:02:39Z",
           "url": "https://x.com/sama/status/2131570395572842785",
-          "views": 286971,
-          "replies": 86,
-          "retweets": 34,
-          "likes": 1037,
+          "views": 311456,
+          "replies": 88,
+          "retweets": 35,
+          "likes": 1074,
           "images": null
         },
         {
@@ -173,10 +630,10 @@
           "forward": null,
           "posted_at": "2026-12-12T02:00:41Z",
           "url": "https://x.com/sama/status/2131569901655429287",
-          "views": 809781,
-          "replies": 765,
-          "retweets": 613,
-          "likes": 16478,
+          "views": 885428,
+          "replies": 807,
+          "retweets": 641,
+          "likes": 17692,
           "images": null
         },
         {
@@ -185,10 +642,10 @@
           "forward": "by @sama: GPT-6.3 Astra makes a pretty good case for the $100 ChatGPT plan.\n\n$20 to $100 to $200",
           "posted_at": "2026-12-12T00:26:33Z",
           "url": "https://x.com/sama/status/2131546209353634026",
-          "views": 791473,
-          "replies": 412,
-          "retweets": 284,
-          "likes": 6922,
+          "views": 855572,
+          "replies": 421,
+          "retweets": 301,
+          "likes": 7361,
           "images": null
         },
         {
@@ -197,10 +654,10 @@
           "forward": "by @sama: GPT-6.3 Astra can build things end to end that no model could before.\n\nIncluding this video.\n\nIt sets the frontier across coding, visual design, and professional work—and is a better collaborator along the way.\n\nRolling out today, with 3x more usage for Plus, Pro, and Business vs",
           "posted_at": "2026-12-11T19:31:10Z",
           "url": "https://x.com/sama/status/2131471874437841004",
-          "views": 1516448,
-          "replies": 1121,
-          "retweets": 1289,
-          "likes": 27842,
+          "views": 1611907,
+          "replies": 1166,
+          "retweets": 1324,
+          "likes": 28927,
           "images": null
         },
         {
@@ -209,10 +666,10 @@
           "forward": null,
           "posted_at": "2026-12-11T19:29:50Z",
           "url": "https://x.com/sama/status/2131471538729955377",
-          "views": 1152686,
-          "replies": 1033,
-          "retweets": 891,
-          "likes": 24475,
+          "views": 1214458,
+          "replies": 1069,
+          "retweets": 925,
+          "likes": 25427,
           "images": null
         }
       ]
@@ -228,10 +685,10 @@
           "forward": null,
           "posted_at": "2026-12-10T18:17:36Z",
           "url": "https://x.com/claudeai/status/2131090972218196100",
-          "views": 311940,
-          "replies": 50,
-          "retweets": 48,
-          "likes": 1544,
+          "views": 317756,
+          "replies": 53,
+          "retweets": 51,
+          "likes": 1556,
           "images": null
         },
         {
@@ -240,10 +697,10 @@
           "forward": null,
           "posted_at": "2026-12-10T18:17:35Z",
           "url": "https://x.com/claudeai/status/2131090969177334183",
-          "views": 5762228,
-          "replies": 1524,
-          "retweets": 4312,
-          "likes": 27130,
+          "views": 5807579,
+          "replies": 1544,
+          "retweets": 4331,
+          "likes": 27200,
           "images": [
             "https://pbs.twimg.com/media/HZMo7vBWAAA49U7.jpg"
           ]
@@ -254,10 +711,10 @@
           "forward": null,
           "posted_at": "2026-12-10T16:23:47Z",
           "url": "https://x.com/claudeai/status/2131062331207569431",
-          "views": 559441,
+          "views": 568329,
           "replies": 437,
-          "retweets": 547,
-          "likes": 7416,
+          "retweets": 552,
+          "likes": 7429,
           "images": null
         },
         {
@@ -266,11 +723,13 @@
           "forward": null,
           "posted_at": "2026-12-09T18:55:57Z",
           "url": "https://x.com/claudeai/status/2130738235211129256",
-          "views": 5960304,
-          "replies": 1078,
-          "retweets": 3762,
-          "likes": 25881,
-          "images": null
+          "views": 5982704,
+          "replies": 1079,
+          "retweets": 3772,
+          "likes": 25923,
+          "images": [
+            "https://pbs.twimg.com/media/HZHnR-CWQAAh3z-.jpg"
+          ]
         },
         {
           "id": "2130738238063354047",
@@ -278,10 +737,10 @@
           "forward": null,
           "posted_at": "2026-12-09T18:55:57Z",
           "url": "https://x.com/claudeai/status/2130738238063354047",
-          "views": 388424,
+          "views": 391351,
           "replies": 75,
-          "retweets": 83,
-          "likes": 1127,
+          "retweets": 84,
+          "likes": 1131,
           "images": null
         }
       ]
@@ -297,10 +756,46 @@
           "forward": "by @openclaw: Open weight models are free speech x.com/joshavant/stat…",
           "posted_at": "2026-12-13T02:17:10Z",
           "url": "https://x.com/openclaw/status/2131936434370269620",
-          "views": 53794,
-          "replies": 42,
-          "retweets": 330,
-          "likes": 1557,
+          "views": 95708,
+          "replies": 73,
+          "retweets": 640,
+          "likes": 2853,
+          "images": null
+        },
+        {
+          "id": "2131922735555379638",
+          "text": "Open weight models are free speech",
+          "forward": "by @openclaw: Open weight models are free speech",
+          "posted_at": "2026-12-13T01:22:44Z",
+          "url": "https://x.com/openclaw/status/2131922735555379638",
+          "views": 348261,
+          "replies": 141,
+          "retweets": 1713,
+          "likes": 8886,
+          "images": null
+        },
+        {
+          "id": "2131873199340298612",
+          "text": "Solid use case",
+          "forward": "by @openclaw: Turns out a lot of the skills you need to succeed in SEO/AEO are the same ones you need to succeed on X\n\nSEO gurus make it seem like some mystical dark art that only they can do\n\nAnd then they charge you $8000 a month to do it\n\nBut all it takes is an eye for detail, knowing what",
+          "posted_at": "2026-12-12T22:05:53Z",
+          "url": "https://x.com/openclaw/status/2131873199340298612",
+          "views": 25442,
+          "replies": 3,
+          "retweets": 2,
+          "likes": 68,
+          "images": null
+        },
+        {
+          "id": "2131638437518467545",
+          "text": "We just shipped OpenClaw 2026.12.10, a small patch to get GPT-6.3 Astra working properly with your ChatGPT subscription.\n\nThanks for your patience! 🦞",
+          "forward": null,
+          "posted_at": "2026-12-12T06:33:02Z",
+          "url": "https://x.com/openclaw/status/2131638437518467545",
+          "views": 29119,
+          "replies": 27,
+          "retweets": 26,
+          "likes": 274,
           "images": null
         },
         {
@@ -309,10 +804,10 @@
           "forward": null,
           "posted_at": "2026-11-24T17:00:43Z",
           "url": "https://x.com/openclaw/status/2125273417561850199",
-          "views": 365509,
+          "views": 367398,
           "replies": 213,
-          "retweets": 471,
-          "likes": 1963,
+          "retweets": 472,
+          "likes": 1973,
           "images": null
         }
       ]
@@ -328,10 +823,10 @@
           "forward": null,
           "posted_at": "2026-12-11T21:30:09Z",
           "url": "https://x.com/NousResearch/status/2131501817972580595",
-          "views": 179828,
-          "replies": 120,
-          "retweets": 135,
-          "likes": 2329,
+          "views": 186738,
+          "replies": 126,
+          "retweets": 138,
+          "likes": 2386,
           "images": null
         },
         {
@@ -340,10 +835,10 @@
           "forward": null,
           "posted_at": "2026-12-10T21:48:06Z",
           "url": "https://x.com/NousResearch/status/2131143945644376161",
-          "views": 14391,
-          "replies": 8,
+          "views": 15357,
+          "replies": 9,
           "retweets": 9,
-          "likes": 191,
+          "likes": 195,
           "images": null
         },
         {
@@ -352,10 +847,10 @@
           "forward": null,
           "posted_at": "2026-12-10T21:48:04Z",
           "url": "https://x.com/NousResearch/status/2131143940719903039",
-          "views": 209649,
-          "replies": 148,
-          "retweets": 456,
-          "likes": 3723,
+          "views": 211835,
+          "replies": 149,
+          "retweets": 457,
+          "likes": 3730,
           "images": null
         },
         {
@@ -364,10 +859,10 @@
           "forward": null,
           "posted_at": "2026-12-09T22:37:49Z",
           "url": "https://x.com/NousResearch/status/2130794072285553120",
-          "views": 425710,
+          "views": 427392,
           "replies": 252,
           "retweets": 396,
-          "likes": 3729,
+          "likes": 3732,
           "images": null
         },
         {
@@ -376,7 +871,7 @@
           "forward": null,
           "posted_at": "2026-12-08T20:13:49Z",
           "url": "https://x.com/NousResearch/status/2130395444509323555",
-          "views": 2021858,
+          "views": 2026783,
           "replies": 682,
           "retweets": 1800,
           "likes": 14497,
@@ -395,10 +890,10 @@
           "forward": null,
           "posted_at": "2026-11-13T14:24:44Z",
           "url": "https://x.com/deepseek_ai/status/2121247896918253875",
-          "views": 1445838,
-          "replies": 634,
-          "retweets": 1854,
-          "likes": 12574,
+          "views": 1449040,
+          "replies": 635,
+          "retweets": 1855,
+          "likes": 12576,
           "images": null
         },
         {
@@ -407,10 +902,10 @@
           "forward": null,
           "posted_at": "2026-11-13T14:24:44Z",
           "url": "https://x.com/deepseek_ai/status/2121247899699036516",
-          "views": 230709,
+          "views": 232460,
           "replies": 48,
           "retweets": 32,
-          "likes": 754,
+          "likes": 755,
           "images": null
         },
         {
@@ -419,10 +914,10 @@
           "forward": null,
           "posted_at": "2026-10-20T09:30:19Z",
           "url": "https://x.com/deepseek_ai/status/2112476496283775135",
-          "views": 7269399,
-          "replies": 1781,
+          "views": 7273185,
+          "replies": 1782,
           "retweets": 7269,
-          "likes": 43957,
+          "likes": 43958,
           "images": null
         },
         {
@@ -431,7 +926,7 @@
           "forward": null,
           "posted_at": "2026-10-20T09:30:19Z",
           "url": "https://x.com/deepseek_ai/status/2112476498598957056",
-          "views": 547634,
+          "views": 548259,
           "replies": 39,
           "retweets": 82,
           "likes": 2658,
@@ -443,10 +938,10 @@
           "forward": null,
           "posted_at": "2026-10-17T08:35:56Z",
           "url": "https://x.com/deepseek_ai/status/2111375646223933650",
-          "views": 630330,
+          "views": 630785,
           "replies": 68,
           "retweets": 164,
-          "likes": 2500,
+          "likes": 2499,
           "images": null
         },
         {
@@ -455,10 +950,10 @@
           "forward": null,
           "posted_at": "2026-10-17T08:35:54Z",
           "url": "https://x.com/deepseek_ai/status/2111375640717033777",
-          "views": 8545752,
+          "views": 8546992,
           "replies": 1627,
-          "retweets": 6967,
-          "likes": 37158,
+          "retweets": 6966,
+          "likes": 37159,
           "images": null
         },
         {
@@ -467,10 +962,10 @@
           "forward": "by @deepseek_ai: DeepSeek Harness for desktop is now available on macOS and Windows.",
           "posted_at": "2026-10-02T07:00:07Z",
           "url": "https://x.com/deepseek_ai/status/2105915715241062644",
-          "views": 625730,
+          "views": 626153,
           "replies": 288,
           "retweets": 471,
-          "likes": 4948,
+          "likes": 4944,
           "images": null
         },
         {
@@ -479,10 +974,10 @@
           "forward": null,
           "posted_at": "2026-09-10T06:10:09Z",
           "url": "https://x.com/deepseek_ai/status/2097930608790167907",
-          "views": 7280353,
+          "views": 7280796,
           "replies": 1103,
-          "retweets": 4801,
-          "likes": 28689,
+          "retweets": 4800,
+          "likes": 28686,
           "images": null
         }
       ]
@@ -498,10 +993,10 @@
           "forward": "by @JeffDean: Wow Jeff this is amazing, rooting for you folks. Please don't be strangers.",
           "posted_at": "2026-12-03T07:19:33Z",
           "url": "https://x.com/JeffDean/status/2128388655459004626",
-          "views": 168804,
+          "views": 169018,
           "replies": 50,
           "retweets": 46,
-          "likes": 1891,
+          "likes": 1890,
           "images": null
         },
         {
@@ -510,10 +1005,10 @@
           "forward": "by @JeffDean: Not in the founder job description: @DoorDash a @Starlink and climbing on the roof of our new Palo Alto office to get everyone online in under an hour.\n\nGrateful to build @DiscoLoopAI with my cofounders @JeffDean , @quocleix and @Sanjay_Ghemawat , our amazing founding team, and",
           "posted_at": "2026-12-03T07:03:54Z",
           "url": "https://x.com/JeffDean/status/2128384715107537258",
-          "views": 283047,
+          "views": 283234,
           "replies": 113,
           "retweets": 130,
-          "likes": 3637,
+          "likes": 3635,
           "images": null
         },
         {
@@ -522,7 +1017,7 @@
           "forward": null,
           "posted_at": "2026-12-02T18:10:10Z",
           "url": "https://x.com/JeffDean/status/2128190001368490247",
-          "views": 20998,
+          "views": 21098,
           "replies": 2,
           "retweets": 6,
           "likes": 131,
@@ -534,10 +1029,10 @@
           "forward": null,
           "posted_at": "2026-12-02T18:09:36Z",
           "url": "https://x.com/JeffDean/status/2128189859361952102",
-          "views": 96557,
-          "replies": 66,
+          "views": 96682,
+          "replies": 67,
           "retweets": 92,
-          "likes": 1075,
+          "likes": 1072,
           "images": null
         },
         {
@@ -549,7 +1044,7 @@
           "views": null,
           "replies": 421,
           "retweets": 1464,
-          "likes": 5991,
+          "likes": 5989,
           "images": null
         }
       ]
@@ -565,10 +1060,10 @@
           "forward": null,
           "posted_at": "2026-12-10T23:09:12Z",
           "url": "https://x.com/AndrewYNg/status/2131164355777700156",
-          "views": 327751,
-          "replies": 384,
+          "views": 332050,
+          "replies": 389,
           "retweets": 770,
-          "likes": 6094,
+          "likes": 6104,
           "images": null
         },
         {
@@ -577,10 +1072,10 @@
           "forward": null,
           "posted_at": "2026-12-07T18:23:29Z",
           "url": "https://x.com/AndrewYNg/status/2130005290460541181",
-          "views": 395433,
-          "replies": 348,
-          "retweets": 807,
-          "likes": 5525,
+          "views": 397083,
+          "replies": 349,
+          "retweets": 808,
+          "likes": 5529,
           "images": null
         },
         {
@@ -589,10 +1084,10 @@
           "forward": "by @AndrewYNg: Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
           "posted_at": "2026-12-01T22:38:13Z",
           "url": "https://x.com/AndrewYNg/status/2127895067151225017",
-          "views": 228549,
-          "replies": 161,
+          "views": 228900,
+          "replies": 162,
           "retweets": 223,
-          "likes": 4521,
+          "likes": 4527,
           "images": null
         },
         {
@@ -601,7 +1096,7 @@
           "forward": null,
           "posted_at": "2026-11-04T19:56:18Z",
           "url": "https://x.com/AndrewYNg/status/2118069849142558737",
-          "views": 105800,
+          "views": 106037,
           "replies": 190,
           "retweets": 42,
           "likes": 480,
@@ -613,7 +1108,7 @@
           "forward": null,
           "posted_at": "2026-08-14T16:29:42Z",
           "url": "https://x.com/AndrewYNg/status/2088302050706686198",
-          "views": 7140772,
+          "views": 7142234,
           "replies": 636,
           "retweets": 4651,
           "likes": 24908,
@@ -632,10 +1127,10 @@
           "forward": null,
           "posted_at": "2026-11-26T02:31:52Z",
           "url": "https://x.com/karpathy/status/2125779541952246039",
-          "views": 3477902,
-          "replies": 1872,
-          "retweets": 3603,
-          "likes": 30034,
+          "views": 3485212,
+          "replies": 1878,
+          "retweets": 3610,
+          "likes": 30063,
           "images": null
         },
         {
@@ -644,10 +1139,10 @@
           "forward": "by @karpathy: Weekend hack: HackerTube. I was annoyed with YouTube's recommendations so I had Claude filter down 43M comments over 20 years of HN to 6,454 videos that keep being recommended. *Significantly* better viewing experience, ~2 hours with Opus 5.5: https:// hackertube.org - Excellent",
           "posted_at": "2026-11-07T17:07:31Z",
           "url": "https://x.com/karpathy/status/2119114537442189652",
-          "views": 1257306,
+          "views": 1260331,
           "replies": 782,
-          "retweets": 1068,
-          "likes": 9800,
+          "retweets": 1069,
+          "likes": 9808,
           "images": null
         },
         {
@@ -656,10 +1151,10 @@
           "forward": null,
           "posted_at": "2026-11-01T18:14:46Z",
           "url": "https://x.com/karpathy/status/2116957135661945283",
-          "views": 6272107,
-          "replies": 2459,
+          "views": 6277514,
+          "replies": 2457,
           "retweets": 6750,
-          "likes": 52997,
+          "likes": 53013,
           "images": null
         },
         {
@@ -668,10 +1163,10 @@
           "forward": "by @karpathy: Judging by my tl there is a growing gap in understanding of AI capability.\n\nThe first issue I think is around recency and tier of use. I think a lot of people tried the free tier of ChatGPT somewhere  last year and allowed it to inform their views on AI a little too much. This is x.com/staysaasy/stat…",
           "posted_at": "2026-10-11T19:12:37Z",
           "url": "https://x.com/karpathy/status/2109361546505966046",
-          "views": 7154553,
+          "views": 7156599,
           "replies": 2290,
           "retweets": 8301,
-          "likes": 44622,
+          "likes": 44625,
           "images": null
         }
       ]
