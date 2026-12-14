@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: d214ef21cbf77d9be8abe2ddc33c5b1b29aaf1e57634d24847a40c45d5d4480b -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主采集器</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="主采集器" id="sidebarTitle">📄 主采集器</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>主采集器</h1>
+      <div class="meta">字数: 4,358 · 阅读约 15 分钟<span class="meta-path"> · 路径: <code>llm-radar-collector-pipeline-handbook.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote>documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</blockquote>
+<blockquote><code>cache/doc-consolidation/llm-radar-collector-pipeline-extract.md</code>。</blockquote>
+<blockquote>代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（2779 行）与 <code>scripts/twitter-collector.py</code>。</blockquote>
+<h2 id="一-定位">一、定位</h2>
+<p>本手册覆盖 llm-radar 两条采集 pipeline：<strong>A 主采集</strong>（<code>llm-radar-collector.py</code>，LLM 抽取 5 类实体情报）与 <strong>B X 热点采集</strong>（<code>scripts/twitter-collector.py</code>，Selenium 登录态纯抓取 0 token），含数据流架构、质量门禁、网络前置（FlClash 代理）。</p>
+<p>素材：10 份 = data-flow 1 + x-hotspot 8（design 1 + review/audit 6 + verify 1）+ flclash-audit 1。</p>
+<h2 id="二-功能概述">二、功能概述</h2>
+<h3 id="2-1-pipeline-a-主采集-现状以-code-为准-data-flow-v1-0-为-6-月末骨架">2.1 Pipeline A 主采集（现状以 code 为准，data-flow v1.0 为 6 月末骨架）</h3>
+<p>主流程链：<strong>Think → Fetch → Extract → Verify → Merge → Observe → Push</strong>。</p>
+<ul>
+<li>调度：<code>CRON_SCHEDULE</code>（code L2389）Darwin <strong>每小时 <code>0 <em> </em> <em> </em></code></strong> / Linux <code>0 7,14,21 <em> </em> *</code>；<code>_think</code> 6h 防抖 + 连续失败≥3 告警。启动器 <code>llm-radar-run.sh</code>（跨平台，加载 .env + conda）。</li>
+<li>Fetch：<strong>6 源</strong>（qbitai/jiqizhixin/infoq/36kr/github-trending/huggingface；TechCrunch 已移除——<code># techcrunch REMOVED - Selenium page load timeout</code> L99）；Selenium 无头 + requests+BS4 fallback；FlClash 代理未运行则<strong>按需拉起</strong>（真源 <code>scripts/flclash_proxy.py::ensure_ready</code>），采集后仅释放自启实例；起不来才跳过 github-trending/huggingface 且<strong>不计失败</strong>（见 §2.3）。</li>
+<li>Extract：DeepSeek LLM（默认 <strong>deepseek-chat</strong>，L221-226，2026-08-10 因 v4-flash 长 prompt 空 content 变更；max_tokens 8192）按内联 prompt 抽 5 类实体（providers/people/tools/llms/hotspots）；重试 5→3（CL005）。</li>
+<li>Verify（<code>_verify</code> L1746-1796）：中位新鲜度 &gt;168h（7 天）=issue、4 实体维度全 0=issue、<strong>hotspots&lt;3=warning</strong>（CL005 由阻断降级）、空 URL&gt;5/截断&gt;0/裸域名&gt;2=warning（方案 D 降级为不阻断 push）。</li>
+<li>Merge（<code>merge_entities</code>）：按 dimension 遍历 → id 精确 → name 精确 → 新增（&gt;14 天新实体拒绝）→ <code>_fuzzy_name_dedup</code>（KNOWN_ALIASES/括号后缀剥离）→ <code>_apply_time_decay</code> → <strong>留存 100+15 天滑动窗口</strong> → changelog 过滤 → stats → <code>_save_snapshot</code> → <code>_auto_push</code>（partial=not quality_ok）。紧凑单行写盘（CL002）。</li>
+<li>数据文件：<code>data/snapshot.json</code>（提交）+ <code>overview.json</code> + <code>timestamp.json</code>（提交）；<code>metrics.json</code>/<code>dead-letter.json</code>/fetch-cache 与日志在 <strong>cache/</strong>（cli-runtime-files v1.0，详见 cli-governance handbook）。</li>
+<li><strong>auto-push 提交范围（2026-10-09 收窄）</strong>：<code>git add -- timestamp.json overview.json data/snapshot.json</code> + <code>git commit -m … -- ＜同列表＞</code>（常量 <code>AUTO_PUSH_PATHS</code> / <code>_auto_push_paths()</code>，缺文件自动跳过）。原实现 <code>git add -A</code> 会把工作树里任何未提交改动卷进数据 commit（实测 <code>351f020</code> 卷入 collector 239 行 + 新增测试 240 行；远端 clone 的本地改动同样会被卷走）。<strong>人工 <code>lr commit</code> 仍 <code>-A</code></strong>（人工意图），CLI <code>lr auto-push</code> 与 MCP 提交路径 <code>scripts/mcp_submit_update.py</code>（<code>MCP_COMMIT_PATHS=('data/snapshot.json',)</code>，MCP server 唯一写出的产物）同收窄；守卫 <code>tests/test_gitflow.py::TestAutoPushScope</code>（5 用例，含「<code>add -A</code> 只允许出现在人工 commit 分支」源码扫描 + MCP 白名单子集断言）。</li>
+<li>前端 6 tab（tools/llms/providers/people/hotspots/<strong>xhotspots</strong>）——前端渲染见 frontend handbook。</li>
+</ul>
+<h3 id="2-2-pipeline-b-x-热点采集-x-hotspot-cl-sec19-cl-sec20-终态-v1-3">2.2 Pipeline B X 热点采集（x-hotspot, CL-SEC19 + CL-SEC20 终态 v1.3）</h3>
+<ul>
+<li>定位：X（Twitter）热点独立采集器，<strong>纯抓取 0 LLM token</strong>；独立 cron 错峰 <code>20 9,21 <em> </em> *</code>（避开主采集整点）；自带 commit+push（<code>git add data/twitter.json</code> 限定非 -A，commit 消息 <code>auto-push@llm-radar: update twitter ({N} changes)</code> L91）；采集失败不阻断主流程。</li>
+<li>CLI（code 实核 scripts/twitter-collector.py docstring L4-26 / parse_args L849-871）：默认 collect / <code>--collect</code> / <code>--login</code> / <code>--dry-run</code> / <code>--attach</code>（CDP 9222）；退出码 0=成功（含部分成功）/ 1=抓取失败或配置错 / 2=登录态失效；未知/多余参数 → USAGE + exit 1。</li>
+<li>配置：<code>data/twitter-targets.yaml</code>（L78）；name/handle/url 必填（缺失→ConfigError L103-106）、enabled 默认 true、max_tweets 默认 30（&lt;=0 回落 L83/L108-118）；<strong>10 账号</strong>：DHH, Boris Cherny, Sam Altman, Claude, OpenClaw, Nous Research, DeepSeek, Jeff Dean, Andrew Ng, Andrej Karpathy。</li>
+<li>条数窗口（<code>apply_retention</code> L182-217，D1=1A）：<code>retention = "30/24h"</code>（L84/RETENTION_HOURS=24 L82）——(a) 24h 内 &gt;30 → 全保留；(b) 24h 内 ≤30 → 24h 内全保留 + 24h 外倒序补足至 30；(c) 总 &lt;30 → 全保留；边界 =30 / =24h 整点含等号；无 posted_at 或 &gt;now+5min 丢弃。</li>
+<li>数据 schema（<code>build_document</code> L389-400）：顶层 <code>generated_at</code>（UTC Z）/ <code>retention</code> "30/24h" / <code>targets[{name,handle,url,tweets[]}]</code> / <code>last_error</code>；tweet 字段 id/text/<strong>forward</strong>/posted_at/url/views/replies/retweets/likes/images；<strong>字段缺失置 null 不省略键</strong>；forward=<code>by @{作者}: {原推文}</code>（非转发 null）。</li>
+<li>登录态：profile <code>~/chrome-twitter-cdp</code>（独立 Chrome，人工登录一次）；<code>scripts/twitter-collector-cron.sh</code> 流程 = 节流判定（<code>twitter.json</code> 生成 &lt; 5h 则跳过，<code>--force</code> 绕过）→ FlClash 就位（未运行 <code>open -g -a FlClash</code> + 等 7890 LISTEN ≤180s，采集后仅释放自启实例；原本在运行的不动；就绪失败 ⇒ ⏸️ 跳过本轮 exit 0，2026-10-24 CL151）→ 检查 CDP 9222 → 未就绪自动拉起 → 轮询 ready ≤30s → 采集 → <strong>采集结束释放实例</strong>（SIGTERM/SIGKILL 兜底，pidfile <code>cache/pids/twitter-chrome-＜port＞.pid</code> 记归属，<code>TWITTER_CHROME_KEEP=1</code> 可保留；2026-10-06 由常驻改为按需，省 ~660MB；修复前 <code>driver.quit()</code> 只断 CDP 不关实例 ⇒ 曾常驻 1d7h）；ProfileLock pidfile（<code>.collector.lock</code>，os.kill(pid,0) 存活检查）；原子写盘 tmp+os.replace。</li>
+</ul>
+<p>  2026-10-09 补：cron 由 <code>20 9,21</code> 改 <strong><code>20 <em> </em> <em> </em></code></strong>（Mac 休眠会整槽丢失，实测断 3 天/陈旧 46.6h；每小时 :20 与主采集 :40 仍错峰，实际频率由节流决定）。</p>
+<ul>
+<li>已知边界（用户决策 B）：<strong>30 条/账号为理想目标，X 对 CDP attach 会话降级无限滚动（scrollHeight 不增长），实测 7-14 条/账号（总量 84-109）</strong>，用户接受「24h 内全保留 + 首屏可达」——勿把 30 写作硬保证。</li>
+</ul>
+<h3 id="2-3-网络前置-flclash-2026-09-04">2.3 网络前置（flclash, 2026-09-04）</h3>
+<p><code>_is_flclash_running()</code>（code 两个 python 入口的薄包装，真源 = <code>scripts/flclash_proxy.py::is_running</code>）：非 Darwin → True（CI/Linux 不误伤）；探测口径 = 精确名 <code>pgrep -x FlClash</code> ∪ 应用路径 <code>pgrep -f '/Applications/FlClash.app'</code> 双判据（2026-10-09 收敛前为单一 <code>-f</code> + 应用名，会被 <code>osascript -e 'quit app "FlClash"'</code> 自命中）；异常 → False（fail-closed 保守）。collector 侧 <code>NEEDS_FLCLASH = {'github-trending','huggingface'}</code>（L≈1089），无论是否在运行都走 <code>ensure_ready</code>（已在运行 → 先验 7890，Q-1 见下行）、起不来才跳过；twitter-collector 侧检测在 login/dry-run/空 targets 分支之后、cmd_collect 之前（L910-915），仅 collect/attach 需代理；未运行或端口不通时由 <code>_ensure_proxy_ready()</code> 处理（2026-10-24 CL151：委托 <code>ensure_ready</code> <strong>按需拉起</strong>，起不来则 <code>⏸️ 跳过本轮</code> + exit 0，跳过 ≠ 失败、不通知不计数；旧的「未运行 → 本地通知 + exit 1」已删除），避免无谓 Chrome 启动。</p>
+<ul>
+<li>2026-10-09 X 侧起停接管：<code>scripts/twitter-collector-cron.sh</code> 采集前确保代理就位（未运行 → <code>open -g -a FlClash</code> + 等 7890 LISTEN ≤180s；<code>-g</code> 由 2026-10-24 CL151 补齐，此前本仓漂移为 <code>open -a</code>），采集后<strong>只释放本脚本拉起的</strong>实例（原本在运行的一律不动，真源同 <code>macosx-service-policy.json</code>）；python 侧 <code>_is_flclash_running()</code> 仅在「包装层已关闭生命周期管理」时用于探测（<code>TWITTER_PROXY_NO_ENSURE=1</code>，见下行），不再作为就绪判据的短路。<code>TWITTER_FLCLASH_ENSURE=0</code> 只停用<strong>包装层编排</strong>，并（2026-10-24 评审后 Q-2）向采集器注入 <code>TWITTER_PROXY_NO_ENSURE=1</code> ⇒ python 入口<strong>只探测（进程 ∧ 端口）不拉起</strong>，不会出现「关掉管理却被拉起且常驻」（ops 文档 O-5 已闭合）。</li>
+<li>2026-10-09 实现收敛（同日第二笔）：FlClash 探测/起停从<strong>三处实现两种口径</strong>收敛为<strong>唯一真源 <code>scripts/flclash_proxy.py</code></strong>（<code>flclash_pids/is_running/ensure_ready/release/notify_required</code> + CLI）；包装脚本只编排（调子命令，不再自持 pgrep/osascript/nc），两个 python 入口改 import（仓根 <code>llm-radar-collector.py</code> 显式注入 <code>scripts/</code> 路径）。回归: <code>tests/test_flclash_proxy.py</code>（18 用例）含判别力反例与 policy 对齐断言；<code>tests/test_twitter_cron.py</code> 增「命令位不得出现旧口径」守卫。</li>
+<li>2026-10-09 主采集侧接管（同日第三笔）：<code>fetch_all</code> 对 <code>NEEDS_FLCLASH</code> 源改为<strong>按需拉起</strong>（未运行 → <code>flclash_proxy.ensure_ready(timeout=180)</code>，<code>FLCLASH_READY_TIMEOUT</code> 可调），<code>release_flclash_if_owned()</code> 在 fetch 结束立即释放<strong>本轮自启</strong>实例（原本在运行的不动；调用点 = <code>run</code> L≈2130 与 CLI <code>fetch</code> L≈2790）；起不来才跳过并记 <code>fetch_skipped[key]='no_flclash'</code>。语义与 X 侧一致（同 helper、同归属原则）。</li>
+<li><strong>源健康: 跳过 ≠ 失败</strong>（同日）：<code>run()</code> 把被跳过的源标 <code>{'success': None, 'skipped': reason}</code>；<code>_observe</code> 对 <code>None</code> 只写 <code>last_skipped</code>/<code>last_skipped_time</code>（<strong>不动 <code>consecutive_fails</code>、不写 <code>last_time</code></strong>）且不计入 <code>source_success_rate</code> 分母。修复前「跳过」也 <code>consecutive_fails += 1</code> ⇒ 任何一次环境故障（代理没开 / chromedriver 坏 / 网络抖动）都会被推向「≥3 永久降级」（qbitai 实测累计 18 次仍不复活，是 chromedriver 事故拖 9 天的同源码）。</li>
+<li><strong>降级冷却窗口</strong>：<code>DEGRADED_FAILS=3</code> + <code>DEGRADED_RETRY_HOURS=6</code>（env <code>LLM_RADAR_DEGRADED_FAILS</code> / <code>LLM_RADAR_DEGRADED_RETRY_HOURS</code>；窗口 ≤0 = 旧行为「永久跳过」）。冷却窗外的降级源本轮放行重试一次（<code>last_time</code> 因此只由真实尝试更新）；<strong>显式点名</strong>（<code>run</code>/<code>fetch ＜source＞</code>）一律放行，不被降级态挡住。</li>
+<li><strong>chromedriver 解析</strong>（同日第四笔, qbitai 降级根因）：<code>_resolve_chromedriver()</code> 不再采信 <code>shutil.which('chromedriver')</code> 的返回值——<code>~/.local/bin/chromedriver</code> 是 script-miner 的 <code>chromedriver-manager</code> <strong>CLI wrapper</strong>（非驱动, <code>--version</code> 输出「❌ 未知命令」）⇒ Selenium 报 <code>Can not connect to the Service /Users/jadenli/.local/bin/chromedriver</code>。新口径：候选（<code>$CHROMEDRIVER</code>/<code>$CHROMEDRIVER_PATH</code> → <code>~/.wdm/drivers/<strong></code> 新→旧 → PATH）逐个</strong>实跑 <code>--version</code>**，只认输出匹配 <code>ChromeDriver ＜主版本＞.</code> 者，并优先与本机 Chrome 主版本一致；全都验不过 → None（由 <code>selenium-check</code> 显式报错，不再静默当驱动用）。<code>selenium-check</code> 增打印解析到的驱动路径。</li>
+<li><strong>qbitai 选择器</strong>（同日）：站点改版，标题由 <code>h2 a</code> 迁至 <code>.picture_text</code> 内 <code>h4 a</code>（文章 URL <code>/archives/＜id＞</code> → <code>/YYYY/MM/＜id＞.html</code>），旧 <code>wait_sel='h2 a'</code> 会静默等满 25s 超时；另 <code>_selenium_extract</code> 取日期补「父→祖父」一级（<code>.time</code> 在 <code>h4</code> 之外的 <code>.text_box</code>）。实测 20 篇 / 2.5s（改前 25s 超时失败）。</li>
+<li>回归护栏（同日）：<code>tests/test_source_health_skip_semantics.py</code> 14 用例 —— 跳过不计数 / 真失败仍计数 / 冷却窗口 / 显式点名放行 / 代理归属（自启才释放）/ chromedriver 拒同名 wrapper；判别力自证脚本 <code>cache/scratch/chromedriver_discriminator_demo.py</code>（旧实现返回 wrapper=不可用, 新实现返回 wdm 真驱动=可用）。</li>
+</ul>
+<h2 id="三-机制与指令说明">三、机制与指令说明</h2>
+<ul>
+<li><strong>退出码四场景</strong>（X 采集，<code>evaluate_results</code> L403）：全部成功（≥1 target 有数据）→ 写盘+清空 last_error+exit 0；部分成功 → 写盘+last_error 记失败 target+exit 0；全部失败或 0 条 → 不写盘+exit 1（保留上次数据）；登录墙 → exit 2 + 人工恢复提示。</li>
+<li><strong>风控三态</strong>（cmd_collect L743-810，<code>challenge_streak</code>）：单账号遇挑战（cf-challenge/"Something went wrong"）→ 记 error continue（部分成功）；<strong>连续 ≥2 账号遇挑战 → 提前终止本轮</strong>（已抓正常写盘）；全部未抓成 → 不写盘 exit 1。</li>
+<li><strong>forward 解析</strong>（parse_tweet_html L277-354 / <code>_extract_forward_author</code> L258-274）：retweet/quote 检测 → 内层=最后 tweetText、外层=第一（纯转推无外层 → text null）；作者三级 fallback：/status/ 链接 handle → 头像 alt → 'unknown'。</li>
+<li><strong>动态滚动</strong>（fetch_target L610-640）：<code>max_scrolls = max(scrolls, 12)</code> + 达 max_tweets 提前停 + 连续 2 次无新增停（实测静态 ~11 → 动态 84-109 条）。</li>
+<li><strong>git 自愈集成</strong>：twitter.json 走 <code>git add data/twitter.json</code> + 普通 push（<code>_git_run</code> L455，禁 shell）；与主采集 merge 链互不干扰，push 失败仅记 cron 日志下一轮自动重试（X-REV-2）。</li>
+</ul>
+<h2 id="四-用法示例">四、用法示例</h2>
+<pre><code class="language-bash"># Pipeline A
+cd ~/CodeSpace/llm-radar.lab &amp;&amp; python3 llm-radar-collector.py run          # 手动全量（或 run ＜source＞）
+llm-radar-run.sh ＞＞ data/collector.log 2＞&amp;1                                   # crontab 实际执行形态（迁移后日志在 cache/logs/）
+
+# Pipeline B
+python3 scripts/twitter-collector.py --dry-run                                # 预检，exit 0
+python3 scripts/twitter-collector.py --login                                  # 人工登录一次（~/chrome-twitter-cdp）
+python3 scripts/twitter-collector.py --attach                                 # 真实采集（CDP 9222，cron 自动拉起）
+bash scripts/twitter-collector-cron.sh                                        # cron 包装：自拉起 Chrome → 采集 → 采集后释放实例
+TWITTER_CDP_PORT=9299 python3 scripts/twitter-collector.py --attach           # 失败提示「无法连接调试 Chrome ... 请先启动 cron.sh」
+
+# cron 预期两行（verify F1 实况；X 行 2026-10-09 改为每小时 :20 + 脚本内节流）
+# 40 * * * * ... ./llm-radar-run.sh run ＞＞ ... # llm-radar-collector
+# 20 * * * * ... bash scripts/twitter-collector-cron.sh ＞＞ cache/logs/twitter-collector/twitter.log 2＞&amp;1 # llm-radar-twitter
+
+# 测试（x-hotspot 全链后基线）
+python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q   # 211+ passed（CL-SEC20）
+git checkout -- data/snapshot.json overview.json timestamp.json               # 跑完全量后还原污染
+
+# 数据检查
+python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['retention'], d['generated_at'], len(d['targets']))"</code></pre>
+<h2 id="五-关键决策-原文编号">五、关键决策（原文编号）</h2>
+<blockquote>编号纪律：x-hotspot 族每份评审报告内编号局部唯一（O-1/REA-1/RIG-1/SEC-1 跨报告语义不同），D 编号分代际——引用须带报告名/代际（如「CL-SEC20 D1=1A」）。</blockquote>
+<h3 id="a-data-flow-2026-06-22-现行架构骨架-无编号体系">A data-flow（2026-06-22，现行架构骨架，无编号体系）</h3>
+<ul>
+<li>主流程链、100+15 天留存、changelog/stats/dead-letter、双机采集 + GitHub Pages（<code>llm-radar.lab.jaden.tech</code>）为仍有效的架构决策（§节引用）。</li>
+<li><strong>过期字段（以 code 为准）</strong>：cadence 0 9,21 → Darwin 每小时；7 源含 TechCrunch → 6 源；collector 1111 → 2779 行；5 tab → 6 tab；模型 deepseek-v4-flash 自相矛盾 → deepseek-chat；llm-news-prompt.md 已不存在（prompt 内联 extract_entities L1021-1056）；data/ 运行时文件 → cache/ 布局。</li>
+</ul>
+<h3 id="b-x-hotspot-族">B x-hotspot 族</h3>
+<p><strong>CL-SEC19（v1.0→v1.1，2026-08-25）</strong>：继承决策 <strong>Q1-Q11</strong>（含 <strong>Q7→7C</strong> 交互 / <strong>Q8→8A</strong> 分栏 / <strong>Q9→9A</strong> 范围 / <strong>Q10→10B</strong> 图片 / <strong>Q11→11A</strong> 抽屉）+ 代际 <strong>D1-D6</strong>；约束：纯抓取 0 token、失败不阻断主流程、图片直引 pbs.twimg.com + CSP。</p>
+<ul>
+<li>review v1.0（70/B CONDITIONAL，1 🔴 + 4 🟡 + O-1~13）：<strong>SEC-1</strong> 🔴 渲染未指定输出编码（stored XSS）→ esc() helper（<code>&amp; ＜ ＞ " ' \</code><code>）+ 全字段转义 + URL https 白名单 + rel=noopener；<strong>REA-1</strong> twitter.json 入库链路未闭环（采集器无 commit/push）→ 自带 commit+push（消息 </code>auto-push@llm-radar: update twitter (N changes)<code>，失败记 last_error 不重试轰炸）；<strong>REA-2</strong> cadence 与实况不符（实测主采集每小时）→ cron </code>20 9,21` 错峰；<strong>RIG-1</strong> 部分成功 vs last_error 持久化矛盾 → 四场景表（「last_error 仅在写盘时更新」）；<strong>RIG-2</strong> CLI 签名未定义 → 签名块（默认 collect/--collect/--login/--dry-run + 退出码 0/1/2）。</li>
+<li>rereview v1.1（100/A PASS）+ X-REV-1~3（表述残留 / push 失败策略：git add 限定 twitter.json / PyYAML 依赖声明）；impl-audit v1.0（<strong>100/100 (A) PASS</strong>，184 passed）；注记项：<strong>Q5 决策 5A 自动化登录受阻 → <code>--attach</code> 补偿</strong>（Chrome 151 禁止默认 profile 远程调试 → <code>--user-data-dir=$HOME/chrome-twitter-cdp</code>）。</li>
+</ul>
+<p><strong>CL-SEC20（v1.2→v1.3，2026-08-26）</strong>：决策表 <strong>D1=1A</strong> 条数窗口 30/24h（废弃 36h）/ <strong>D2=2C</strong> 转发（retweet/quote 计入，forward=<code>by @{作者}: {原推文}</code>）/ <strong>D3</strong> 新增 Jeff Dean/Andrew Ng/Andrej Karpathy → 10 账号 / <strong>D4=4B</strong> 全站 header-search 跨 tab 汇总 + Cmd+F 拦截聚焦 / <strong>D5=5A</strong> 滚动 3 次/账号接受 5-8min。配置迁 <code>data/twitter-targets.yaml</code>。</p>
+<ul>
+<li>review v1.2（80/B CONDITIONAL）：<strong>REA-1</strong> 回填语义矛盾 → 三规则收敛（见 §2.2）；<strong>RIG-1</strong> <code>window_hours → retention</code> 影响未枚举（3 处测试断言 + 5 函数引用）；<strong>RIG-2</strong> 风控「跳过 vs 提前终止」并存 → 三态（§2.2/§3）；<strong>SEC-1</strong> 搜索高亮新增 innerHTML 注入面 → 结构化 DOM（span+textContent，0 innerHTML）。观察 O-1（forward XSS 专项断言）/O-3（Cmd+F 补 Ctrl+F）/O-4（max_tweets floor vs cap）/O-5（steipete 移除无归档说明）。</li>
+<li>rereview v1.3（100/A PASS，残余 🟢 O-5/D3 基数/IMPL-OBS-4 遗留）→ impl-audit v1.1（族最新审计，见 §六 终审）。</li>
+</ul>
+<h3 id="c-flclash-2026-09-04-commit-d73188b">C flclash（2026-09-04, commit d73188b）</h3>
+<ul>
+<li>决策：采集前检测 FlClash 进程，未运行跳过两海外源 + X 采集提前 exit 1；非 Darwin return True（CI/Linux 直通）；fail-closed。OBS-1（两脚本重复实现，符合无 package 布局）/ OBS-2（跳过路径无独立单测，degraded-source 兜底低风险）。</li>
+<li><strong>OBS-1 已闭（2026-10-09）</strong>：跨项目转交件（daily-checker 侧只读核查 @ 707ab3c）指出同一事实三处实现、两种口径（包装脚本精确名+路径 vs 两 python 入口单一 <code>-f</code>），已收敛为唯一真源 <code>scripts/flclash_proxy.py</code>；口径统一为「精确名 ∪ 应用路径」，并加「命令行含 FlClash 的旁观/osascript 形态进程不算在跑」的判别力反例用例。OBS-2 仍在。</li>
+<li><strong>OBS-2 已闭（2026-10-09 第三/四笔）</strong>：跳过路径现有独立单测（<code>tests/test_source_health_skip_semantics.py</code> 14 用例），并顺带修掉更严重的语义缺陷——「跳过被计为失败」会把环境类故障固化成永久降级；同批修好 chromedriver 解析（同名 CLI wrapper 顶替真驱动）与 qbitai 改版选择器。真机复跑：<code>reset-health</code> → <code>run --force</code> ⇒ FlClash 按需拉起→6/6 源成功（qbitai 20 篇）→代理释放（事后 FlClash/7890/9222 = 0）→<code>source_success_rate=1.0</code>、全源 <code>consecutive_fails=0</code>。</li>
+<li>终审：<strong>PASS — 100/100 (A)</strong>；+44/−0 两文件，222 passed。</li>
+</ul>
+<h2 id="六-已知坑">六、已知坑</h2>
+<ul>
+<li><strong>编号串号</strong>：O-1 在 review v1.0 = schema 时区混用，在 review v1.2/rereview v1.3 = forward XSS；REA-1 在 v1.0 = 入库链路，在 v1.2 = 回填语义；CL-SEC19 D1-D6 与 CL-SEC20 D1-D5 是两组不同决策——引用必须带报告/代际。</li>
+<li><strong>30 条目标不可达</strong>：X 对 CDP attach 降级无限滚动，实测 7-14 条/账号；勿把 D1 写成硬保证（用户决策 B 已接受）。</li>
+<li><strong>data-flow 是 6 月末快照</strong>：cadence/源清单/tab/行数/模型多字段过期；事实以本手册 code 锚点为准。</li>
+<li><strong>verify/x-hotspot-verify-20260826 为 CL-SEC19 时点一次性指令</strong>：A2 根路径 yaml+steipete、C1 <code>window_hours</code>/36h、E1 184 passed 均已过期（CL-SEC20 后 config 迁 data/ + 10 账号 + retention/30/24h + 211 passed）；复用需按 CL-SEC20 语义改写。</li>
+<li><strong>行号漂移</strong>：审计引用的实现行号随代码演进后移（如 parse_args L734-735→现 L849）；本文标 2026-09-08 现行号。</li>
+<li><strong>登录态是人工资产</strong>：<code>~/chrome-twitter-cdp</code> 独立 Chrome profile 登录一次；登录墙 exit 2 后需人工恢复（Cookie 过期会持续失败）。</li>
+<li><strong>测试污染</strong>：全量 pytest 后还原 <code>data/snapshot.json overview.json timestamp.json</code>（twitter 相关测试不碰主 snapshot，但 CLI 黑盒会触发写盘路径）。</li>
+<li><strong>提示词「规则 7/8/9」编号在代码中无字面</strong>：URL/时效/key_people 强制现由 <code>_verify</code> 硬门禁+警告承担（空 URL&gt;5/截断&gt;0/裸域&gt;2/中位&gt;168h）——引用旧 prompt 编号须说明来源。</li>
+</ul>
+<h2 id="七-参考文档">七、参考文档</h2>
+<table><thead><tr>
+<th>源文件（原位 documents/…）</th>
+<th>角色</th>
+<th>处置</th>
+</tr></thead><tbody>
+<tr>
+<td>pipeline/data-flow-v1.0-20260622.md</td>
+<td>现行架构说明（骨架）</td>
+<td><strong>保留原位</strong>（部分字段过期，事实以手册为准；归档与否见复核清单待核实项）</td>
+</tr>
+<tr>
+<td>solutions/x-hotspot-design-v1.3-20260826.md</td>
+<td>design 终版（CL-SEC20）</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-review-v1.0-20260825.md</td>
+<td>CL-SEC19 评审</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-impl-audit-v1.0-20260826.md</td>
+<td>CL-SEC19 审计</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-rereview-v1.1-20260826.md</td>
+<td>CL-SEC19 复审</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-review-v1.2-20260826.md</td>
+<td>CL-SEC20 评审</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-rereview-v1.3-20260826.md</td>
+<td>CL-SEC20 复审</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/x-hotspot-impl-audit-v1.1-20260826.md</td>
+<td>CL-SEC20 审计（族终审）</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>verify/x-hotspot-verify-20260826.md</td>
+<td>一次性验证指令</td>
+<td>已归档 → archive/theme-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-flclash-proxy-skip-audit-20260904.md</td>
+<td>flclash 审计</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+</tbody></table>
+<p>交叉引用：<code>cache/doc-consolidation/llm-radar-collector-pipeline-extract.md</code>（gitignored 提炼产物）；quality-gate/重试细节见 quality-loop handbook；X 热点前端渲染见 frontend handbook；运行时布局见 cli-governance handbook。</p></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>

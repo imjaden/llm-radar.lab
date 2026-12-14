@@ -1,12 +1,63 @@
 {
-  "version": 1,
-  "updated": "2026-12-12",
+  "version": 2,
+  "updated": "2026-12-14",
   "owner": "ops",
-  "note": "目录真源（上游 CL839 §A）：每条 source 必须是真实存在的文件，hm check knowledge 逐条断言（E3 孤儿判红）。口径收窄（2026-12-12）：只收「模块表引用得到的能力条目」，运维/交付类文档留在 documents/ 不占目录位，以免出现「tax 有、模块无」的长期 warn。",
+  "note": "目录真源（上游 CL839 §A + 治理契约 v1.5 知识库模式 A）：每条 source 必须是真实存在的文件。2026-12-14 KB 接入：补 groups[] 与 overview 三条入口文档（README/AGENTS/features），并为全部条目补 section_icon/order，使 manifest 成为 md↔页真源。原 9 条能力条目的 group/section/title 一字不动（config/feature-modules.yaml 的 kb 三元精确命中）。",
+  "groups": [
+    {
+      "key": "overview",
+      "label": "总览",
+      "icon": "📌"
+    },
+    {
+      "key": "pipeline",
+      "label": "采集管线",
+      "icon": "🛠"
+    },
+    {
+      "key": "interface",
+      "label": "接口与入口",
+      "icon": "🖥"
+    },
+    {
+      "key": "operations",
+      "label": "运维与自愈",
+      "icon": "⚙️"
+    }
+  ],
   "items": [
+    {
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 10,
+      "title": "项目说明",
+      "source": "README.md",
+      "desc": "仓库定位、数据流与常用命令；单 Python 采集器 + 无 build step 的 Vanilla JS 看板"
+    },
+    {
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 20,
+      "title": "协作边界",
+      "source": "AGENTS.md",
+      "desc": "三档边界（Always Do / Ask First / Never Do）、入口指针与提交纪律"
+    },
+    {
+      "group": "overview",
+      "section": "总览",
+      "section_icon": "📌",
+      "order": 30,
+      "title": "功能清单",
+      "source": "features.md",
+      "desc": "能力条目与形态（cron / 命令 / web 页）总览"
+    },
     {
       "group": "pipeline",
       "section": "采集与入库",
+      "section_icon": "🔄",
+      "order": 110,
       "title": "主采集器",
       "source": "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md",
       "desc": "新闻源抓取 → 实体提取 → 快照合并 → 质量门禁 → 推送；cron 40 * * * *，6h 节流"
@@ -14,6 +65,8 @@
     {
       "group": "pipeline",
       "section": "外部数据源",
+      "section_icon": "🔌",
+      "order": 120,
       "title": "X 热点采集与登录态",
       "source": "documents/ops/twitter-login-persistence-v1.0-20261023.md",
       "desc": "CDP 9222 + 已登录 profile；登录墙通知、5h 节流、掉登录态的可读信号"
@@ -21,6 +74,8 @@
     {
       "group": "interface",
       "section": "命令行",
+      "section_icon": "⌨️",
+      "order": 210,
       "title": "命令行入口 lr",
       "source": "documents/handbooks/llm-radar-cli-governance-handbook-v1.0-20260908.md",
       "desc": "lr/llm-radar 子命令口径（run/fetch/merge/status/chrome/auto-push）与 --json 契约"
@@ -28,6 +83,8 @@
     {
       "group": "interface",
       "section": "站点",
+      "section_icon": "🌐",
+      "order": 220,
       "title": "数据看板与变更页",
       "source": "documents/handbooks/llm-radar-frontend-handbook-v1.0-20260908.md",
       "desc": "index.html / changelog.html 无 build step；GitHub Pages 发布"
@@ -35,6 +92,8 @@
     {
       "group": "operations",
       "section": "通知",
+      "section_icon": "🔔",
+      "order": 310,
       "title": "采集报告与飞书告警",
       "source": "documents/ops/collect-report-notify-v1.0-20261023.md",
       "desc": "21:00 日报 + 每小时告警 watchdog；证据优先根因、外部依赖行、睡眠抑制门（v1.1 §7）"
@@ -42,6 +101,8 @@
     {
       "group": "operations",
       "section": "通知",
+      "section_icon": "🔔",
+      "order": 320,
       "title": "本机通知三槽",
       "source": "documents/ops/system-notify-v1.0-20261209.md",
       "desc": "osascript title/subtitle/message 三槽；业务语言替代内部 kind；无 group 去重"
@@ -49,6 +110,8 @@
     {
       "group": "operations",
       "section": "依赖",
+      "section_icon": "🧩",
+      "order": 330,
       "title": "chromedriver 跟随 Chrome",
       "source": "documents/ops/chromedriver-auto-follow-v1.0-20261026.md",
       "desc": "Chrome 静默自更新后自动补驱动；fail-fast 判据与驱动一致性行"
@@ -56,6 +119,8 @@
     {
       "group": "operations",
       "section": "依赖",
+      "section_icon": "🧩",
+      "order": 340,
       "title": "代理自愈 FlClash",
       "source": "documents/ops/cl151-ensure-proxy-v1.0-20261024.md",
       "desc": "按需拉起 FlClash 并探测 7890；「进程在但端口不通」= Gatekeeper 待确认"
@@ -63,6 +128,8 @@
     {
       "group": "operations",
       "section": "同步",
+      "section_icon": "🔁",
+      "order": 350,
       "title": "Git 同步与自动推送",
       "source": "documents/handbooks/llm-radar-git-sync-handbook-v1.0-20260908.md",
       "desc": "rebase → 语义并集 _converge_fork → dead-letter，全程不 force push"

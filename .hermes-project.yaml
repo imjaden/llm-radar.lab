@@ -16,3 +16,8 @@ handoff:
   enabled: true
   doc: documents/handoff/handoff-llm-radar.lab-ops.md
   updated_at: '2026-09-01'
+governance:
+  knowledge:
+    taxonomy: web/knowledge/taxonomy.json
+    site: web/knowledge
+    modules: config/feature-modules.yaml

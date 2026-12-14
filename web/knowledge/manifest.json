@@ -1,0 +1,86 @@
+{
+  "documents/handbooks/llm-radar-cli-governance-handbook-v1.0-20260908.md": {
+    "slug": "llm-radar-cli-governance-handbook",
+    "kind": "doc",
+    "md_sha256": "0d6d8844392b7844afdc33e837a99e2d07744712e4dd6560aa8027faf6d775aa",
+    "page": "pages/llm-radar-cli-governance-handbook.html",
+    "page_sha256": "7d161eba4cf319b122de00c4453f00be48a5a1d60e533dbdc243ef90ee74d203"
+  },
+  "documents/handbooks/llm-radar-frontend-handbook-v1.0-20260908.md": {
+    "slug": "llm-radar-frontend-handbook",
+    "kind": "doc",
+    "md_sha256": "353f412c1e2fda12bd93beec3b0324cb2a2efd905eeb955d251effd079893a32",
+    "page": "pages/llm-radar-frontend-handbook.html",
+    "page_sha256": "e79f5216cd2b832dd14e090adb6a9323a6f1ce6a49d67a6a39f99f6f5d32814e"
+  },
+  "documents/ops/collect-report-notify-v1.0-20261023.md": {
+    "slug": "collect-report-notify",
+    "kind": "doc",
+    "md_sha256": "90966f45b0a5f75ada06e370fe6d66cd9206894a32f0c4afce8b7d517553632d",
+    "page": "pages/collect-report-notify.html",
+    "page_sha256": "653488b11e9f0e1afa68264944a8bb077ef7b608c09cec14aa7cbbba829a44c4"
+  },
+  "documents/ops/system-notify-v1.0-20261209.md": {
+    "slug": "system-notify",
+    "kind": "doc",
+    "md_sha256": "8ce41920ae9fec14c530e6631244ebb588f42a5795f80328561822bf5bd9540f",
+    "page": "pages/system-notify.html",
+    "page_sha256": "c4c5794958f7d3da44103bf7a5c2c6b4cf5fdb545a9456ae469ca254872cf68d"
+  },
+  "documents/ops/chromedriver-auto-follow-v1.0-20261026.md": {
+    "slug": "chromedriver-auto-follow",
+    "kind": "doc",
+    "md_sha256": "b1f02cda26d18f5ba7b381b500fa7ddd14fd3fd5494c147fc11cb6f45bee5bb6",
+    "page": "pages/chromedriver-auto-follow.html",
+    "page_sha256": "cbbacc82472f0b46a883775f4e1af55c3f6b8909d1a40bb54d907f102601aa77"
+  },
+  "documents/ops/cl151-ensure-proxy-v1.0-20261024.md": {
+    "slug": "cl151-ensure-proxy",
+    "kind": "doc",
+    "md_sha256": "a4914b70bf1f720d93e1e8a9e3a03319330617630becfdb8c250a712b82d505f",
+    "page": "pages/cl151-ensure-proxy.html",
+    "page_sha256": "f8fd3760803447a132db62fc1765b9987a0a03099cca6f5472680c3497ff3789"
+  },
+  "documents/handbooks/llm-radar-git-sync-handbook-v1.0-20260908.md": {
+    "slug": "llm-radar-git-sync-handbook",
+    "kind": "doc",
+    "md_sha256": "6c2ef4b6cc195b9e7b2e22222684da7171c82a1a6b57ca2daec38c102a89c4f2",
+    "page": "pages/llm-radar-git-sync-handbook.html",
+    "page_sha256": "c6ce189311dc341747ad8f81b9331dcc9272fef93daa797ef9ee1d11796489e5"
+  },
+  "README.md": {
+    "slug": "readme",
+    "kind": "doc",
+    "md_sha256": "8f50dc60c27e1fcff5e186658906904a9b7af469b4bf4144e909a9b94f6b6854",
+    "page": "pages/readme.html",
+    "page_sha256": "66d46d8ffc2d24e9f1bb11effb97394c1bf5223073d805bd81d5e3d02a7c3fbb"
+  },
+  "AGENTS.md": {
+    "slug": "agents",
+    "kind": "doc",
+    "md_sha256": "0bda15a3cce717e694ad906e95e4facde7701844890ce5a21d1bd01969494f35",
+    "page": "pages/agents.html",
+    "page_sha256": "1c287b2695903d339f247e1d63f7dbe8ace6efcfcc99497f4342a0b92b1355de"
+  },
+  "features.md": {
+    "slug": "features",
+    "kind": "doc",
+    "md_sha256": "ac9a27f5a44247746f235605c78deebc2be2ebc90d2354d6205ddfe3780a0db9",
+    "page": "pages/features.html",
+    "page_sha256": "0139860c4bbebabc85eadf5ea379be70519a10b3b67ba548b3578abe875549c6"
+  },
+  "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md": {
+    "slug": "llm-radar-collector-pipeline-handbook",
+    "kind": "doc",
+    "md_sha256": "d214ef21cbf77d9be8abe2ddc33c5b1b29aaf1e57634d24847a40c45d5d4480b",
+    "page": "pages/llm-radar-collector-pipeline-handbook.html",
+    "page_sha256": "ca6c01379c2c86a251102cf03143a98504df49f03d08a62e75fb95c3b6978243"
+  },
+  "documents/ops/twitter-login-persistence-v1.0-20261023.md": {
+    "slug": "twitter-login-persistence",
+    "kind": "doc",
+    "md_sha256": "6fc8b48db96f7263e9812b5a2060b585616017450e345e260665a05991c72510",
+    "page": "pages/twitter-login-persistence.html",
+    "page_sha256": "3dd0a90e684e5172e645d792a4505cce8d9502adafada106d4fa7485799579c8"
+  }
+}

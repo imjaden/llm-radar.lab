@@ -65,11 +65,21 @@ def test_ids_titles_and_forms_are_sane():
     assert len(titles) == len(set(titles)), f'目录条目重名: {titles}'
 
 
+# 总览组 = 仓库入口文档（README / AGENTS / features），不是「可敲可点的入口」，
+# 按上游模式 A 口径「择要登记，不判红」不进模块表（2026-12-14 知识库升 A 时新增）。
+OVERVIEW_GROUP = 'overview'
+
+
 def test_no_orphan_tax_entry():
-    """反向：目录里有、模块表里没人引用 ⇒ 上游门禁会一直 warn（永不消失的信号）。"""
+    """反向：目录里有、模块表里没人引用 ⇒ 上游门禁会一直 warn（永不消失的信号）。
+
+    例外：总览组入口文档（OVERVIEW_GROUP）不占模块位 —— 模块表口径是
+    「用户真正敲/点得到的入口」，README/AGENTS/features 是读的不是敲的。
+    """
     referenced = {(m['kb']['group'], m['kb']['section'], m['kb']['item']) for m in _modules()}
     orphans = [f"{i['group']}/{i['section']}/{i['title']}" for i in _tax()
-               if (i['group'], i['section'], i['title']) not in referenced]
+               if i['group'] != OVERVIEW_GROUP
+               and (i['group'], i['section'], i['title']) not in referenced]
     assert not orphans, f'无人引用的目录条目: {orphans}'
 
 

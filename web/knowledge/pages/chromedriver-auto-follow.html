@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: b1f02cda26d18f5ba7b381b500fa7ddd14fd3fd5494c147fc11cb6f45bee5bb6 -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>chromedriver 跟随 Chrome</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="chromedriver 跟随 Chrome" id="sidebarTitle">📄 chromedriver 跟随 Chrome</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>chromedriver 跟随 Chrome</h1>
+      <div class="meta">字数: 3,831 · 阅读约 12 分钟<span class="meta-path"> · 路径: <code>chromedriver-auto-follow.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><ul>
+<li>日期：2026-10-26</li>
+<li>范围：<code>llm-radar.lab</code>（采集侧）+ <code>~/.hermes/profiles/ops</code>（告警脚本 / cron）</li>
+<li>前置：<code>chromedriver-manager</code>（script-miner，CLI <code>~/.local/bin/chromedriver-manager</code>）为唯一真源</li>
+</ul>
+<h2 id="1-两个问题-都已在-2026-10-26-修复">1. 两个问题（都已在 2026-10-26 修复）</h2>
+<h3 id="1-1-假告警-feishu-报-chromedriver-154-与本机-chrome-155-不匹配">1.1 假告警：Feishu 报「chromedriver 154 与本机 Chrome 155 不匹配」</h3>
+<p>真实状态是 <strong>Chrome 156.0.8078.47 + driver 156</strong>（<code>chromedriver-manager check --json</code> ⇒</p>
+<p><code>verdict: compatible</code>）。告警里的 154/155 来自 <strong>2026-10-21 17:40 的历史日志行</strong>。根因三条叠加：</p>
+<ul>
+<li><code>llm-radar-collect-report.py::health_facts()</code> 用 <code>tail_lines(1200)</code> <strong>正序</strong>扫、命中即 <code>break</code></li>
+</ul>
+<p>   ⇒ 报的是窗口内<strong>最老</strong>一条，不是当前状态；</p>
+<ul>
+<li>窗口 1200 行 ≈ 5 天（<code>collector.log</code> 25k 行 / 1.4MB，无轮转）⇒ 问题修好后仍持续复报；</li>
+<li>判据来源错：用日志正则猜版本，而不是问权威工具。</li>
+</ul>
+<p>修法：<code>driver_facts()</code> 改以 <code>chromedriver-manager check --json</code> 为准（<code>compatible</code> ⇒ 不报，</p>
+<p>否则报 <code>driver X ≠ Chrome Y（chromedriver-manager 判定）</code>）；回退分支改为<strong>倒序取最新</strong>且只认</p>
+<p><strong>最近 24h</strong> 的命中，文案由「起持续告警」改为「最近一次 MM-DD HH:MM」；告警指纹加入</p>
+<p><code>v</code>（<code>ok:chrome:driver</code>）字段，状态变化即重报。</p>
+<h3 id="1-2-chrome-自动升级打穿采集-10-23-实测-6-源全降级-12-连败">1.2 Chrome 自动升级打穿采集（10-23 实测：6 源全降级 12 连败）</h3>
+<p><code>~/.wdm</code> / <code>~/.cache/selenium</code> 里的驱动按<strong>版本目录</strong>存放，Chrome 一升级就找不到匹配版本，</p>
+<p>采集器 <code>_resolve_chromedriver</code> 只能退回旧驱动（日志 <code>主版本 154 与本机 Chrome 156 不匹配</code>）。</p>
+<h2 id="2-方案-三层-互相兜底">2. 方案（三层，互相兜底）</h2>
+<pre><code class="language-">① 稳定指针  ~/Library/Application Support/llm-radar/chromedriver/chromedriver
+            （不带版本 → 已用 `chromedriver-manager add --path` 注册; manager 的 upgrade 会写它）
+② 采集注入  llm-radar-run.sh / scripts/twitter-collector-cron.sh 调
+            scripts/chromedriver_bootstrap.py --resolve --deadline 60 → export CHROMEDRIVER / TWITTER_CHROMEDRIVER
+            （两采集器的候选序第一位; 只有「已验证兼容」才注入, 拿不到就回退原有扫描逻辑）
+            **前置守卫**: 入口只调一次 `--resolve --deadline 60`（就绪即返回；不就绪则按预算跟随后再给路径；
+            取不到就静默回退既有扫描，绝不阻断采集）⇒ 端到端 ≤ ~60s，实测就绪态 0.89s
+③ cron 守卫  llm-radar-chromedriver-guard（每 :05）→ --watch
+            不就绪 ⇒ iCloud 有匹配版则只 upgrade, 否则先 download(重试 1 次) 再 upgrade, 最后复核
+            状态不变 ⇒ 空输出（静默）; 升级/失败/恢复 ⇒ 单条飞书</code></pre>
+<p>设计与实现要点：</p>
+<ul>
+<li><strong>非交互</strong>：一律 <code>upgrade --all --json</code>（不加 <code>--json</code> 时 manager 会 <code>input()</code> 等选择，cron 会挂住）。</li>
+<li><strong>采集侧只认稳定路径</strong>：manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容即成立，</li>
+</ul>
+<p>  所以守卫用 <code>stable_compatible</code> 判定「采集是否真的可用」（稳定路径旧了 ⇒ 必须 upgrade）。</p>
+<ul>
+<li><strong>不自己下载驱动</strong>：下载/校验/iCloud 归档全部交给 manager，本仓不引入第二套真源。</li>
+<li><strong>失败仍可采集</strong>：注入失败只是回退到原扫描逻辑，不会阻断采集；海外源不就绪按「跳过」处理。</li>
+</ul>
+<h2 id="3-实测证据-2026-10-26-真机">3. 实测证据（2026-10-26，真机）</h2>
+<table><thead><tr>
+<th>场景</th>
+<th>操作</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>注册稳定路径</td>
+<td><code>chromedriver-manager add --path ~/Library/Application Support/llm-radar/chromedriver/chromedriver</code></td>
+<td>注册成功；<code>check --json</code> 两条路径均 <code>compatible</code></td>
+</tr>
+<tr>
+<td>版本旧了能否自愈</td>
+<td>把 154 驱动覆盖到稳定路径 → <code>chromedriver_bootstrap.py --ensure</code></td>
+<td><code>action: upgraded</code>（<code>upgrade rc=0</code>），稳定路径回到 <code>156.0.8078.47</code>，<strong>离线</strong>（iCloud 已有匹配版，未触发 download）</td>
+</tr>
+<tr>
+<td>采集侧注入</td>
+<td><code>./llm-radar-run.sh --help</code></td>
+<td><code>[run] chromedriver: …/Application Support/llm-radar/chromedriver/chromedriver</code></td>
+</tr>
+<tr>
+<td>cron 最小环境</td>
+<td><code>env -i PATH=/usr/bin:/bin … --print-path</code></td>
+<td>正常输出路径（manager 用绝对路径，不依赖 <code>~/.local/bin</code> 在 PATH）</td>
+</tr>
+<tr>
+<td>两采集器解析</td>
+<td>分别调 <code>_resolve_chromedriver</code></td>
+<td>主采集 → 稳定路径；X 采集 → <code>(稳定路径, 'env:TWITTER_CHROMEDRIVER')</code>，<strong>无版本不匹配告警</strong></td>
+</tr>
+<tr>
+<td>告警侧修复</td>
+<td><code>llm-radar-report-watch.py</code></td>
+<td>告警正文中 chromedriver 假根因消失（只剩真实原因）</td>
+</tr>
+<tr>
+<td>前置守卫·有回退路径</td>
+<td>稳定路径覆盖为 154 后 <code>env -u CHROMEDRIVER ./llm-radar-run.sh --help</code></td>
+<td><code>[run] chromedriver: …/script-miner/cache/chromedriver/chromedriver</code>（回退到兼容路径，<strong>不</strong>触发 ensure）</td>
+</tr>
+<tr>
+<td>前置守卫·全不可用</td>
+<td>同上但 <code>CHROMEDRIVER_MANAGER=/nonexistent/mgr</code></td>
+<td>打印 <code>[run] chromedriver 未就绪 ⇒ 尝试自动跟随（ensure）</code>，采集照常继续（不阻断）</td>
+</tr>
+</tbody></table>
+<p>测试：<code>tests/test_chromedriver_bootstrap.py</code>（13 例：ready 判定 / usable_path / ensure noop·upgrade·download /</p>
+<p>watch 静默·去重·恢复 / CLI 退出码）+ 既有套件 ⇒ 全量 <strong>343 passed, 2 deselected</strong>。</p>
+<h2 id="4-运行时契约">4. 运行时契约</h2>
+<ul>
+<li>状态文件：<code>cache/records/chromedriver-guard.json</code>（<code>ts / ok / action / sig / since / summary / detail</code>）。</li>
+<li>退出码：<strong><code>--watch</code> 恒 0</strong>（Q-4：harness 对 rc≠0 另发引擎级通知，会与正文去重叠加成重复告警）；</li>
+</ul>
+<p>  其余子命令供本地/采集侧消费：<code>--print-path</code> / <code>--check</code> / <code>--ensure</code> 就绪 0、不就绪 1（<code>--check</code> 的 rc</p>
+<p>  是「采集是否真的可用」，不是 manager 的全局 verdict）。</p>
+<ul>
+<li>通知纪律：<code>sig</code> = <code>ready + verdict + chrome + good + action</code>（<strong>不含 ready 会漏掉本设计的核心场景</strong>：</li>
+</ul>
+<p>  manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容，稳定路径被覆盖成旧版时 <code>verdict/chrome/good</code></p>
+<p>  全不变 ⇒ 消息被去重吞掉）；同一 <code>sig</code> 不重复发；<strong>真升级是事件，每次都发</strong>（不去重）；</p>
+<p>  失败持续期间只发第一条；恢复正常发一条 <code>✅ 已恢复</code>（带故障起点 <code>since</code>）。</p>
+<ul>
+<li>跨入口互斥：守卫 <code>:05</code> / 主采集 <code>:40</code> / X 采集 <code>:20</code> 都会调 <code>ensure()</code>，manager 的 upgrade 是</li>
+</ul>
+<p>  <code>shutil.copy2</code> 覆盖同一稳定路径（非原子）⇒ <code>ensure()</code> 用 <code>cache/records/.chromedriver-guard.lock</code></p>
+<p>  的 <code>flock</code> 串行化；拿不到锁的入口立即返回 <code>busy</code>（不排队，采集绝不阻塞）。</p>
+<ul>
+<li>手工排查：</li>
+</ul>
+<p>  <code>`</code>bash</p>
+<p>  python3 scripts/chromedriver_bootstrap.py --check          # 当前判定（含 stable_compatible）; rc=0 才算「采集可用」</p>
+<p>  python3 scripts/chromedriver_bootstrap.py --print-path     # 采集器会用的路径</p>
+<p>  python3 scripts/chromedriver_bootstrap.py --ensure         # 立即跟随（幂等）</p>
+<p>  chromedriver-manager check --json                          # 权威真源</p>
+<p>  <code>`</code></p>
+<h2 id="4-1-review-修正-2026-10-26-安全评审-v1-1">4.1 review 修正（2026-10-26 安全评审，v1.1）</h2>
+<table><thead><tr>
+<th>项</th>
+<th>问题（实测）</th>
+<th>修法</th>
+</tr></thead><tbody>
+<tr>
+<td>🔴 SIG-1</td>
+<td><code>watch()</code> 指纹只含 <code>verdict/chrome/good</code> ⇒ 稳定路径被注入旧驱动（本设计的核心场景）时三项全不变，<strong>升级成功与失败消息都被去重吞掉</strong>（<code>watch()</code> 实测返回 <code>('', 1)</code>，飞书零告警）</td>
+<td>指纹加 <code>ready</code> + <code>action</code>；<code>upgraded</code> 作为事件永不参与去重；<code>since</code> 落盘供恢复消息引用</td>
+</tr>
+<tr>
+<td>🟡 RIG-1</td>
+<td><code>upgrade</code> 的 <code>rc=3</code> 是 manager 的 <code>noop</code> 专用码，旧实现当 <code>upgrade_failed</code>；且稳定路径<strong>未注册</strong>给 manager 时 upgrade 永远 <code>noop</code>，修复指令（<code>download && upgrade</code>）无效 ⇒ 每小时误报且不带可执行指令</td>
+<td><code>rc=3</code> 归入非失败分支；<code>rc=3</code> 且稳定路径在盘 ⇒ <code>stable_unmanaged</code>，消息直接给 <code>chromedriver-manager add --path</code></td>
+</tr>
+<tr>
+<td>🟡 RIG-2</td>
+<td><code>download</code> 对<strong>永久性</strong>失败（无可用下载地址 / 读不到 Chrome 版本）也重试 1 次 ⇒ 白等最多 300s 并多打一次 API</td>
+<td>命中永久性特征即不再重试（网络抖动仍重试 1 次）</td>
+</tr>
+<tr>
+<td>🟡 SEC-1</td>
+<td>三个入口并发 <code>ensure()</code> ⇒ 两路 <code>shutil.copy2</code> 覆盖同一稳定路径（非原子），采集器可能 exec 到半个二进制（正是本方案要消灭的失败态）</td>
+<td><code>flock</code> 串行化（非阻塞，<code>busy</code> 直接跳过）</td>
+</tr>
+<tr>
+<td>🟡 CLI-1</td>
+<td><code>--check</code> 调两次 manager（约 2×0.86s，且打印快照与 rc 不是同一次快照），rc 用<strong>全局 verdict</strong> ⇒ 稳定路径旧了仍返回 0（同 §2 的 pitfall）</td>
+<td>单次调用；rc = <code>_ready()</code>（「采集是否真的可用」）</td>
+</tr>
+<tr>
+<td>🟡 ENV-1</td>
+<td>CL151「env 安全解析」只收口了 <strong>int</strong>：<code>llm-radar-collector.py</code> 仍有两处模块级 <code>float(os.environ[...])</code>，<code>LLM_RADAR_FLCLASH_READY_TIMEOUT=''</code> ⇒ import 期 <code>ValueError</code> ⇒ 整轮采集失败（实测）</td>
+<td>新增 <code>_env_float()</code>（脏值/≤0 回退默认），<code>FLCLASH_READY_TIMEOUT</code> / <code>DEGRADED_RETRY_HOURS</code> 改走它；<code>tests/test_env_parsing.py</code> 19 例锁住</td>
+</tr>
+<tr>
+<td>🟢 DOC-1</td>
+<td><code>flclash_proxy.py</code> docstring 与 <code>skills/x-twitter-collector/SKILL.md</code> 仍写 <code>notify</code> 子命令（CL151 R3 已删）</td>
+<td>同步删除</td>
+</tr>
+</tbody></table>
+<p>测试：<code>tests/test_chromedriver_bootstrap.py</code> <strong>20 例</strong>（原 13 + 复核 7：指纹两形态 / 事件不去重 /</p>
+<p><code>since</code> 保留 / <code>stable_unmanaged</code> / 永久失败不重试 / 锁 / <code>--check</code> rc）、</p>
+<p><code>tests/test_env_parsing.py</code> <strong>19 例</strong>；变异 7 组（<code>_ready</code>→verdict、裸 <code>upgrade</code>、指纹退回三项、</p>
+<p><code>--check</code> rc 用 verdict、<code>rc=3</code> 当失败、去锁、去 upgraded 事件分支）<strong>全部变红</strong>。</p>
+<h3 id="已知未闭合-下一批-不在本批范围">已知未闭合（下一批，不在本批范围）</h3>
+<ul>
+<li><strong>告警侧回退分支零测试钉子</strong>：<code>llm-radar-collect-report.py::driver_facts()</code> 在 ops profile 下</li>
+</ul>
+<p>   （不入本仓 git），<code>tests/</code> 无任何引用 ⇒ 回退分支改回「正序扫」不会变红（变异实测绿）。</p>
+<ul>
+<li><strong><code>ensure()</code> 最坏耗时 ~16.5 分钟</strong>（check 90 + download 300×2 + upgrade 300）发生在采集<strong>之前</strong>，</li>
+</ul>
+<p>   若与下一槽位重叠会推迟一轮采集；建议对采集前置守卫用 <code>--ensure</code> 的短超时变体。</p>
+<ul>
+<li><strong>X 采集不看版本</strong>：<code>_resolve_chromedriver()</code> 命中 <code>TWITTER_CHROMEDRIVER</code> 即返回（不做主版本校验），</li>
+</ul>
+<p>   把版本正确性完全托付给 manager；主采集仍会 <code>--version</code> 复核。</p>
+<ul>
+<li><strong>日志轮转未做</strong>：<code>collector.log</code> 25k 行无切割（告警已改权威源，故不再复报）。</li>
+</ul>
+<h2 id="4-2-未闭合项闭环-2026-10-26-第二批-v1-2">4.2 未闭合项闭环（2026-10-26 第二批，v1.2）</h2>
+<table><thead><tr>
+<th>项</th>
+<th>问题</th>
+<th>修法</th>
+<th>证据</th>
+</tr></thead><tbody>
+<tr>
+<td>LR-CDG-007（Q-2）</td>
+<td>采集前置 <code>ensure</code> 无总预算，最坏 ~990s 挡在采集前（check 90 + download 300×2 + upgrade 300）</td>
+<td><code>ensure(deadline=…)</code> + <code>--ensure --deadline 60</code>：预算按步分配（每步子进程 timeout = <code>min(基数, 剩余)</code>），耗尽 ⇒ <code>action='deadline'</code>、不动 manager，交回每小时的 cron；两处采集入口均用 60s</td>
+<td><code>test_ensure_deadline_short_circuits</code>（预算 0 时 manager 调用为空）+ <code>test_ensure_deadline_bounds_subprocess_timeout</code>（所有子进程 timeout ≤ 60）</td>
+</tr>
+<tr>
+<td>LR-CDG-008（Q-3）</td>
+<td>X 采集命中 <code>TWITTER_CHROMEDRIVER</code> 即采用，零版本复核（主采集有 <code>--version</code> 复核）</td>
+<td>注入路径也实跑 <code>--version</code>：读不出主版本 ⇒ 不信任；与 CDP 目标主版本不符 ⇒ 告警并回退缓存扫描</td>
+<td><code>test_env_override_rejected_on_major_mismatch</code>（154 vs 156 ⇒ 回退且 stderr 有 <code>主版本 154</code>）+ <code>test_env_override_unreadable_version_falls_back</code>；真机 <code>target_major=156 / driver_major=156 ⇒ env 采用</code></td>
+</tr>
+<tr>
+<td>Q-4（rc 语义）</td>
+<td>no_agent cron 对 rc≠0 会另发<strong>引擎级</strong>错误通知 ⇒ 与正文去重叠加成每小时重复响</td>
+<td><code>--watch</code> 退出码<strong>恒 0</strong>（失败信息一律走正文）；ops 侧薄壳 <code>llm-radar-chromedriver-guard.py</code> 同样恒 0，并把真实 rc 打到 stderr；异常也兜底成一条正文（不再 traceback 静默死）</td>
+<td><code>test_watch_never_returns_nonzero_on_exception</code>；兄弟 watchdog <code>llm-radar-collect-watch</code> 同为恒 0，口径一致</td>
+</tr>
+<tr>
+<td>回退分支零钉子</td>
+<td><code>driver_facts()</code> 在 ops profile（不入本仓 git）⇒ 变异无从变红</td>
+<td>本仓新增 <code>tests/test_report_driver_facts.py</code>：注入一个 fake manager 输出与一段<strong>含 9 天前命中</strong>的日志窗口，断言「compatible 时不报」「回退只认 24h 内且取最新」「指纹含版本三元组」</td>
+<td>见该测试文件（用 <code>importlib</code> 直接加载 ops 脚本，无需复制实现）</td>
+</tr>
+</tbody></table>
+<h2 id="4-3-delta2-复审-pass-86-3-项-已在本批修掉-2026-10-26-v1-3">4.3 delta2 复审（PASS 86 → 3 项 🟡 已在本批修掉，2026-10-26 v1.3）</h2>
+<table><thead><tr>
+<th>项</th>
+<th>问题（复审实测）</th>
+<th>修法</th>
+</tr></thead><tbody>
+<tr>
+<td>RIG-3（LR-CDG-009）</td>
+<td>预算在<strong>首步 <code>check</code></strong> 就用光时被报成 <code>no_manager</code>（<code>detail</code> 写「manager 不可用」）⇒ 排查方向被误导；两条旧钉子把 <code>_run</code> stub 成成功，与生产不等价</td>
+<td><code>st is None</code> 且 <code>exhausted()</code> ⇒ 返回 <code>action='deadline'</code>、<code>detail='预算耗尽: check 未完成'</code>；新增<strong>不 stub <code>_run</code></strong> 的真超时钉子（真起 manager 桩 + 真 timeout）</td>
+</tr>
+<tr>
+<td>RIG-4（LR-CDG-010）</td>
+<td>LR-CDG-008 只挡了 env 一条路：注入被拒后先命中 <code>shutil.which('chromedriver')</code> 并无条件返回 ⇒ 目标 156 时 PATH 上的 154 驱动会被照用</td>
+<td>PATH 分支同样 <code>_driver_major()</code> + 主版本比对，不符则告警并继续扫缓存；新增「PATH 命中错版本」钉子</td>
+</tr>
+<tr>
+<td>OBS-6（LR-CDG-011）</td>
+<td>采集入口「print-path → ensure → print-path」三步，两次 <code>--print-path</code> 内部的 <code>check()</code> 不受 deadline 约束 ⇒ shell 侧最坏 ≈240s，文档写 60s 属高报</td>
+<td>新增 <code>--resolve --deadline N</code>：<strong>单次调用</strong>即完成「就绪判定 → 按预算跟随 → 输出路径」，两处入口改为单次 <code>--resolve --deadline 60</code>；实测就绪态 0.89s</td>
+</tr>
+</tbody></table>
+<p><strong>预算口径（按实现）</strong>：采集前置守卫端到端 ≤ ~60s（单次 <code>--resolve</code>，就绪态 ~0.9s）；</p>
+<p>每小时守卫 <code>:05</code> <strong>不带预算</strong>（它不在采集路径上，最坏仍可达 ~990s），三入口并发由 <code>flock</code> 兜住</p>
+<p>（拿不到锁立即 <code>busy</code>）。文档此前「三入口同用 60s」的说法不成立，已改。</p>
+<h2 id="4-4-运维卫生-2026-10-26-v1-4-日志轮转-代理可见性">4.4 运维卫生（2026-10-26 v1.4：日志轮转 + 代理可见性）</h2>
+<h3 id="4-4-1-日志轮转-copytruncate">4.4.1 日志轮转（copytruncate）</h3>
+<ul>
+<li><code>scripts/rotate-logs.sh</code>：<code>cp -p</code> 出档 → <code>: ＞</code> 原地清零 → gzip → 保留最近 <code>--keep 7</code> 份；</li>
+</ul>
+<p>  触发 = <code>≥5MB</code> <strong>或</strong> 当天未轮转过（cron 每天 06:10 ⇒ 等价按日归档，保证「最近 N 天」语义可靠）。</p>
+<ul>
+<li><strong>不 rename 的理由</strong>：写入方每轮重新 <code>open(＞＞)</code>，但长跑进程（tail/grep 巡检、采集器继承的 stdout）可能仍持 fd</li>
+</ul>
+<p>  ⇒ rename 后新行写进旧 inode，表现为「日志突然不再增长」。copytruncate 保持路径与 inode 不变（实测 inode 前后一致）。</p>
+<ul>
+<li>覆盖目录：<code>cache/logs/<em>/</em>.log</code> + <code>~/Library/Logs/llm-radar/*.log</code>；空文件跳过；同秒多次轮转自动加序号避免覆盖。</li>
+<li>cron：<code>llm-radar-rotate-logs</code>（<code>5a712b85b874</code>，<code>10 6 <em> </em> *</code>，<code>no_agent</code>，<code>deliver=local</code> —— 轮转不该发消息）。</li>
+<li>首次实跑（2026-10-26 12:20）：collector.log 1.46MB / twitter.log 785KB / mcp-server.log 159B 三档归档，</li>
+</ul>
+<p>  gz 合计 ~103KB，活文件归零。</p>
+<ul>
+<li>钉子：<code>tests/test_rotate_logs.py</code> 6 例（inode 不变 / 同日再跑无动作 / 超阈值同日仍轮转 / 保留 N 份 / dry-run 不落地 / 空文件跳过）。</li>
+</ul>
+<h3 id="4-4-2-代理状态可见性-sec-2-lr-sec-024-缓解">4.4.2 代理状态可见性（SEC-2 / LR-SEC-024 缓解）</h3>
+<ul>
+<li>事实：<code>/Applications/FlClash.app</code> 带 <code>com.apple.quarantine</code>、<code>Signature=adhoc</code>、<code>spctl</code> 判 <code>rejected</code></li>
+</ul>
+<p>  ⇒ Gatekeeper 首次打开需人工点「仍要打开」。本机已放行，但<strong>升级/重装后</strong>首次拉起会卡弹窗：</p>
+<p>  <code>open</code> 返回 0、app 未启动、7890 不通 ⇒ 采集按设计<strong>静默跳过</strong>（跳过 ≠ 异常）。</p>
+<ul>
+<li>处置（不改启动策略，只加可见性）：</li>
+</ul>
+<p>  1. <code>llm-radar-collect-report.py::proxy_state()</code> 三态：<code>未运行（按需启动）</code> /</p>
+<p>     <code>运行中・7890 可用</code> / <code>在运行但 7890 不可达（疑似待确认 Gatekeeper 授权）</code>；</p>
+<p>  2. <strong>日报</strong>固定多一行 <code>- 代理：…</code>（正常态不打扰，每天本来一条）；</p>
+<p>  3. <strong>告警</strong>：只有第三态才插到根因首位（<code>代理异常：…</code>），否则不出现；</p>
+<p>  4. 写进 SOP（见 §4.4.3），30 天后按出现次数决定是否把该态升级为独立告警</p>
+<p>     —— 已落地为一次性 cron <code>llm-radar-sec2-review</code>（<code>2026-11-25 09:00</code>，<code>no_agent</code>，飞书）：</p>
+<p>     扫近 30 天日报/告警输出里的命中次数，≥2 ⇒ 输出「建议升级」，0–1 ⇒ 「维持现状」。</p>
+<p>     钉子：<code>tests/test_sec2_review.py</code> 3 例（窗口过滤 / 无日期档忽略 / 阈值判定）。</p>
+<ul>
+<li>钉子：<code>tests/test_report_driver_facts.py</code> 新增 3 例（三态枚举 / 日报含行 / 告警根因首位）。</li>
+</ul>
+<h3 id="4-4-3-sop-flclash-升级-重装后">4.4.3 SOP：FlClash 升级/重装后</h3>
+<pre><code class="language-bash">open -a FlClash          # 走一次 GUI, 若弹「无法验证开发者」点「仍要打开」
+lsof -nP -iTCP:7890 -sTCP:LISTEN   # 确认代理端口起来
+python3 scripts/flclash_proxy.py ensure --port 7890   # 确认 helper 判 ok</code></pre>
+<p>之后无需人工干预：cron 需要代理时会自己 <code>open -g -a FlClash</code> 并在采集后释放。</p>
+<h3 id="4-4-4-日志位置迁移-关闭-lr-sec-021">4.4.4 日志位置迁移（关闭 LR-SEC-021）</h3>
+<ul>
+<li><code>twitter-chrome.log</code> 从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）迁到 <code>~/Library/Logs/llm-radar/</code>（目录 700）；</li>
+</ul>
+<p>  已迁移历史内容，并在 <code>/tmp</code> 留软链兜住旧配置。</p>
+<ul>
+<li>三处已改：LaunchAgent plist 的 <code>StandardOutPath</code>/<code>StandardErrorPath</code>、<code>scripts/twitter-collector-cron.sh</code> 的</li>
+</ul>
+<p>  <code>TWITTER_CHROME_LOG</code> 默认值（并 <code>mkdir -p</code>）、<code>cache/install-twitter-chrome-agent.sh</code>（<code>LOG_DIR</code> + 提示路径）。</p>
+<ul>
+<li>⚠️ plist 变更需重载才生效：<code>launchctl</code> 在网关会话被硬门禁拦截 ⇒ 需在 <strong>Terminal.app</strong> 里执行</li>
+</ul>
+<p>  <code>bash cache/install-twitter-chrome-agent.sh</code>（或 <code>launchctl bootout gui/$(id -u)/com.jaden.llm-radar-twitter-chrome &amp;&amp; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code>）。</p>
+<p>  未重载期间 Chrome 的 stdout fd 仍指向旧 inode（只是日志缺失，不影响采集）。</p>
+<h2 id="5-已知边界">5. 已知边界</h2>
+<ul>
+<li><strong>采集进行中 Chrome 升级</strong>：本次覆盖的是「采集开始前」与「每小时兜底」；会话中途升级仍会失败一轮，</li>
+</ul>
+<p>   下一轮自动恢复（不做「中途重试」以免污染半轮数据）。</p>
+<ul>
+<li><strong>iCloud 无匹配版且网络不可用</strong>：守卫会连发 1 条失败消息后静默（指纹去重），并在下一小时重试；</li>
+</ul>
+<p>   机器长期离线时以「采集跳过/降级」表达，不额外告警。</p>
+<ul>
+<li><strong>X 采集的 Selenium Manager 路径</strong>：<code>TWITTER_CHROMEDRIVER</code> 已注入，但若手工直跑</li>
+</ul>
+<p>   <code>python3 scripts/twitter-collector.py --attach</code>（绕过 wrapper）则走原扫描逻辑（可自行 export）。</p>
+<ul>
+<li><strong>日志轮转未做</strong>（P4 待办）：本次只把告警判据从日志改成 manager，<code>collector.log</code> 仍无切割。</li>
+</ul></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>

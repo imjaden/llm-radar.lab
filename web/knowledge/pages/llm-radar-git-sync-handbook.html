@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<!-- hm-docs-src-sha256: 6c2ef4b6cc195b9e7b2e22222684da7171c82a1a6b57ca2daec38c102a89c4f2 -->
+<html lang="zh-CN">
+<head>
+<meta name="generator" content="html-gen v3.14+tpl79925cdd">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git 同步与自动推送</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
+<style>
+/* ═══════════════════════════════════════════
+   style-guide.css
+   Layer 1 — CSS 变量 + 基础组件
+   来源：favorite-manager/index.html 深色主题
+   版本：1.0(2026-07-01)
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cobalt-50: #eef2ff;
+  --cobalt-100: #e0e7ff;
+  --cobalt-400: #818cf8;
+  --cobalt-500: #6366f1;
+  --cobalt-600: #4f46e5;
+  --cobalt-700: #4338ca;
+  --cobalt-800: #3730a3;
+  --cobalt-900: #312e81;
+  --cobalt-950: #1e1b4b;
+  --accent-400: #facc15;
+  --accent-500: #eab308;
+  --accent-600: #ca8a04;
+  --hl-bg: rgba(250, 204, 21, .18);
+  --hl-fg: #fde68a;
+  --surface-800: #1e1e2e;
+  --surface-850: #181825;
+  --surface-900: #11111b;
+  --surface-950: #0a0a14;
+  --text-primary: #f0f0f0;
+  --text-body: #e0e0e0;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --text-faint: #555555;
+  --border-strong: #2a2a3e;
+  --border-soft: #1a1a2e;
+  --code-bg: #0d0d1a;
+  --code-text: #b0b0c0;
+  --code-cmd: #e0e0e0;
+  --hero-title-from: #ffffff;
+  --gh-corner-fill: rgba(0,0,0,0.41);
+  --gh-octocat: var(--text-secondary);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+}
+
+/* ── Light Theme（浅色变量组；模板页另有局部覆盖，此处为基座） ── */
+:root.light {
+  --surface-950: #f5f5f5;
+  --surface-900: #ffffff;
+  --surface-850: #f0f0f0;
+  --surface-800: #e8e8e8;
+  --cobalt-950: #eef2ff;
+  --cobalt-600: #6366f1;
+  --cobalt-700: #4338ca;
+  --cobalt-400: #6366f1;
+  --cobalt-300: #818cf8;
+  --text-primary: #1f2328;
+  --text-body: #333333;
+  --text-secondary: #57606a;
+  --text-muted: #6e7681;
+  --text-faint: #8b949e;
+  --border-strong: #d0d7de;
+  --border-soft: #e5e7eb;
+  --code-bg: #f6f8fa;
+  --code-text: #57606a;
+  --code-cmd: #1f2328;
+  --hl-bg: rgba(250, 204, 21, .45);
+  --hl-fg: #5a4600;
+  --hero-title-from: #1f2328;
+  --gh-corner-fill: rgba(0,0,0,0.75);
+  --gh-octocat: #ffffff;
+}
+:root.light body { color: var(--text-body); background: var(--surface-950); }
+:root.light h1 { color: var(--text-primary); }
+:root.light h2 { color: var(--text-body); }
+:root.light h3 { color: #333333; }
+:root.light a { color: var(--cobalt-600); }
+:root.light a:hover { color: var(--cobalt-700); }
+:root.light code { background: rgba(0,0,0,0.06); color: #555555; }
+:root.light pre { background: #f0f0f0; border-color: #dddddd; color: #333333; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-sans);
+  background: var(--surface-950);
+  color: var(--text-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 1.4rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; }
+h2 { font-size: 1.15rem; font-weight: 600; color: var(--text-body); margin: 1.25rem 0 0.5rem; }
+h3 { font-size: 1rem; font-weight: 600; color: #d0d0d0; margin: 1rem 0 0.4rem; }
+p  { margin-bottom: 0.6rem; }
+a { color: var(--cobalt-400); text-decoration: none; }
+a:hover { color: var(--cobalt-500); text-decoration: underline; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: rgba(255,255,255,0.06);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+mark.hl {
+  background: var(--hl-bg);
+  color: var(--hl-fg);
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+}
+pre {
+  background: #0d0d1a;
+  border: 1px solid #2a2a3e;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+pre code { background: none; padding: 0; }
+
+/* ── Data Table ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-900);
+  border-bottom: 1px solid #2a2a3e;
+  padding: 8px 10px; text-align: left; font-size: 0.7rem; font-weight: 600;
+  color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; user-select: none;
+}
+.data-table th.sortable { cursor: pointer; }
+.data-table th.sortable::after { content: ' \25bc'; font-size: 10px; color: #555; }
+.data-table th.sort-asc::after { content: ' \25b2'; color: var(--cobalt-400); }
+.data-table th.sort-desc::after { content: ' \25bc'; color: var(--cobalt-400); }
+.data-table td {
+  padding: 8px 10px; border-bottom: 1px solid #1a1a2e;
+  font-size: 0.8rem; vertical-align: middle;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.data-table tr { transition: background 0.15s; }
+.data-table tbody tr:hover { background: rgba(79,70,229,0.08); }
+.data-table tbody tr.selected { background: rgba(79,70,229,0.15); }
+
+/* ── Badges ── */
+.badge-red    { background: #3b1f1f; color: #f87171; }
+.badge-yellow { background: #3b351f; color: #fbbf24; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-black  { background: #1a1a1a; color: #9ca3af; border: 1px solid #333; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: var(--radius-full); font-size: 0.7rem; margin: 1px; }
+
+/* ── Tag Pill ── */
+.tag-pill {
+  display: inline-block; padding: 1px 8px;
+  border-radius: var(--radius-full);
+  font-size: 0.7rem; margin: 1px;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.tag-pill:hover { opacity: 0.8; }
+
+/* ── Input ── */
+.input-dark {
+  background: #0f0f1a;
+  border: 1px solid #2a2a3e;
+  color: #e0e0e0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  outline: none;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+.input-dark:focus { border-color: var(--cobalt-600); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+.input-dark::placeholder { color: #555; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 6px 14px; border-radius: var(--radius-md);
+  border: none; cursor: pointer; font-size: 0.8rem;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--cobalt-600); color: white; }
+.btn-primary:hover { background: var(--cobalt-700); }
+.btn-danger { background: #dc2626; color: white; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  background: transparent; color: #9ca3af;
+  border: 1px solid #2a2a3e;
+}
+.btn-ghost:hover { color: #e0e0e0; border-color: #555; }
+.btn-sm { padding: 3px 10px; font-size: 0.72rem; }
+
+/* ── Pager ── */
+.pager { display: flex; gap: 4px; justify-content: center; align-items: center; margin-top: 16px; }
+.pager button { min-width: 32px; }
+
+/* ── Batch Bar ── */
+.batch-bar {
+  display: none;
+  background: var(--cobalt-950);
+  border: 1px solid var(--cobalt-700);
+  border-radius: var(--radius-lg);
+  padding: 10px 16px; margin-bottom: 12px;
+  align-items: center; gap: 12px;
+}
+.batch-bar.active { display: flex; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: var(--surface-900);
+  border-radius: var(--radius-xl);
+  padding: 20px 24px;
+  width: 420px; max-width: 90vw;
+  border: 1px solid #2a2a3e;
+}
+.modal-box h3 { font-size: 0.9rem; font-weight: 700; color: #f0f0f0; margin-bottom: 12px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* ── Utility ── */
+.card { background: var(--surface-900); border: 1px solid #1a1a2e; border-radius: var(--radius-lg); overflow: hidden; }
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 16px 20px; }
+.flex { display: flex; }
+.flex-1 { flex: 1; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mb-3 { margin-bottom: 12px; }
+.text-xs { font-size: 0.75rem; }
+.text-gray { color: #9ca3af; }
+.w-full { width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+</style>
+<style>
+.doc-wrapper { display: flex; min-height: 100vh; }
+.doc-sidebar {
+  width: 260px; min-width: 260px;
+  background: var(--surface-900);
+  border-right: 1px solid #2a2a3e;
+  flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  overflow-y: auto;
+  transition: width 0.25s, min-width 0.25s;
+}
+
+/* ── Bare mode: 默认隐藏侧边栏/工具栏，URL 入参驱动显示 ── */
+.doc-sidebar { display: none; }
+.top-toolbar { display: none; }
+body.show-sidebar .doc-sidebar { display: flex; }
+body.show-toolbar .top-toolbar { display: flex; }
+.doc-sidebar.collapsed { width: 48px; min-width: 48px; }
+.doc-sidebar-resize {
+  position: absolute; right: -4px; top: 0; bottom: 0; width: 8px;
+  cursor: col-resize; z-index: 20; transition: background 0.15s;
+}
+.doc-sidebar-resize:hover, .doc-sidebar-resize.active { background: var(--cobalt-600); opacity: 0.4; }
+.doc-sidebar.collapsed .doc-sidebar-header,
+.doc-sidebar.collapsed .doc-toc,
+.doc-sidebar.collapsed .doc-sidebar-footer { display: none; }
+.doc-sidebar-icon { display: none; font-size: 1.2rem; justify-content: center; align-items: center; padding: 14px 0 8px; cursor: pointer; user-select: none; }
+.doc-sidebar.collapsed .doc-sidebar-icon { display: flex; }
+.doc-sidebar-icon:hover { background: rgba(79,70,229,0.15); }
+.doc-sidebar-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #2a2a3e;
+  flex-shrink: 0;
+}
+.doc-sidebar-header .sidebar-title { font-size: 13px; font-weight: 700; color: var(--cobalt-400); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.doc-sidebar-header .sidebar-title:hover { color: var(--cobalt-300); }
+.doc-sidebar-header .sub { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.doc-sidebar-header .sub-row { display: flex; align-items: center; justify-content: space-between; }
+.doc-h3-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; font-size: 0.65rem; color: #6b7280; white-space: nowrap; }
+.doc-h3-toggle:hover { color: #9ca3af; }
+.doc-h3-toggle.on { color: var(--cobalt-400); }
+.doc-toc { flex: 1; overflow-y: auto; padding: 8px 0; }
+.doc-toc ul { list-style: none; padding: 0; margin: 0; }
+.doc-toc a {
+  display: block;
+  padding: 7px 18px 7px 0;
+  font-size: 0.8rem; color: #9ca3af;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.doc-toc a:hover { background: rgba(79,70,229,0.06); color: #e0e0e0; }
+.doc-toc a.active {
+  background: rgba(79,70,229,0.1);
+  color: var(--cobalt-400);
+  border-left-color: var(--cobalt-600);
+}
+.doc-toc .toc-h2 { padding-left: 16px; font-size: 0.75rem; }
+.doc-toc .toc-h3 { padding-left: 28px; font-size: 0.72rem; color: #6b7280; display: none; }
+.doc-toc .toc-h3.show { display: block; }
+
+.doc-main { flex: 1; min-width: 0; overflow-y: auto; }
+.doc-header {
+  padding: 0 80px;
+  margin-top: 30px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface-950);
+}
+/* CL059/A7: 锚点跳转补偿 —— sticky header 实测 58.5px（含 meta 行更高），不加补偿时 TOC 跳转后
+   目标标题被压在 header 下（实测 coveredPx 58.4）。两处都写：容器滚动走 scroll-padding，
+   window 滚动走 scroll-margin，避免依赖「谁在滚」。96px = header 高 + 一行 meta 余量。 */
+.doc-main { scroll-padding-top: 96px; }
+.doc-main h1, .doc-main h2, .doc-main h3, .doc-main h4, .doc-main h5, .doc-main h6 {
+  scroll-margin-top: 96px;
+}
+.doc-header h1 { font-size: 1.3rem; font-weight: 700; color: #f0f0f0; margin: 0; }
+.doc-header .meta { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-top: 6px; }
+.doc-header .meta code { font-size: 0.72rem; background: rgba(255,255,255,0.04); padding: 1px 5px; }
+/* ── md 路径行: 默认隐藏, ?show-md=1 显示 (隐私) ── */
+.meta-path { display: none; }
+body.show-md .meta-path { display: inline; }
+.doc-body { padding: 0 80px; max-width: 960px; padding-bottom: 40px; font-size: 0.88rem; }
+/* ── Content width levels: ?width=narrow|medium|wide|xwide (default medium=960px) ── */
+body.width-narrow .doc-body { max-width: 720px; }
+body.width-wide .doc-body { max-width: 1280px; }
+/* xwide（CL048）: 跟随容器、上限 1600px —— 供嵌在宽容器（≈1340-1600）的知识站正文用，
+   避免 `wide` 1280 在 1600 视口留 ~60px、1920 留 ~250px 右侧空白（上游转交 20261128）。 */
+body.width-xwide .doc-body { max-width: min(100%, 1600px); }
+
+.doc-body h1 { font-size: 1.5rem; font-weight: 700; color: #f0f0f0; margin: 0.25rem 0 0.5rem; padding-bottom: 8px; border-bottom: 1px solid #2a2a3e; }
+.doc-body h1:first-child { margin-top: 0; }
+.doc-body h2 { font-size: 1.25rem; font-weight: 600; color: #e0e0e0; margin: 1rem 0 1rem 0; }
+.doc-body h3 { font-size: 1.05rem; font-weight: 600; color: #d0d0d0; margin: 0.5rem 0 0.3rem; }
+.doc-body h4 { font-size: 0.95rem; font-weight: 600; color: #c0c0c0; margin: 0.75rem 0 0.3rem; }
+.doc-body h5 { font-size: 0.88rem; font-weight: 600; color: #b0b0b0; margin: 0.6rem 0 0.25rem; }
+.doc-body h6 { font-size: 0.82rem; font-weight: 600; color: #a0a0a0; margin: 0.5rem 0 0.2rem; }
+.doc-body p { font-size: 0.88rem; line-height: 1.8; margin: 0.5rem 0; }
+.doc-body ul, .doc-body ol { margin: 0.6rem 0; padding-left: 1.5rem; }
+.doc-body li { line-height: 1.8; margin: 3px 0; }
+.doc-body table { border-collapse: collapse; margin: 0.75rem 0; width: 100%; font-size: 0.8rem; }
+.doc-body th, .doc-body td { border: 1px solid #2a2a3e; padding: 8px 12px; text-align: left; }
+.doc-body th { background: #0d0d1a; font-weight: 600; color: #9ca3af; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; }
+.doc-body tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.doc-body tr:hover { background: rgba(79,70,229,0.06); }
+.doc-body code { font-family: var(--font-mono); font-size: 0.78rem; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 3px; }
+.doc-body pre { position: relative; background: #0d0d1a; border: 1px solid #2a2a3e; border-radius: var(--radius-md); padding: 14px 16px; overflow-x: auto; margin: 0.75rem 0; }
+.doc-body pre code { background: none; padding: 0; font-size: 0.78rem; }
+.copy-btn { position: absolute; top: 6px; right: 6px; background: rgba(255,255,255,0.06); border: 1px solid #2a2a3e; color: #9ca3af; padding: 3px 8px; border-radius: var(--radius-sm); font-size: 0.65rem; cursor: pointer; font-family: inherit; transition: all 0.15s; opacity: 0; }
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
+.doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+.doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
+.doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
+.doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
+
+.progress-bar { position: fixed; top: 0; left: 0; width: 0; height: 2px; background: var(--cobalt-600); z-index: 999; transition: width 0.1s linear; }
+
+.lightbox { display: none; position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; cursor: zoom-out; }
+.lightbox.active { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); cursor: default; }
+.lightbox .lb-close { position: fixed; top: 16px; right: 20px; font-size: 28px; color: #aaa; cursor: pointer; line-height: 1; }
+.lightbox .lb-close:hover { color: #fff; }
+.doc-body img { cursor: zoom-in; }
+
+.anchor-link { opacity: 0; text-decoration: none; color: var(--cobalt-500); font-size: 0.75em; margin-left: 4px; font-weight: 400; transition: opacity 0.15s; }
+h2:hover .anchor-link, h3:hover .anchor-link, h4:hover .anchor-link, h5:hover .anchor-link, h6:hover .anchor-link { opacity: 1; }
+.anchor-link:hover { color: var(--cobalt-400); }
+
+.code-with-lines { counter-reset: line; padding-left: 0; }
+.code-with-lines .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 2.5em; min-width: 2.5em; text-align: right; padding-right: 1em; color: #4a5568; user-select: none; }
+
+.doc-body blockquote.callout { border-left-width: 4px; padding: 10px 16px; margin: 0.75rem 0; }
+.doc-body blockquote.callout strong { font-weight: 700; }
+.doc-body blockquote.callout.note { border-left-color: var(--cobalt-500); background: rgba(79,70,229,0.08); color: #c0c4f0; }
+.doc-body blockquote.callout.tip { border-left-color: #34d399; background: rgba(52,211,153,0.08); color: #a7f3d0; }
+.doc-body blockquote.callout.warning { border-left-color: #fbbf24; background: rgba(251,191,36,0.08); color: #fde68a; }
+.doc-body blockquote.callout.danger { border-left-color: #f87171; background: rgba(248,113,113,0.08); color: #fecaca; }
+
+/* ── Sidebar Footer ── */
+.doc-sidebar-footer { padding: 8px 12px; border-top: 1px solid #2a2a3e; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.doc-sidebar-footer .sb-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid #2a2a3e; background: transparent; color: #6b7280; cursor: pointer; font-size: 0.7rem; transition: all 0.15s; font-family: inherit; }
+.doc-sidebar-footer .sb-btn:hover { background: rgba(79,70,229,0.1); color: #e0e0e0; }
+
+/* ── TOC Search ── */
+.doc-toc-search { display: none; padding: 6px 12px; border-bottom: 1px solid #2a2a3e; }
+.doc-toc-search.active { display: block; }
+.doc-toc-search input { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid #2a2a3e; border-radius: 6px; background: #0d0d1a; color: #e0e0e0; font-size: 0.72rem; outline: none; font-family: inherit; }
+.doc-toc-search input:focus { border-color: var(--cobalt-600); }
+.doc-toc-search input::placeholder { color: #555; }
+:root.light .doc-toc-search { border-color: #e5e5e5; }
+:root.light .doc-toc-search input { background: #f5f5f5; border-color: #ddd; color: #333; }
+.doc-toc a.filtered-out { display: none; }
+
+/* ── Top-Right Toolbar ── */
+.top-toolbar { position: fixed; top: 12px; right: 88px; z-index: 900; align-items: center; gap: 2px; background: rgba(17,17,27,0.88); backdrop-filter: blur(12px); border: 1px solid #2a2a3e; border-radius: 28px; padding: 3px 5px; }
+:root.light .top-toolbar { background: rgba(255,255,255,0.88); border-color: #ddd; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
+.tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
+.tb-btn.active { background: var(--cobalt-600); color: #fff; }
+.tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+
+/* ── Light Theme ── */
+:root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
+:root.light body { color: #333; background: #f5f5f5; }
+:root.light .doc-sidebar { background: #fff; border-color: #e5e5e5; }
+:root.light .doc-sidebar-header { border-color: #e5e5e5; }
+:root.light .doc-sidebar-footer { border-color: #e5e5e5; }
+:root.light .doc-toc a { color: #666; }
+:root.light .doc-toc a:hover { background: rgba(79,70,229,0.04); color: #333; }
+:root.light .doc-toc a.active { background: rgba(79,70,229,0.08); color: var(--cobalt-600); }
+:root.light .doc-body h2 { color: #222; }
+:root.light .doc-body h3 { color: #333; }
+:root.light .doc-body h4 { color: #444; }
+:root.light .doc-body h5 { color: #555; }
+:root.light .doc-body h6 { color: #666; }
+:root.light .doc-body p, :root.light .doc-body li { color: #444; }
+:root.light .doc-body code { background: rgba(0,0,0,0.06); color: #555; }
+:root.light .doc-body pre { background: #f0f0f0; border-color: #ddd; color: #333; }
+:root.light .doc-body blockquote { background: rgba(79,70,229,0.04); color: #555; border-color: var(--cobalt-400); }
+:root.light .doc-body table th { background: #f0f0f0; color: #555; }
+:root.light .doc-body table td { border-color: #ddd; }
+:root.light .doc-body hr { border-color: #ddd; }
+:root.light .doc-header { background: #f5f5f5; }
+:root.light .doc-header h1 { color: #222; }
+
+@media (max-width: 768px) {
+  .doc-sidebar { display: none; }
+  .doc-sidebar.open { display: flex; position: fixed; top: 0; left: 0; width: 260px; height: 100vh; z-index: 50; box-shadow: 4px 0 20px rgba(0,0,0,0.5); }
+  .doc-body { padding: 0 16px 40px; }
+  .doc-header { padding: 0 16px; }
+}
+
+@media print {
+  .doc-sidebar, .top-toolbar, .progress-bar, .github-corner, .github-corner-hit, .home-link { display: none !important; }
+  .doc-body { color: #000; }
+  .doc-body pre { background: #f5f5f5; border: 1px solid #ccc; color: #000; }
+  .doc-body code { background: #f0f0f0; color: #000; }
+  .doc-body a { color: #000; text-decoration: underline; }
+}
+/* ── GitHub Corner ── */
+.github-corner { position: fixed; top: 0; right: 0; z-index: 950; color: #9ca3af; pointer-events: none; }
+.github-corner-hit { position: fixed; top: 36px; right: 0; width: 36px; height: 36px; z-index: 951; cursor: pointer; }
+body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-hit, body:not(.show-toolbar) .home-link { display: none; }
+.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+@keyframes octocat-wave { 0%,100%{transform:rotate(0)} 20%,60%{transform:rotate(-25deg)} 40%,80%{transform:rotate(10deg)} }
+  .home-link { position: fixed; top: 84px; right: 12px; z-index: 949; width: 36px; height: 36px; border-radius: 8px; background: rgba(0,0,0,0.41); display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 1rem; }
+  .home-link:hover { background: rgba(0,0,0,0.6); }
+  
+
+</style>
+<script data-favicon-chain="1">(function(){var q=["/static/img/favicon.png", "https://www.jaden.tech/static/img/favicon.png", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAI0lEQVR42mPwd3v6nxLMMAwNIAToYwAu544kAwY2FkZgXgAA0G21l0mxILoAAAAASUVORK5CYII="],i=0,l=document.querySelector('link[rel="icon"]'),g=function(){if(i>=q.length)return;var p=new Image();p.onload=function(){l&&(l.href=q[i])};p.onerror=function(){i++;g()};p.src=q[i]};g()})();</script>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<!-- Top-Right Toolbar -->
+<div class="top-toolbar" id="topToolbar">
+  <button class="tb-btn active" id="langZh" onclick="setLang('zh')" title="中文">🇨🇳</button>
+  <button class="tb-btn" id="langEn" onclick="setLang('en')" title="English">🇺🇸</button>
+  <span class="tb-divider"></span>
+  <button class="tb-btn" id="themeBtn" onclick="toggleTheme()" title="切换主题">🌙</button>
+</div>
+
+
+
+<div class="doc-wrapper">
+  <aside class="doc-sidebar" id="sidebar">
+    <div class="doc-sidebar-resize" id="sbResize"></div>
+    <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
+    <div class="doc-sidebar-header">
+      <div class="sidebar-title" title="Git 同步与自动推送" id="sidebarTitle">📄 Git 同步与自动推送</div>
+      <div class="sub-row">
+        <div class="sub"></div>
+        <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
+      </div>
+    </div>
+    <nav class="doc-toc" id="toc"></nav>
+    <!-- TOC Search -->
+    <div class="doc-toc-search" id="tocSearchWrap">
+      <input type="text" id="tocSearchInput" placeholder="搜索章节..." onkeydown="tocSearchKey(event)">
+    </div>
+    <div class="doc-sidebar-footer">
+      <button class="sb-btn" id="tocSearchBtn" onclick="toggleTocSearch()" title="搜索 TOC">🔍</button>
+      <span style="flex:1"></span>
+      <button class="sb-btn" id="collapseBtn" onclick="toggleSidebar()" title="折叠侧边栏">◀◀</button>
+    </div>
+  </aside>
+  <div class="doc-main" id="docMain">
+    <div class="doc-header">
+      <h1>Git 同步与自动推送</h1>
+      <div class="meta">字数: 3,069 · 阅读约 10 分钟<span class="meta-path"> · 路径: <code>llm-radar-git-sync-handbook.md</code></span></div>
+    </div>
+    <div class="doc-body" id="docBody"><blockquote>documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</blockquote>
+<blockquote><code>cache/doc-consolidation/llm-radar-git-sync-extract.md</code>。</blockquote>
+<blockquote>代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（~2779 行）——源文档写作时行号已漂移，正文一律标现行号。</blockquote>
+<h2 id="一-定位">一、定位</h2>
+<p>llm-radar.lab 双实例（本机 macOS + 阿里云 Linux 59.110.66.1）共用同一 remote（github.com:imjaden/llm-radar.lab，main 分支）定时双写。本手册覆盖由此产生的<strong>同步与 git 自愈机制</strong>：三次事故链、方案 D 全链自愈（git-flow-fix）、语义并集自动收敛（fork-converge, CL006）、force 决策反转史（push-anti-overwrite, v1.4）。</p>
+<p>素材：18 份 = git-flow-fix 9 + fork-converge 8 + push-anti-overwrite 1（全部为 solutions/reviews 过程文档）。</p>
+<h2 id="二-功能概述">二、功能概述</h2>
+<ul>
+<li><strong>架构事实</strong>：每次 run 整行重写 3 数据文件 <code>data/snapshot.json</code> + <code>overview.json</code> + <code>timestamp.json</code>（实证 8eee136/d0ad26e/7d0a990 均只动 3 文件）；<code>data/twitter.json</code> 独立 commit 亦 tracked。双机 git 身份不同（Mac <code>t ＜t@t.com＞</code> / Linux <code>Jaden.Li ＜jaden.li@jaden.tech＞</code>）。cron 平台分支见 §三。</li>
+<li><strong>自愈链现状（2026-09-08 终态，即 CL006 后）</strong>：</li>
+</ul>
+<p>  1. run() 顶部 <code>_sync_remote()</code> 只同步（fetch + merge --ff-only），分叉时调 <code>_converge_fork()</code> 收敛，失败回退「本地优先」warning；</p>
+<p>  2. 数据写盘前 <code>_clean_conflict_file()</code> 防护冲突标记（<code>＜＜＜＜＜＜＜ HEAD</code> 等）；</p>
+<p>  3. 末尾 <code>_auto_push()</code> 统一 commit+push；push 被拒 → <code>_push_with_recovery()</code> 收敛（rebase 成功→<strong>普通 push</strong>；rebase 冲突→abort 后 <code>_converge_fork()</code> 语义并集合并→普通 push）；</p>
+<p>  4. 仍失败 → <code>_write_dead_letter()</code> 存档 + warning，不抛异常；</p>
+<p>  5. <strong>全程 0 处 force push</strong>（含 rebase 成功分支——CL006 删除）。</p>
+<ul>
+<li><strong>force 决策反转链（手册时间线要点）</strong>：git-flow-fix v1.3 (08-15) rebase 冲突后尝试 <code>--force-with-lease</code> → v1.4 (09-03, 074ac1b) rebase 冲突<strong>禁 force</strong>（dead-letter + 人工 merge，防覆盖）→ CL006 (09-06~07) <strong>删除全部 force</strong>，改普通 push + 语义并集 merge commit。</li>
+<li><strong>测试隔离</strong>：<code>_skip_push</code> 守卫在 <code>_auto_push()</code> 与 <code>_converge_fork()</code> 方法顶部统一拦截（L682-683 / L607-608），防测试触发真实 git 写操作。</li>
+</ul>
+<h2 id="三-机制与指令说明">三、机制与指令说明</h2>
+<h3 id="3-1-现行代码关键方法-code-核实-2026-09-08">3.1 现行代码关键方法（code 核实，2026-09-08）</h3>
+<table><thead><tr>
+<th>方法/常量</th>
+<th>位置</th>
+<th>行为</th>
+</tr></thead><tbody>
+<tr>
+<td><code>_CONVERGE_WHITELIST</code></td>
+<td>L252</td>
+<td><code>(snapshot.json, overview.json, timestamp.json, twitter.json)</code>；注释明示白名单外（含 twitter-targets.yaml, O-4）冲突 → abort 人工</td>
+</tr>
+<tr>
+<td><code>_CONVERGE_MSG</code></td>
+<td>L253</td>
+<td>merge commit 消息 <code>merge@llm-radar: auto-converge dual-writer data (semantic union)</code></td>
+</tr>
+<tr>
+<td><code>_TIME_FIELDS</code></td>
+<td>L255</td>
+<td>时间字段优先级 <code>last_event_date</code> > <code>date</code> > <code>updated_at</code>（存在即用，不交叉比较）</td>
+</tr>
+<tr>
+<td><code>_git_run(*args)</code></td>
+<td>L257</td>
+<td>git 子进程统一封装，list-form，禁 shell=True，不抛异常</td>
+</tr>
+<tr>
+<td><code>_has_rebase_state()</code> / <code>_abort_rebase()</code></td>
+<td>L267 / L274</td>
+<td>检测并清理 <code>.git/rebase-merge</code>/<code>rebase-apply</code> 残留</td>
+</tr>
+<tr>
+<td><code>_sync_remote()</code></td>
+<td>L280</td>
+<td>pre-run fetch → merge-base 判定 → ff-only / 分叉（warn + converge）/ fetch 失败 warning 本地优先</td>
+</tr>
+<tr>
+<td><code>_clean_conflict_file()</code></td>
+<td>L311</td>
+<td>tracked → <code>git checkout --theirs ＜file＞</code>；untracked → os.remove；失败 warning 直接覆盖写</td>
+</tr>
+<tr>
+<td><code>_write_dead_letter()</code></td>
+<td>L344</td>
+<td>推送失败存档（changelog 截断、限最近 10 条）</td>
+</tr>
+<tr>
+<td><code>_push_with_recovery()</code></td>
+<td>L361</td>
+<td>rejected → pull --rebase 成功→普通 push；冲突→abort→converge→普通 push；失败 dead-letter</td>
+</tr>
+<tr>
+<td><code>_merge_semantic</code> / <code>_union_by_id</code> / <code>_union_snapshot</code></td>
+<td>L420 / L450 / L466</td>
+<td>4 实体维度按 id 并集；同 id 字段级：空值填补 → 时间较新侧胜出 → JSON 字典序 tie-break；base = 较新 generated_at</td>
+</tr>
+<tr>
+<td><code>_union_twitter</code></td>
+<td>L514</td>
+<td>targets 按 url/handle、tweets 按 id 并集</td>
+</tr>
+<tr>
+<td><code>_in_merge_state()</code> / <code>_converge_fork()</code></td>
+<td>L596 / L599</td>
+<td>merge 状态检测 / 自动收敛（9 步流程，见 3.2）</td>
+</tr>
+<tr>
+<td><code>_auto_push()</code></td>
+<td>L680</td>
+<td>顶部 <code>_skip_push</code> 守卫 → git add -A + commit → push（含 partial 分支：质量失败也收敛/兜底）</td>
+</tr>
+<tr>
+<td><code>CRON_SCHEDULE</code></td>
+<td>L2389</td>
+<td><code>'0 <em> </em> <em> </em>' if platform.system() == 'Darwin' else '0 7,14,21 <em> </em> *'</code></td>
+</tr>
+</tbody></table>
+<h3 id="3-2-_converge_fork-九步流程-设计-v1-1-r2-定稿-impl-对照全">3.2 `_converge_fork()` 九步流程（设计 v1.1-r2 定稿，impl 对照全 ✅）</h3>
+<p>1 fetch（L600-603）→ 2 状态判定：HEAD==origin/main 直接 return / 祖先则 ff / 分叉继续（L604-617）→ 3 脏工作区守护：<code>git status --porcelain</code> 非空 → warn return（L619-622）→ 4 merge --no-commit --no-ff + 白名单校验：冲突文件集全 ∈ 白名单才继续，否则 <code>merge --abort</code> + dead-letter + warn「需人工 merge」（L624-636）→ 5 语义解决（snapshot 先于 overview 排序键；L637-644）→ 6 merge commit <code>_CONVERGE_MSG</code>（L645-650）→ 7 普通 push（L651-654，无 force）→ finally 清理 merge/rebase 残留（L662-665）。</p>
+<p>集成点 5 处：<code>_sync_remote</code> 分叉分支 L300-304 / <code>_sync_remote</code> docstring L278-283 / <code>_push_with_recovery</code> 冲突分支 L381-391 / rebase 成功分支 L373-377（原 force-with-lease 改普通 push）/ <code>_auto_push</code> partial 分支 L702-713（push 失败 → 先 <code>git checkout -- data/snapshot.json overview.json</code> 丢弃质量失败数据 → clean → converge，RIG-8）。</p>
+<h3 id="3-3-d0-phase-0-人工收敛流程-历史-一次性-ops-执行">3.3 D0（Phase 0）人工收敛流程（历史/一次性，ops 执行）</h3>
+<p>备份 /tmp → fetch → <code>git merge origin/main --no-commit --no-ff</code> → 语义并集解决（一次性 /tmp 脚本不入库）→ 白名单外冲突 <code>git merge --abort</code> 升级人工 → commit → push → 验证（<code>lr status --json</code> Git 同步 ok；4 实体维度计数 ≥ max 两侧）。历史 3 次人工 reconcile merge：<strong>9d6bd0f / b5de3fe / 3633cf4</strong>（后者为 CL005 分叉 merge 审计对象）。</p>
+<h2 id="四-用法示例">四、用法示例</h2>
+<pre><code class="language-bash"># 分叉计数（判定 ahead/behind，CL006 各轮评审实测口径）
+git rev-list --left-right --count origin/main...HEAD
+
+# 数据采集 + 收敛（heal 入口，= daily-checker action run；绕过 6h 节流）
+lr run --force
+
+# 仅 push 数据（= dk action llm-radar push）
+lr auto-push
+
+# 定时任务状态
+lr crontab --status
+
+# git 自愈单测族（CL006 后 33 用例；全量 266 passed / 2 skipped / 0 failed）
+python3 -m pytest tests/test_gitflow.py -q
+python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_selenium.py -q
+
+# 生产实证观察点：merge commit 消息与 _CONVERGE_MSG 精确一致（实测 299e97a，双亲 ea9172c + eccc122）
+git log --oneline --merges -3</code></pre>
+<p>服务器侧部署/更新：<code>/home/admin/codespace/llm-radar.lab</code> 内 <code>git pull</code>（无需 force push）。</p>
+<h2 id="五-关键决策-原文编号">五、关键决策（原文编号）</h2>
+<h3 id="族-a-git-flow-fix-2026-08-12-15-v1-2-v1-3">族 A git-flow-fix（2026-08-12~15，v1.2/v1.3）</h3>
+<ul>
+<li>事故背景：2026-07-14 rebase 卡死 27 天；2026-08-12 冲突污染数据文件 + 当轮 68 实体丢失。根因链 4 级：两机同时 auto-push 分叉 → pull --rebase 无兜底 → run 继续把冲突标记当数据写盘 → auto-push 无恢复。</li>
+<li>方案对比 A/B/C/D：A「pull --rebase 失败 abort 继续」/ B「先 commit 再 pull --rebase」/ C「fetch+merge --no-edit 冲突 abort」均不充分；<strong>D「pre-run fetch 快进 + auto-push 冲突自愈闭环」✅ 采用</strong>（2026-08-12 用户确认 <strong>A1 B1 C1 D2</strong>：A1 每小时+6h 防抖 / B1 fetch+merge/rebase/force-with-lease 链 / C1 三个写盘函数全加 / D2 仅靠真实 cron 周期观察）。</li>
+<li><strong>D1</strong> <code>_sync_remote()</code> pre-run 同步（仅同步不 commit，REA-1 时序修正）；<strong>D2</strong> <code>_auto_push()</code>→<code>_push_with_recovery()</code> 冲突自愈；<strong>D3</strong> 写盘冲突标记防护（tracked→checkout --theirs / untracked→os.remove，RIG-1 修正）；<strong>D4</strong> cron <code>0 <em> </em> <em> </em></code> 每小时 + 6h 防抖。run() 调用顺序（RIG-3 修正）：<code>_sync_remote</code> → 采集 → LLM → 质量门禁 → D3 写盘 → <code>_auto_push</code>。</li>
+<li>review 修正：<strong>REA-1</strong>（时序标注）/ <strong>RIG-1</strong>（untracked 分支）/ <strong>RIG-2</strong>（fetch 失败 warning 继续）/ <strong>RIG-3</strong>（调用顺序）→ 复审 100/100 PASS。</li>
+<li><strong>v1.3</strong>（触发：08-15 服务器 5 ahead/10 behind 连续多轮失败）：<strong>D2 修订</strong>——rebase 冲突分支 abort 后尝试 <code>--force-with-lease</code>（lease 提供安全边界，确认 <strong>A1</strong>；A2 rev-list 预检否决；<strong>B1</strong> 新增 2 单测）。RIG-1：风险表改「两机并发时远端不旧，force-push 暂时丢失对方本轮新实体，下轮 _sync_remote + merge_entities 重新合并」。</li>
+<li>终审（v1.3-rereview-v1.1, 2026-08-15）：<strong>100/100 → Rating A → PASS</strong>（0/0/0）；「实现与设计逐项对应，14/14 单测通过。v1.3 修复闭环完成」。</li>
+</ul>
+<h3 id="族-c-push-anti-overwrite-v1-4-2026-09-03-commit-074ac1b-时序上先于-cl006">族 C push-anti-overwrite / v1.4（2026-09-03, commit 074ac1b）— 时序上先于 CL006</h3>
+<ul>
+<li>事故：服务器 clone rebase 冲突后 force-with-lease 推旧链 ad62fa8，抹掉 Mac 侧 CL005 全链（16 ahead/3 behind）。</li>
+<li><strong>漏洞本质</strong>：<code>--force-with-lease</code> 仅校验「远端从 fetch 后未被再改」，<strong>不校验 push 内容是否含远端 commit</strong>；服务器 lease 基线一致 → 校验通过 → 推旧链 → 覆盖丢数据。</li>
+<li>决策：else 分支（rebase 冲突）由「尝试 force-with-lease」改为「abort 清理 → dead-letter + 人工 merge」（<code>_print_err</code>「已停止 auto-push (防覆盖), 需人工 merge」）；rebase 成功分支 force-with-lease 保留（该路径 push 内容含远端，force 安全）。测试：3 用例更新/新增，<code>test_gitflow</code> 13 passed，全量 222 passed。</li>
+<li>终审（push-anti-overwrite-audit）：<strong>100/100 (A) → PASS</strong>——「修复正确且最小化……彻底阻断了 rebase 冲突场景下的自动覆盖风险」。</li>
+</ul>
+<h3 id="族-b-fork-converge-cl006-2026-09-06-07-闭环-llm-radar-cl006">族 B fork-converge（CL006, 2026-09-06~07, 闭环 LLM-RADAR-CL006）</h3>
+<ul>
+<li>触发：2026-09-06 daily-checker 报「Git 分叉 2 ahead/2 behind，lr run --force 复验仍异常」。根因三层：架构（双实例双写同一 main）/ 写集（每次整行重写 3 文件）/ 机制（v1.4 残留缺口：冲突即停不自愈）。</li>
+<li>决策确认 <strong>A1~A4</strong>：A1 保留双机双写同一 main（不做单写者改造）/ A2 收敛=语义并集 / A3 触发=双保险（run sync 检测 + push 被拒兜底）/ A4 现状分叉 Phase 0 收敛在评审 PASS 后由 ops 执行。</li>
+<li>设计模块：<strong>D0</strong> Phase 0 现状收敛（ops，备份 + 一次性脚本语义并集）；<strong>D1</strong> 语义合并规则（数据白名单 4 文件；providers/people/tools/llms 按 id 并集；同 id 逐字段取非空较新值，冲突以较新时间侧胜出，tie-break JSON 字典序；hotspots 并集后按 date 降序截断至 max 两侧；changelog 按 (type,dimension,id) 并集截断；stats 重算）；<strong>D2</strong> <code>_converge_fork()</code>（见 §3.2，安全边界：全程无 force、白名单外 abort 人工、脏工作区不启动）；<strong>D3</strong> 集成点 3+（含删除全部 force）；<strong>D4</strong> 跨仓（daily-checker 零改动、AGENTS.md 同步、服务器部署）。</li>
+<li>评审链三审：v1.0 CONDITIONAL PASS 70/100（<strong>RIG-1~6</strong> + O-1~3，union=101 实证基线、hotspots union=92&gt;90 截断例外）→ v1.1 修复 RIG-1~6（RIG-1 overview 7 字段 / RIG-2 <code>_union_record</code> 字段级规则 / RIG-3 去硬编码 / RIG-4 docstring 同步 / RIG-5 partial 纳入 / RIG-6 字典序 tie-break）85/100（新 <strong>RIG-7</strong> overview 缺 v/r/rd、<strong>RIG-8</strong> partial 脏守护矛盾、<strong>RIG-9</strong> 多时间字段优先级未定义）→ v1.1-r2 修复 <strong>100/100 PASS (A)</strong>（+观察 <strong>O-4</strong> twitter-targets.yaml 白名单表内但非合并对象，需注明「白名单外—冲突 abort 人工」）。</li>
+<li>实现审计（ea9172c, 2026-09-07）：D1/D2/D3 逐项对应 ✅；AC1-AC5 中 AC2 含<strong>生产自动收敛实证 299e97a merge commit</strong>（消息与 <code>_CONVERGE_MSG</code> 精确一致），终态 local <mark class="hl"> origin/main </mark> 6ee0c5d (0/0 clean)；唯一 🟡 <strong>DOC-1</strong> AGENTS.md L190 描述过期（受保护指令文件，待用户授权）。<strong>95/100 → PASS (A)</strong>。🟢 <strong>IMPL-OBS-1/2</strong>（twitter 同 id 字典序近似无损；generated_at 平局取左理论非对称实测不可达）。</li>
+<li>CL005 fork-merge-audit（09-02, merge 3633cf4）：冲突解决数据新鲜度优先（21:02 &gt; 18:42 取远端），代码零回退，98/100 (A)。</li>
+</ul>
+<h2 id="六-已知坑">六、已知坑</h2>
+<ul>
+<li><strong>v1.3 教训</strong>：rebase 冲突后 force-with-lease 在双 clone 场景可致数据覆盖——lease 不校验 push 内容含远端 commit（C 族 074ac1b 修复，后 CL006 全去 force）。现行终态无 force，勿回退。</li>
+<li><strong>冲突标记当数据写盘</strong>：若 run 在 rebase 残留态继续执行，<code>＜＜＜＜＜＜＜ HEAD</code> 会被当数据写入 snapshot；D3 防护已覆盖三个写盘函数，改动须保持。</li>
+<li><strong>数据 commit 成功但 push 持续失败</strong> → ahead 增长、分叉拉大、dead-letter 堆积（旧 v1.2 缺口）；现行收敛链已覆盖，但 dead-letter 出现「双向分叉」字样时应人工 merge（勿 force）。</li>
+<li><strong>Mac crontab 分针记载不一致</strong>：A 族文档记 <code>0 <em> </em> <em> </em></code>（0 分），B 族 fork-converge 记 <code>40 <em> </em> <em> </em></code>（40 分），0→40 变更未见文档记载 [待核]；Linux 侧 <code>0 7,14,21 <em> </em> *</code>（0 分）。查证以 <code>lr crontab --list</code> 实况为准。</li>
+<li><strong>行号漂移</strong>：源文档引用的方法行号随 CL006 增量（collector +338）整体后移；本文一律标 2026-09-08 现行号。</li>
+<li><strong>项目路径两种写法</strong>：A 族 review 文件头写 <code>~/CodeSpace/llm-radar.jaden.tech</code>，B/C 族写 <code>llm-radar.lab</code>——同仓库历史更名所致，引用以 llm-radar.lab 为准（Q3/引用清理范围）。</li>
+<li><strong>测试隔离</strong>：<code>temp_snapshot</code> fixture 只隔离 snapshot/data_dir，<code>_write_timestamp</code>/<code>_write_overview</code> 仍写真实根文件——跑完全量 pytest 后 <code>git checkout -- timestamp.json overview.json data/snapshot.json</code> 还原。</li>
+</ul>
+<h2 id="七-参考文档">七、参考文档</h2>
+<p>归档说明：18 份素材均为过程文档，已随 docs@archive（2026-09-08）移入 archive 桶，档案 = <code>documents/archive/{solutions,reviews}-20260908/</code>。Q3 改名项同批落地：reviews/ 4 份 <code>fork-converge-<em></code> 补 <code>git-</code> 段 → <code>llm-radar-git-fork-converge-</em></code>；<code>cl005-fork-merge-audit</code> 补 <code>git-</code> 段 → <code>llm-radar-cl005-git-fork-merge-audit-*</code>；<code>git-flow-fix-impl-v1.0</code> 迁 reviews 桶。</p>
+<h3 id="族-a-git-flow-fix-9-份">族 A git-flow-fix（9 份）</h3>
+<table><thead><tr>
+<th>源文件（原位 documents/…）</th>
+<th>处置</th>
+</tr></thead><tbody>
+<tr>
+<td>solutions/llm-radar-git-flow-fix-design-v1.2-20260812.md</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>solutions/llm-radar-git-flow-fix-design-v1.3-20260815.md</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>solutions/llm-radar-git-flow-fix-impl-v1.0-20260813.md（原存 solutions/，Q3 迁 reviews 桶）</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-review-v1.0-20260812.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-impl-audit-v1.0-20260813.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-ops-verify-v1.0-20260813.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-rereview-v1.2-20260812.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-v1.3-review-v1.0-20260815.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-flow-fix-v1.3-rereview-v1.1-20260815.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+</tbody></table>
+<h3 id="族-b-fork-converge-8-份">族 B fork-converge（8 份）</h3>
+<table><thead><tr>
+<th>源文件（原位 documents/…）</th>
+<th>处置</th>
+</tr></thead><tbody>
+<tr>
+<td>solutions/llm-radar-git-fork-converge-design-v1.0-20260906.md</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>solutions/llm-radar-git-fork-converge-design-v1.1-20260906.md</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>solutions/llm-radar-git-fork-converge-design-v1.1-r2-20260906.md</td>
+<td>已归档 → archive/solutions-20260908/</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-fork-converge-design-review-v1.0-20260906.md</td>
+<td>已归档 → archive/reviews-20260908/（Q3 改名：原 llm-radar-fork-converge-design-review-v1.0-20260906.md 补 git- 段）</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-fork-converge-design-rereview-v1.1-20260906.md</td>
+<td>已归档 → archive/reviews-20260908/（Q3 改名：同上补 git- 段）</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-fork-converge-design-rereview-v1.1-r2-20260906.md</td>
+<td>已归档 → archive/reviews-20260908/（Q3 改名：同上补 git- 段）</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-git-fork-converge-impl-audit-20260907.md</td>
+<td>已归档 → archive/reviews-20260908/（族 B 终审；Q3 改名：补 git- 段）</td>
+</tr>
+<tr>
+<td>reviews/llm-radar-cl005-git-fork-merge-audit-20260902.md</td>
+<td>已归档 → archive/reviews-20260908/（Q3 改名：补 git- 段）</td>
+</tr>
+</tbody></table>
+<h3 id="族-c-push-anti-overwrite-1-份">族 C push-anti-overwrite（1 份）</h3>
+<table><thead><tr>
+<th>源文件（原位 documents/…）</th>
+<th>处置</th>
+</tr></thead><tbody>
+<tr>
+<td>reviews/llm-radar-push-anti-overwrite-audit-20260903.md</td>
+<td>已归档 → archive/reviews-20260908/</td>
+</tr>
+</tbody></table>
+<p>相关现行保留项（不归档）：<code>AGENTS.md</code>（仓库根，受保护指令文件；L190 描述需按 CL006 终态更新，待用户授权——DOC-1）、<code>cache/doc-consolidation/llm-radar-git-sync-extract.md</code>（gitignored 提炼产物）。</p></div>
+  </div>
+</div>
+<script>
+(function() {
+  // ── Bare mode: URL 入参驱动侧边栏/工具栏显示 ──
+  var params = new URLSearchParams(location.search);
+  // 默认展示；?sidebar=0 / ?toolbar=0 显式隐藏（知识库嵌入由 layout-knowledge 追加该参数）
+  if (params.get('sidebar') !== '0') document.body.classList.add('show-sidebar');
+  if (params.get('toolbar') !== '0') document.body.classList.add('show-toolbar');
+
+  // ── Content width: ?width=narrow|medium|wide|xwide (不持久化, 默认 medium) ──
+  var w = params.get('width');
+  if (w === 'narrow') document.body.classList.add('width-narrow');
+  else if (w === 'wide') document.body.classList.add('width-wide');
+  else if (w === 'xwide') document.body.classList.add('width-xwide');   // CL048: 跟随容器, 上限 1600
+  // medium 或未指定: 不加 class, 用默认 960px
+
+  // ── md 路径: ?show-md=1 显示 (默认隐藏, 隐私) ──
+  if (params.get('show-md') === '1') document.body.classList.add('show-md');
+
+  const body = document.getElementById('docBody');
+  const toc  = document.getElementById('toc');
+  const headings = body.querySelectorAll('h2, h3');
+  const tocItems = [];
+
+  /* ═══════ i18n & Theme ═══════ */
+  var _lang = localStorage.getItem('html-gen:doc_lang');
+  _lang = (_lang === 'zh' || _lang === 'en') ? _lang : 'zh';
+  var L = { zh: { pages: '共 {n} 节' }, en: { pages: '{n} sections' } };
+  function t(key, params) { var s = L[_lang][key]; Object.keys(params).forEach(function(k) { s = s.replace('{'+k+'}', params[k]); }); return s; }
+  document.getElementById('langZh').classList.toggle('active', _lang === 'zh');
+  document.getElementById('langEn').classList.toggle('active', _lang === 'en');
+
+  window.setLang = function(lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    _lang = lang;
+    try { localStorage.setItem('html-gen:doc_lang', lang); } catch(e) {}
+    document.getElementById('langZh').classList.toggle('active', lang === 'zh');
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    updateSub();
+  };
+
+  var _theme = localStorage.getItem('html-gen:doc_theme');
+  if (_theme === 'light') document.documentElement.classList.add('light');
+  document.getElementById('themeBtn').textContent = (_theme === 'light') ? '☀️' : '🌙';
+
+  window.toggleTheme = function() {
+    var r = document.documentElement;
+    var isLight = !r.classList.contains('light');
+    r.classList.toggle('light', isLight);
+    try { localStorage.setItem('html-gen:doc_theme', isLight ? 'light' : 'dark'); } catch(e) {}
+    document.getElementById('themeBtn').textContent = isLight ? '☀️' : '🌙';
+  };
+
+  // Title click → copy path (via meta text)
+  document.getElementById('sidebarTitle').addEventListener('click', function() {
+    var metaEl = document.querySelector('.doc-header .meta');
+    var m = metaEl ? metaEl.textContent.match(/路径:\s*(.+)/) : null;
+    var target = m ? m[1].trim() : decodeURI(window.location.href);
+    if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
+      copyText(target, '已复制: ' + target);
+    }
+  });
+
+  function showToast(msg) {
+    var el = document.getElementById('docToast'); if (!el) { el = document.createElement('div'); el.id = 'docToast'; el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:8px 20px;background:var(--cobalt-950);color:#e0e0e0;border-radius:8px;font-size:0.78rem;z-index:9999;border:1px solid var(--cobalt-700);opacity:0;transition:opacity 0.2s;white-space:nowrap;pointer-events:none'; document.body.appendChild(el); }
+    el.textContent = msg; el.style.opacity = '1';
+    clearTimeout(el._hide); el._hide = setTimeout(function() { el.style.opacity = '0'; }, 2500);
+  }
+
+  /* ═══════ html-gen:clipboard-copy v1 BEGIN —— canonical, 四模板逐字节一致, 守卫测试锁定 ═══════ */
+  function copyText(text, okMsg, failMsg, onOk) {
+    var _toast = (typeof showToast === 'function') ? showToast
+      : (typeof showKwToast === 'function') ? showKwToast
+      : function (m) { try { console.log('[html-gen] ' + m); } catch (e) {} };
+    var done = function () { if (onOk) onOk(); if (okMsg) _toast(okMsg); };
+    var fail = function () { _toast(failMsg || '复制失败，请手动选中文本复制'); };
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { done(); } else { fail(); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();                       /* 非安全上下文 ⇒ 直接回退, 不得依赖 catch */
+    }
+  }
+  /* ═══════ html-gen:clipboard-copy v1 END ═══════ */
+
+  // Section count
+  var _h2Count = body.querySelectorAll('h2').length;
+  function updateSub() {
+    var subEl = document.querySelector('.doc-sidebar-header .sub');
+    if (!subEl) return;
+    var base = (subEl.textContent || '').replace(/\s*共\s*\d+\s*节.*|\s*\d+\s*sections.*/, '').trim();
+    var text = t('pages', {n: _h2Count});
+    subEl.textContent = (base ? base + ' · ' : '') + text;
+  }
+  updateSub();
+
+  /* ═══════ H3 Toggle ═══════ */
+  var _h3Visible = false;
+  window.toggleH3 = function() {
+    _h3Visible = !_h3Visible;
+    var btn = document.getElementById('h3Toggle');
+    if (btn) { btn.classList.toggle('on', _h3Visible); btn.textContent = _h3Visible ? 'H3 ✓' : 'H3'; }
+    try { localStorage.setItem('html-gen:doc:h3-visible', _h3Visible); } catch(e) {}
+    var h3s = document.querySelectorAll('.toc-h3');
+    for (var i = 0; i < h3s.length; i++) h3s[i].classList.toggle('show', _h3Visible);
+  };
+  try { if (localStorage.getItem('html-gen:doc:h3-visible') === 'true') { _h3Visible = true; document.getElementById('h3Toggle').classList.add('on'); document.getElementById('h3Toggle').textContent = 'H3 ✓'; } } catch(e) {}
+
+  /* ═══════ Sidebar Collapse ═══════ */
+  var _sidebarCollapsed = false;
+  window.toggleSidebar = function() {
+    _sidebarCollapsed = !_sidebarCollapsed;
+    var sb = document.getElementById('sidebar'); var btn = document.getElementById('collapseBtn');
+    if (sb) sb.classList.toggle('collapsed', _sidebarCollapsed);
+    if (btn) btn.textContent = _sidebarCollapsed ? '▶▶' : '◀◀';
+    try { localStorage.setItem('html-gen:doc:sidebar-collapsed', _sidebarCollapsed); } catch(e) {}
+    setTimeout(function() { updateProgress(); }, 300);
+  };
+  window.collapseSidebar = function() { if (!_sidebarCollapsed) toggleSidebar(); };
+  window.expandSidebar = function() { if (_sidebarCollapsed) toggleSidebar(); };
+  try { if (localStorage.getItem('html-gen:doc:sidebar-collapsed') === 'true') toggleSidebar(); } catch(e) {}
+
+  document.addEventListener('keydown', function(e) {
+    if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+    if (!e.metaKey && !e.ctrlKey) {
+      if (e.key === '[') { e.preventDefault(); collapseSidebar(); }
+      else if (e.key === ']') { e.preventDefault(); expandSidebar(); }
+    }
+  });
+
+  /* ═══════ TOC Search ═══════ */
+  var _tocSearchActive = false, _tocSearchTimer;
+  window.toggleTocSearch = function() {
+    _tocSearchActive = !_tocSearchActive;
+    var wrap = document.getElementById('tocSearchWrap');
+    var input = document.getElementById('tocSearchInput');
+    var btn = document.getElementById('tocSearchBtn');
+    if (wrap) wrap.classList.toggle('active', _tocSearchActive);
+    if (btn) btn.style.color = _tocSearchActive ? 'var(--cobalt-400)' : '';
+    if (_tocSearchActive) {
+      setTimeout(function() { input.focus(); input.select(); }, 50);
+    } else {
+      input.value = '';
+      doTocFilter('');
+    }
+  };
+
+  function doTocFilter(q) {
+    tocItems.forEach(function(a) {
+      a.classList.toggle('filtered-out', q.length >= 2 && a.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  }
+
+  document.getElementById('tocSearchInput').addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    clearTimeout(_tocSearchTimer);
+    _tocSearchTimer = setTimeout(function() { doTocFilter(q); }, 150);
+  });
+
+  window.tocSearchKey = function(e) {
+    if (e.key === 'Escape') {
+      _tocSearchActive = true; toggleTocSearch(); // force close
+    } else if (e.key === 'Enter') {
+      var q = document.getElementById('tocSearchInput').value.toLowerCase().trim();
+      if (q.length >= 2) {
+        var match = tocItems.find(function(a){ return !a.classList.contains('filtered-out'); });
+        if (match) match.click();
+        toggleTocSearch();
+      }
+    }
+  };
+
+  // Click away to close
+  document.addEventListener('click', function(e) {
+    if (_tocSearchActive && !e.target.closest('.doc-toc-search') && e.target !== document.getElementById('tocSearchBtn')) {
+      _tocSearchActive = true; toggleTocSearch();
+    }
+  });
+
+  /* ═══════ TOC ═══════ */
+  headings.forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a'); anchor.className = 'anchor-link'; anchor.textContent = '\u00b6'; anchor.href = '#' + h.id;
+    anchor.addEventListener('click', function(e) { e.preventDefault(); var url = window.location.href.split('#')[0] + '#' + h.id; copyText(url, null, '复制失败，请手动复制链接', function() { anchor.textContent = '\u2713'; setTimeout(function() { anchor.textContent = '\u00b6'; }, 1500); }); });
+    h.appendChild(anchor);
+    var level = h.tagName.toLowerCase().replace('h', '');
+    var link = document.createElement('a'); link.href = '#' + h.id; link.textContent = h.textContent; link.className = 'toc-h' + level; link.dataset.target = h.id;
+    link.addEventListener('click', function(e) { e.preventDefault(); var t = document.getElementById(this.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth' }); });
+    toc.appendChild(link); tocItems.push(link);
+  });
+
+  // h4-h6 anchors (not in TOC)
+  document.querySelectorAll('.doc-body h4, .doc-body h5, .doc-body h6').forEach(function(h, i) {
+    if (!h.id) h.id = 'section-' + i;
+    var anchor = document.createElement('a');
+    anchor.className = 'anchor-link';
+    anchor.href = '#' + h.id;
+    anchor.textContent = '\u00b6';
+    h.appendChild(anchor);
+  });
+
+  function onScroll() {
+    var current = ''; headings.forEach(function(h) { if (h.getBoundingClientRect().top <= 100) current = h.id; });
+    tocItems.forEach(function(a) { a.classList.toggle('active', a.dataset.target === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  body.querySelectorAll('pre').forEach(function(pre) {
+    var btn = document.createElement('button'); btn.className = 'copy-btn'; btn.textContent = '复制';
+    btn.addEventListener('click', function() {
+      var code = pre.querySelector('code'); var text = code ? code.textContent : pre.textContent;
+      copyText(text, null, null, function() { btn.textContent = '已复制'; setTimeout(function() { btn.textContent = '复制'; }, 2000); });
+    });
+    pre.appendChild(btn);
+  });
+
+  body.querySelectorAll('pre code').forEach(function(code) {
+    var text = code.textContent; var lines = text.split('\n'); if (lines.length > 0 && lines[lines.length-1] === '') lines.pop(); if (lines.length < 2) return;
+    code.textContent = ''; lines.forEach(function(line, idx) { var span = document.createElement('span'); span.className = 'line'; span.textContent = line; code.appendChild(span); if (idx < lines.length-1) code.appendChild(document.createTextNode('\n')); });
+    code.classList.add('code-with-lines');
+  });
+
+  var main = document.getElementById('docMain'); var bar = document.getElementById('progressBar');
+  function updateProgress() { var p = main.scrollTop / (main.scrollHeight - main.clientHeight); bar.style.width = (p * 100) + '%'; }
+  main.addEventListener('scroll', updateProgress, { passive: true }); updateProgress();
+
+  var lb = document.getElementById('lightbox'); var lbImg = document.getElementById('lightboxImg');
+  body.querySelectorAll('img').forEach(function(img) { img.addEventListener('click', function(e) { e.stopPropagation(); lbImg.src = this.src; lb.classList.add('active'); }); });
+  window.closeLightbox = function(e) { if (!e || e.target === lb || e.target === document.querySelector('.lb-close')) lb.classList.remove('active'); };
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && lb.classList.contains('active')) lb.classList.remove('active'); });
+
+  /* ── Sidebar Resize ── */
+  (function() {
+    var sb = document.getElementById('sidebar');
+    var handle = document.getElementById('sbResize');
+    var dragging = false;
+    handle.addEventListener('mousedown', function(e) {
+      e.preventDefault();
+      dragging = true;
+      handle.classList.add('active');
+    });
+    document.addEventListener('mousemove', function(e) {
+      if (!dragging) return;
+      var w = e.clientX;
+      w = Math.max(200, Math.min(400, w));
+      sb.style.width = w + 'px';
+      sb.style.minWidth = w + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+      if (dragging) {
+        dragging = false;
+        handle.classList.remove('active');
+        try { localStorage.setItem('html-gen:doc:sidebar-width', sb.style.width); } catch(e) {}
+      }
+    });
+    try { var sw = localStorage.getItem('html-gen:doc:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+  })();
+})();
+</script>
+</body>
+</html>

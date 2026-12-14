@@ -1,0 +1,22 @@
+[
+  {
+    "key": "overview",
+    "label": "总览",
+    "icon": "📌"
+  },
+  {
+    "key": "pipeline",
+    "label": "采集管线",
+    "icon": "🛠"
+  },
+  {
+    "key": "interface",
+    "label": "接口与入口",
+    "icon": "🖥"
+  },
+  {
+    "key": "operations",
+    "label": "运维与自愈",
+    "icon": "⚙️"
+  }
+]
