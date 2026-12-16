@@ -102,6 +102,48 @@ def last_wake(run=None, now=None):
     return out
 
 
+def asleep_hours_between(start, now=None, run=None):
+    """[start, now] 区间内的睡眠小时数（2026-12-16 口径：抵扣「未运行」判据）。
+
+    解析 pmset 全部事件：Sleep/DarkWake 起、Wake 止；区间重叠部分求和。
+    读不到 pmset / 解析不到 ⇒ 0.0（不抵扣，宁可照报）。
+    """
+    ref = now or datetime.now(timezone.utc).astimezone()
+    if getattr(start, 'tzinfo', None) is None:
+        start = start.replace(tzinfo=ref.tzinfo)
+    run = run or _run
+    try:
+        text = run(['pmset', '-g', 'log'])
+    except Exception:                                            # noqa: BLE001
+        return 0.0
+    evs = []
+    for m in _PMSET_RE.finditer(text or ''):
+        try:
+            ts = datetime.strptime(m.group('ts'), '%Y-%m-%d %H:%M:%S').replace(tzinfo=ref.tzinfo)
+        except ValueError:
+            continue
+        evs.append((ts, m.group('ev')))
+    if not evs:
+        return 0.0
+    evs.sort()
+    spans, cur = [], None
+    for ts, ev in evs:
+        if ev in ('Sleep', 'DarkWake'):
+            if cur is None:
+                cur = ts
+        elif ev == 'Wake' and cur is not None:
+            spans.append((cur, ts))
+            cur = None
+    if cur is not None:
+        spans.append((cur, ref))
+    total = 0.0
+    for a, b in spans:
+        lo, hi = max(a, start), min(b, ref)
+        if hi > lo:
+            total += (hi - lo).total_seconds()
+    return round(total / 3600, 2)
+
+
 def lid_closed(run=None):
     """→ True 合盖 / False 开盖 / None 读不到（不据此判）。"""
     run = run or _run

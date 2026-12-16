@@ -32,14 +32,28 @@ DEFERRED = REPO / 'cache' / 'records' / 'collect-report-deferred.jsonl'
 NET_CACHE = REPO / 'cache' / 'records' / 'collect-report-netprobe.json'
 RECOVERIES = REPO / 'cache' / 'records' / 'collect-report-recoveries.json'
 RECOVERY_TTL_HOURS = 24
-RUN_IDLE_HOURS = 7.0           # 6h 最小采集间隔 + 1h 容差（D3 裁定 2026-12-12）
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:                                                            # 配置真源（2026-12-16）
+    import lr_config as _cfg                                    # noqa: PLC0415
+except Exception:                                               # noqa: BLE001
+    _cfg = None
+
+
+def _cfg_get(key, default):
+    try:
+        return _cfg.get(key, default) if _cfg else default
+    except Exception:                                           # noqa: BLE001
+        return default
+
+
+RUN_IDLE_HOURS = float(_cfg_get('collect.idle_hours', 7.0))     # 醒着时超过这么久没新一轮 ⇒ 未运行
 WAKE_GRACE_HOURS = 2.0        # 长睡刚醒：空档属睡眠丢槽，不属采集器停摆（2026-12-13）
 DEFERRED_MAX_LINES = 1000     # deferred 记账上限（行）
 DEFERRED_KEEP_DAYS = 30       # deferred 记账保留窗（天）
 NET_TTL_MIN = 10               # GitHub 探测结果缓存（避免每小时重复外呼）        # 恢复记录只在日报里说一次（CL363 STOP-3）
 LOG = REPO / 'cache' / 'logs' / 'llm-radar-collector' / 'collector.log'
 
-FRESH_HOURS = 6.5          # 必须 > 主采集 6h 节流
+FRESH_HOURS = float(_cfg_get('alert.age_warn_hours', 36.0))   # 真源 config/llm-radar.yaml（2026-12-16: 6.5→36）
 FAIL_ALERT = 3             # 全局连续失败阈值
 DEGRADED_ALERT = 2         # 已降级源数量阈值
 HOTSPOT_LIMIT = 6
@@ -294,6 +308,28 @@ def run_gap_hours(h, now=None):
     return max(0.0, ((now or datetime.now()) - t).total_seconds() / 3600)
 
 
+def sleep_hours_since(h, now=None):
+    """末轮采集之后机器睡了多久（小时）；读不到 pmset 给 0.0（不抵扣）。"""
+    try:
+        start = datetime.fromisoformat(h.get('last_run_at') or '')
+    except (TypeError, ValueError):
+        return 0.0
+    try:
+        sys.path.insert(0, str(REPO / 'scripts'))
+        from sleep_gate import asleep_hours_between                        # noqa: PLC0415
+        return max(0.0, float(asleep_hours_between(start, now=now)))
+    except Exception:                                                      # noqa: BLE001
+        return 0.0
+
+
+def awake_gap_hours(h, now=None):
+    """墙钟 gap 扣掉睡眠时长 ⇒ 「醒着时没在采集」的真实时长（2026-12-16 口径）。"""
+    gap = run_gap_hours(h, now)
+    if gap is None:
+        return None
+    return max(0.0, gap - sleep_hours_since(h, now))
+
+
 def _short_ts(s):
     """'2026-12-09T21:43:06.18' → '12-09 21:43'。"""
     try:
@@ -372,7 +408,7 @@ def trigger_line(f, h, reasons, now=None):
                      + (f"（首败 {h['first_fail'].replace('T', ' ')[5:]}）" if h.get('first_fail') else ''))
     if 'degraded' in reasons:
         parts.append(f"信息源无法访问：{'、'.join(h['degraded'])}（{len(h['degraded'])} 个 ≥3 连败）")
-    gap = run_gap_hours(h, now)
+    gap = awake_gap_hours(h, now)
     if h.get('last_run_success') is True and gap is not None and gap > RUN_IDLE_HOURS:
         parts.append(f"采集器 {gap:.1f}h 未运行")
     return '- 触发原因：' + ('；'.join(parts) if parts else '见下（判据命中但无业务描述）')
@@ -390,7 +426,7 @@ def root_causes(f, h, reasons, now=None):
     if 'degraded' in reasons:
         root.append('源降级：' + ' / '.join(h['degraded']) + f'（{len(h["degraded"])} 个源连续失败 ≥3）')
 
-    last_ok, gap = h.get('last_run_success'), run_gap_hours(h, now)
+    last_ok, gap = h.get('last_run_success'), awake_gap_hours(h, now)
     if last_ok is False:                                    # 真失败：给 error_kind + 日志末行原文
         det = f"末轮失败（{_short_ts(h.get('last_run_at'))}"
         if h.get('last_error_kind'):
@@ -429,7 +465,7 @@ def sleep_break_state(f, h, reasons, now=None):
     """
     if not reasons or 'fails' in reasons or 'degraded' in reasons:
         return {'sleep_break': False, 'detail': ''}
-    gap = run_gap_hours(h, now)
+    gap = awake_gap_hours(h, now)
     if h.get('last_run_success') is not True or gap is None or gap <= RUN_IDLE_HOURS:
         return {'sleep_break': False, 'detail': ''}
     lw = wake_grace_state(now=now)

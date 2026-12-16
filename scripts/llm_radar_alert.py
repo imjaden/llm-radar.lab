@@ -33,7 +33,12 @@ DATA_DIR = REPO_ROOT / 'data'
 STATE_PATH = Path(os.environ.get('LLM_RADAR_ALERT_STATE')
                   or REPO_ROOT / 'cache' / 'state' / 'alert-state.json')
 
-STALE_HOURS = float(os.environ.get('LLM_RADAR_ALERT_STALE_HOURS') or 6.5)
+try:                                                              # 配置真源（2026-12-16）
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lr_config as _cfg                                      # noqa: PLC0415
+    STALE_HOURS = float(_cfg.get('alert.age_warn_hours', 36.0))
+except Exception:                                                 # noqa: BLE001
+    STALE_HOURS = float(os.environ.get('LLM_RADAR_ALERT_STALE_HOURS') or 36.0)
 DEDUPE_HOURS = float(os.environ.get('LLM_RADAR_ALERT_DEDUPE_HOURS') or 24.0)
 # 连败门槛: 凭据类一次性确定（1 次即报）；可自愈类给足重试余量（避免抖动）
 RETRY_GATE = {'model': 2, 'quota': 2, 'network': 3, 'other': 3}

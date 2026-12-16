@@ -62,10 +62,13 @@ def test_model_warns_from_second_failure():
 
 
 def test_stale_data_is_critical_and_threshold_aware():
-    old = A.classify(healthy_metrics(), {'last_run_at': ts(7)}, now=NOW, x_health={})
+    # 2026-12-16：过期阈值由 6.5h 放宽到 36h（真源 config/llm-radar.yaml），
+    # 故 7h 不再算过期；判据仍在「过阈值才报」这条线上。
+    old = A.classify(healthy_metrics(), {'last_run_at': ts(37)}, now=NOW, x_health={})
     fresh = A.classify(healthy_metrics(), {'last_run_at': ts(1)}, now=NOW, x_health={})
+    mid = A.classify(healthy_metrics(), {'last_run_at': ts(7)}, now=NOW, x_health={})
     assert [a['kind'] for a in old] == ['stale'] and old[0]['level'] == 'critical'
-    assert fresh == []
+    assert fresh == [] and mid == []
 
 
 def test_degraded_sources_are_reported_once():

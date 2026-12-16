@@ -38,6 +38,15 @@ def sg():
 NOW = datetime(2026, 12, 10, 8, 55)
 
 
+@pytest.fixture(autouse=True)
+def _no_sleep_deduction(request, monkeypatch):
+    """默认不扣睡眠时长（真 pmset 读数随机器而异，会让用例不稳定）；
+    需要「扣掉睡眠」的用例自己覆盖 sleep_hours_since。"""
+    if 'rf' in request.fixturenames:
+        rf = request.getfixturevalue('rf')
+        monkeypatch.setattr(rf, 'sleep_hours_since', lambda h, now=None: 0.0)
+
+
 def _facts(age=11.2, gen='2026-12-09T21:43:06', last='2026-12-09T21:43:06',
            ok=True, kind='', fails=0, degraded=None, driver=None):
     f = {'age': age, 'gen': gen}
@@ -230,3 +239,33 @@ def test_deferred_is_bounded(rf, monkeypatch, tmp_path):
     kept = path.read_text(encoding='utf-8').splitlines()
     assert len(kept) == 1000, f'上限 1000，实际 {len(kept)}'
     assert 'ancient' not in kept[0], '过保留窗的老行应被丢弃'
+
+
+def test_awake_gap_deducts_sleep(rf, monkeypatch):
+    """过夜 11h 空档里 10.8h 是睡眠 ⇒ 醒着 gap 只有 0.2h，不许报「未运行」。"""
+    monkeypatch.setattr(rf, 'log_failure_evidence', lambda now=None: None)
+    monkeypatch.setattr(rf, 'proxy_state', lambda: '未运行（按需启动）')
+    monkeypatch.setattr(rf, 'github_state',
+                        lambda now=None, refresh=False: {'ok': True, 'http': 200, 'ms': 400, 'error': ''})
+    monkeypatch.setattr(rf, 'sleep_hours_since', lambda h, now=None: 10.8)
+    f, h = _facts(age=11.2)
+    assert round(rf.awake_gap_hours(h, NOW), 1) == 0.4
+    msg = rf.build_alert(f, h, ['stale'], now=NOW)
+    assert '采集器未运行' not in msg, '睡眠时长要抵扣「未运行」判据'
+    # 真正醒着 8h 才报
+    monkeypatch.setattr(rf, 'sleep_hours_since', lambda h, now=None: 3.0)
+    msg2 = rf.build_alert(f, h, ['stale'], now=NOW)
+    assert '采集器未运行' in msg2 and '8.2h' in msg2
+
+
+def test_asleep_hours_between_parses_pmset(rf, sg):
+    """pmset Sleep→Wake 区间与窗口求交（合成日志，不依赖真机）。"""
+    log = ("2026-12-15 22:56:00 +0800 Sleep   Entering Sleep state\n"
+           "2026-12-16 09:42:00 +0800 Wake    DarkWake to FullWake\n")
+    h = sg.asleep_hours_between(datetime(2026, 12, 15, 22, 0),
+                                now=datetime(2026, 12, 16, 10, 0),
+                                run=lambda cmd: log)
+    assert 10.7 <= h <= 10.8, h
+    assert sg.asleep_hours_between(datetime(2026, 12, 16, 10, 0),
+                                   now=datetime(2026, 12, 16, 10, 30),
+                                   run=lambda cmd: log) == 0.0

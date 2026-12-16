@@ -54,7 +54,12 @@ def _env_int(name, default, lo=None):
     return default if (lo is not None and n < lo) else n
 
 
-STALE_HOURS = _env_int('LLM_RADAR_STALE_HOURS', 12, lo=1)
+try:                                                              # 配置真源（2026-12-16）
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lr_config as _cfg                                      # noqa: PLC0415
+    STALE_HOURS = int(float(_cfg.get('alert.stale_hours', 12)))
+except Exception:                                                 # noqa: BLE001
+    STALE_HOURS = _env_int('LLM_RADAR_STALE_HOURS', 12, lo=1)
 CRITICAL_HOURS = _env_int('LLM_RADAR_CRITICAL_HOURS', 48, lo=1)
 
 # ===== 陈旧度「判定点」口径（与 llm-radar-collector.py::staleness_judge_point 同源）=====

@@ -97,6 +97,26 @@ def _env_float(name, default, gt=None, ge=None):
     return n
 
 
+def _cfg_get(key, default):
+    """读配置真源 `config/llm-radar.yaml`（env 覆盖优先）；不可用 ⇒ 默认（2026-12-16）。"""
+    try:
+        import lr_config as _c                                      # noqa: PLC0415
+        return _c.get(key, default)
+    except Exception:                                              # noqa: BLE001
+        return default
+
+
+def _cfg_num(key, default, gt=None):
+    """数值型配置的安全读取（非法值回退默认，与 _env_* 同口径）。"""
+    try:
+        n = float(_cfg_get(key, default))
+    except (TypeError, ValueError):
+        return default
+    if gt is not None and n <= gt:
+        return default
+    return n
+
+
 # 海外源就绪等待 (对齐声明层真源 macosx-service-policy.json: verify.wait=180s / ports=[7890])
 FLCLASH_READY_TIMEOUT = _env_float('LLM_RADAR_FLCLASH_READY_TIMEOUT', 180.0, gt=0)
 
@@ -107,7 +127,7 @@ DEGRADED_FAILS = _env_int('LLM_RADAR_DEGRADED_FAILS', 3, lo=1)
 DEGRADED_RETRY_HOURS = _env_float('LLM_RADAR_DEGRADED_RETRY_HOURS', 6.0, gt=0)
 # 采集最短间隔 + 容差（2026-11-09）：cron 在整点 :40 触发，上次成功常在 :4x ⇒ 严格 6h 判据会
 # 稳定跳过（实测 5.97h），节拍被拖到 7h。容差把「差几分钟」按到点处理，避免系统性少采。
-COLLECT_MIN_INTERVAL_HOURS = _env_float('LLM_RADAR_MIN_INTERVAL_HOURS', 6.0, gt=0)
+COLLECT_MIN_INTERVAL_HOURS = _cfg_num('collect.interval_hours', 6.0, gt=0)   # 真源 config/llm-radar.yaml
 COLLECT_INTERVAL_TOLERANCE_MIN = _env_float('LLM_RADAR_INTERVAL_TOLERANCE_MIN', 10.0, ge=0)
 
 
@@ -163,8 +183,10 @@ SKILLS_DIR = PROJECT_ROOT / 'skills'
 # STALE_HOURS 对齐 scripts/llm-radar-health.py 语义 (12h, 2026-09-03 从 7h 放宽:
 # 正常 cron 7h 节奏 + 跨夜空窗 10-14h 需余量, 避免跨夜必报误触发 heal);
 # CRITICAL_HOURS 独立常量 (48, 非 STALE*7 近似)
-STALE_HOURS = _env_int('LLM_RADAR_STALE_HOURS', 12, lo=1)       # warning 阈值
+STALE_HOURS = _cfg_num('alert.stale_hours', 12.0)            # warning 阈值（真源 config/llm-radar.yaml）
 CRITICAL_HOURS = _env_int('LLM_RADAR_CRITICAL_HOURS', 48, lo=1)  # critical 阈值
+# 单个新闻源抓取超时（Selenium page load / 显式等待 / requests 共用；2026-12-16 由 25/25/15 统一为 30）
+FETCH_TIMEOUT_S = int(_cfg_num('collect.fetch_timeout_s', 30, gt=0))
 
 # ===== Status 陈旧度「判定点」口径 (crossrepo-llm-radar-staleness / DAILY-CHECKER-CL191) =====
 # 问题: 夜间 22:00–08:00 用户合盖、采集不可能跑 ⇒ 纯绝对小时数必然在早晨误报
@@ -1260,14 +1282,14 @@ class LLMRadarCollector:
 
         for attempt in range(2):  # 最多重试 1 次（含驱动重启）
             try:
-                driver.set_page_load_timeout(25)
+                driver.set_page_load_timeout(FETCH_TIMEOUT_S)
                 driver.get(url)
                 # 等待页面加载
                 wait_sel = scraper.get('wait_sel', 'body')
                 from selenium.webdriver.common.by import By
                 from selenium.webdriver.support.ui import WebDriverWait
                 from selenium.webdriver.support import expected_conditions as EC
-                WebDriverWait(driver, 25).until(EC.presence_of_element_located((By.CSS_SELECTOR, wait_sel)))
+                WebDriverWait(driver, FETCH_TIMEOUT_S).until(EC.presence_of_element_located((By.CSS_SELECTOR, wait_sel)))
                 time.sleep(1)
 
                 # 对 JS 懒加载的页面，滚动到底部触发加载
@@ -1735,7 +1757,7 @@ hotspots 数组中每个元素格式：
             title = h.get('title', '')
             try:
                 import requests  # §11.1-2 惰性 import（模块级已撤，勿加回）
-                resp = requests.get(url, timeout=15, headers={
+                resp = requests.get(url, timeout=FETCH_TIMEOUT_S, headers={
                     'User-Agent': 'Mozilla/5.0 (compatible; LLMRadar/1.0)'
                 })
                 resp.raise_for_status()
@@ -3934,6 +3956,19 @@ def print_grouped_help():
     print('  auto-push')
     print('          git add + commit + push')
     print()
+    print('【配置】')
+    print('  config [--json]        （--json 适用: 机器面解析）')
+    print('          打印核心配置字段的生效值与来源（env / yaml / 默认），敏感值只报「已设置」')
+    print('  配置文档清单（唯一真源 config/llm-radar.yaml，env 覆盖优先）')
+    try:
+        import lr_config as _cfgdoc                                        # noqa: PLC0415
+        for _d in _cfgdoc.config_docs():
+            print(f"          · {_d['path']}{'' if _d['exists'] else '（缺失）'} — {_d['note']}")
+        _env_names = _cfgdoc.env_key_names()
+        print(f"          · .env 键名: {', '.join(_env_names) if _env_names else '（无）'}")
+    except Exception:                                                      # noqa: BLE001
+        print('          · config/llm-radar.yaml — 运行配置唯一真源')
+    print()
     print('【定时任务】')
     print('  ⚠️ 危险 --remove: 先 --list 预览，删了不可撤销')
     print('  crontab --add|--remove|--list|--update|--status [schedule]')
@@ -3963,6 +3998,22 @@ def print_command_usage(command):
                   '[--secondary] [--timeout N]  — 起/复用调试 Chrome（缺页面自动补）, 人工登录用',
     }
     print(usages.get(command, f'用法: lr {command}'))
+
+
+def _cmd_config(args):
+    """`lr config [--json]` — 配置真源生效值 + 来源 + 文档清单（敏感值脱敏, 2026-12-16）。"""
+    try:
+        import lr_config as _c                                          # noqa: PLC0415
+    except Exception as e:                                              # noqa: BLE001
+        print(f'❌ 配置模块不可用 {type(e).__name__}: {e}')
+        return 1
+    if '--json' in args:
+        import json as _json
+        print(_json.dumps({'fields': _c.describe(), 'docs': _c.config_docs(),
+                           'config_path': str(_c.CONFIG_PATH)}, ensure_ascii=False, indent=2))
+    else:
+        print(_c.render_text())
+    return 0
 
 
 def _silent_collector():
@@ -4150,6 +4201,10 @@ def main():
     if command == 'prompt':
         _cmd_prompt(args)
         sys.exit(0)
+
+    # config: 配置真源生效值 + 文档清单（只读; 不实例化 collector, 不触发 API key 日志）
+    if command == 'config':
+        sys.exit(_cmd_config(args))
 
     # chrome: 手工启动/检查调试 Chrome (人工登录用) — 不需要 collector / API key
     if command == 'chrome':

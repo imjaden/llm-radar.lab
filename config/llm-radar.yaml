@@ -1,0 +1,42 @@
+# LLM Radar 运行配置真源（2026-12-16）
+#
+# 为什么要这份文件：
+#   此前「数据过期阈值」在四处各写一遍且默认值不同（6.5 / 12 / 12 / 6.5），
+#   改一处不会跟着变（2026-12-16 探讨结论）。这里做唯一真源。
+#
+# 读取方式：所有脚本走 scripts/lr_config.py（优先级 env > 本文件 > 代码默认）
+#   python3 scripts/lr_config.py            # 打印生效值与来源（脱敏）
+#   lr config                               # 同一份（CLI 入口）
+#   lr config --json                        # 机器面
+#
+# 环境变量覆盖（旧名保留，不改调用方口径）：
+#   collect.interval_hours  ← LLM_RADAR_MIN_INTERVAL_HOURS
+#   collect.idle_hours      ← LLM_RADAR_IDLE_HOURS
+#   collect.fetch_timeout_s ← LLM_RADAR_FETCH_TIMEOUT_S
+#   alert.age_warn_hours    ← LLM_RADAR_ALERT_STALE_HOURS
+#   alert.stale_hours       ← LLM_RADAR_STALE_HOURS
+#   alert.channel           ← LLM_RADAR_ALERT_CHANNEL
+#   chrome.port             ← TWITTER_CDP_PORT
+
+version: 1
+updated: 2026-12-16
+
+collect:
+  # 主采集最短间隔（run 的默认节流）；cron 槽位仍为每小时 :40
+  interval_hours: 6
+  # 「采集器未运行」判据：**醒着**的时间超过这么久没有新一轮（睡眠时长会先被扣除）
+  idle_hours: 7
+  # 单个新闻源抓取超时（Selenium page load / 显式等待 / requests 共用）
+  fetch_timeout_s: 30
+
+alert:
+  # 资讯数据过期阈值：2026-12-16 由 6.5 放宽到 36（Mac 合盖/外出不可保障频率，6.5h 每早必报）
+  age_warn_hours: 36
+  # 采集器自身（lr status / health）的 warning 阈值，保持 12h
+  stale_hours: 12
+  # 本机通知通道：local（osascript）| feishu
+  channel: local
+
+chrome:
+  # X 热点采集用的调试 Chrome CDP 端口
+  port: 9222

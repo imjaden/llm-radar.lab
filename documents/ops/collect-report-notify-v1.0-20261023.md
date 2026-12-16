@@ -83,6 +83,8 @@
 
 ## 3. 触发阈值与去重
 
+> **2026-12-16 起**：阈值不再写死在脚本里 —— 唯一真源 `config/llm-radar.yaml`，过期阈值 `alert.age_warn_hours = 36`，「未运行」判据改为**醒着**的 gap > 7h。详见 §9。
+
 - 阈值：数据年龄 > **6.5h**（必须大于主采集 6h 节流）∪ 全局 `consecutive_fails ≥ 3` ∪ 已降级源 **≥ 2**
 - 去重：指纹 = `{原因集合, 降级源清单, 是否连败}` 落 `cache/records/collect-report-state.json`；
   同指纹不重发；恢复时发一条并清 `active`
@@ -342,3 +344,81 @@ python3 -m pytest tests/test_collect_report_evidence.py tests/test_knowledge_sou
 - **O-13 2h 宽限是否够**：若出现「唤醒后 2.5h 才恢复采集」的场景（锁屏后再次休眠），宽限需上调或改为
   「按睡眠区间计数」。复查 2026-12-20。
 
+## 9. v1.3（2026-12-16）阈值真源化 · 36h 过期 · 醒着 gap · 抓取超时 30s
+
+### 9.1 起因（每天早上的那两条）
+
+```
+触发原因：资讯数据过期（10.9h > 6.5h，产物 12-15 22:34）；采集器 10.5h 未运行
+```
+
+Mac 合盖休息 / 外出办公时采集**不可能**跑满 6h 节拍。实测 `run_history`：
+12-15 22:56 success → 12-16 09:42 下一轮（gap 10.8h）。过夜约 11h 的空档是常态，
+而 6.5h / 7h 两个阈值都在它下面 ⇒ 几乎每早必报。CL031 的唤醒宽限只覆盖「刚醒 2h」，
+覆盖不了「合盖一整夜后 09:55 采样」。
+
+### 9.2 真源化：`config/llm-radar.yaml` + `scripts/lr_config.py`
+
+优先级 **env > yaml > 代码默认**；旧 env 名继续识别（不破 cron / wrapper）：
+
+| 字段 | 值 | 旧 env 名 | 谁在读 |
+|:--|:--|:--|:--|
+| `collect.interval_hours` | 6 | `LLM_RADAR_MIN_INTERVAL_HOURS` | collector（run 节流） |
+| `collect.idle_hours` | 7 | `LLM_RADAR_IDLE_HOURS` | collect-report（未运行判据） |
+| `collect.fetch_timeout_s` | 30 | `LLM_RADAR_FETCH_TIMEOUT_S` | collector（Selenium / requests） |
+| `alert.age_warn_hours` | **36** | `LLM_RADAR_ALERT_STALE_HOURS` | collect-report、alert |
+| `alert.stale_hours` | 12 | `LLM_RADAR_STALE_HOURS` | collector、health（`lr status`） |
+| `alert.channel` | local | `LLM_RADAR_ALERT_CHANNEL` | collector（通知派发） |
+| `chrome.port` | 9222 | `TWITTER_CDP_PORT` | twitter-collector |
+
+改造前是 4 处常量、2 个默认值（6.5 / 12），改一处不同步 —— 这正是本次要收的点。
+非法 env（如 `nope`）回落 yaml，不把配置打坏。
+
+### 9.3 过期阈值 6.5h → 36h（绝对上限）
+
+36h = 6h 节流 × 6 轮余量，覆盖「合盖过夜 + 白天半日在路上」的典型外出形态；
+再长就是真的该查了。副作用：真断采要 36h 才由「过期」这条线报 —— 所以必须有下一条。
+
+### 9.4 「未运行」判据改为**醒着**的 gap
+
+```
+awake_gap = (now − last_run_at) − 期间睡眠小时数     # sleep_gate.asleep_hours_between()
+未运行 ⇔ 末轮 success=true ∧ awake_gap > idle_hours(7h)
+```
+
+睡眠区间取 `pmset -g log` 的 Sleep/DarkWake → Wake 配对，与 `[last_run, now]` 求交求和；
+读不到 pmset ⇒ 睡眠记 0（不抵扣，宁可照报）。
+实测合成样本：22:56 → 09:42 的 10.8h 空档里睡眠 10.77h ⇒ 醒着 gap ≈ 0.03h ⇒ 不报；
+白天真停 8h ⇒ 照报。这样「36h 上限」负责兜底，「醒着 7h」负责保灵敏度。
+
+### 9.5 抓取超时统一 30s
+
+改造前三个值各写一遍：Selenium page load 25s、显式等待 25s、requests 15s。
+现在统一读 `collect.fetch_timeout_s = 30`（用户提案）。
+
+### 9.6 `lr help` 配置段 + `lr config`
+
+```
+lr help          【配置】段：config 命令用法 + 配置文档清单（含存在性标记、.env 键名）
+lr config        核心字段生效值 + 来源（yaml / env / default）
+lr config --json 机器面（fields / docs / config_path）
+```
+
+敏感字段（键名含 KEY/TOKEN/SECRET/WEBHOOK/PASSWORD）只输出「已设置（长度 N）」，不打印值。
+
+### 9.7 判据与复跑
+
+```bash
+python3 scripts/lr_config.py                     # 生效值 + 来源 + 文档清单
+lr config --json | head -20                      # 机器面
+python3 scripts/llm-radar-collect-report.py --alert   # 正常态 rc=0 且无输出
+python3 -m pytest tests/test_lr_config.py tests/test_collect_report_evidence.py -q -n0
+```
+
+测试 6 例（test_lr_config）：yaml 为唯一真源且键齐 / env 覆盖 yaml / 非法 env 回落 /
+敏感值脱敏 / 文档清单存在 / 四处调用方同值；另 2 例在 evidence（醒着 gap 抵扣、pmset 区间配对）。
+
+### 9.8 观察项（v1.3）
+
+- **O-14 醒着 gap 的读数**：上线后一周看告警里是否还出现「采集器 Xh 未运行」的早晨误报；复查 2026-12-23。
+- **O-15 36h 上限是否过长**：若真断采超过 24h 才被发现，考虑加一条「醒着 7h 之外的中线告警（如 12h）」。复查 2026-12-23。
