@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 90966f45b0a5f75ada06e370fe6d66cd9206894a32f0c4afce8b7d517553632d -->
+<!-- hm-docs-src-sha256: e255d3db25beac349ac9a5228f9e630ab7e4ee09e67be8d1abdc54c327e77eff -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
@@ -506,7 +506,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>采集报告与飞书告警</h1>
-      <div class="meta">字数: 4,619 · 阅读约 14 分钟<span class="meta-path"> · 路径: <code>collect-report-notify.md</code></span></div>
+      <div class="meta">字数: 5,734 · 阅读约 18 分钟<span class="meta-path"> · 路径: <code>collect-report-notify.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>需求：把「每天采集了什么」以飞书消息呈现，而不是只留日志。</blockquote>
 <blockquote>定稿口径（2026-10-23 用户样张，逐字实现）：日期只出现在产物时间行（MM-DD）、分隔用 <code>・</code>、</blockquote>
@@ -593,6 +593,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 ---
 来源：cron job llm-radar-collect-watch({job_id})</code></pre>
 <h2 id="3-触发阈值与去重">3. 触发阈值与去重</h2>
+<blockquote><strong>2026-12-16 起</strong>：阈值不再写死在脚本里 —— 唯一真源 <code>config/llm-radar.yaml</code>，过期阈值 <code>alert.age_warn_hours = 36</code>，「未运行」判据改为<strong>醒着</strong>的 gap &gt; 7h。详见 §9。</blockquote>
 <ul>
 <li>阈值：数据年龄 &gt; <strong>6.5h</strong>（必须大于主采集 6h 节流）∪ 全局 <code>consecutive_fails ≥ 3</code> ∪ 已降级源 <strong>≥ 2</strong></li>
 <li>去重：指纹 = <code>{原因集合, 降级源清单, 是否连败}</code> 落 <code>cache/records/collect-report-state.json</code>；</li>
@@ -948,7 +949,106 @@ python3 -m pytest tests/test_collect_report_evidence.py tests/test_knowledge_sou
 <ul>
 <li><strong>O-13 2h 宽限是否够</strong>：若出现「唤醒后 2.5h 才恢复采集」的场景（锁屏后再次休眠），宽限需上调或改为</li>
 </ul>
-<p>  「按睡眠区间计数」。复查 2026-12-20。</p></div>
+<p>  「按睡眠区间计数」。复查 2026-12-20。</p>
+<h2 id="9-v1-3-2026-12-16-阈值真源化-36h-过期-醒着-gap-抓取超时-30s">9. v1.3（2026-12-16）阈值真源化 · 36h 过期 · 醒着 gap · 抓取超时 30s</h2>
+<h3 id="9-1-起因-每天早上的那两条">9.1 起因（每天早上的那两条）</h3>
+<pre><code class="language-">触发原因：资讯数据过期（10.9h ＞ 6.5h，产物 12-15 22:34）；采集器 10.5h 未运行</code></pre>
+<p>Mac 合盖休息 / 外出办公时采集<strong>不可能</strong>跑满 6h 节拍。实测 <code>run_history</code>：</p>
+<p>12-15 22:56 success → 12-16 09:42 下一轮（gap 10.8h）。过夜约 11h 的空档是常态，</p>
+<p>而 6.5h / 7h 两个阈值都在它下面 ⇒ 几乎每早必报。CL031 的唤醒宽限只覆盖「刚醒 2h」，</p>
+<p>覆盖不了「合盖一整夜后 09:55 采样」。</p>
+<h3 id="9-2-真源化-config-llm-radar-yaml-scripts-lr_config-py">9.2 真源化：`config/llm-radar.yaml` + `scripts/lr_config.py`</h3>
+<p>优先级 <strong>env &gt; yaml &gt; 代码默认</strong>；旧 env 名继续识别（不破 cron / wrapper）：</p>
+<table><thead><tr>
+<th>字段</th>
+<th>值</th>
+<th>旧 env 名</th>
+<th>谁在读</th>
+</tr></thead><tbody>
+<tr>
+<td><code>collect.interval_hours</code></td>
+<td>6</td>
+<td><code>LLM_RADAR_MIN_INTERVAL_HOURS</code></td>
+<td>collector（run 节流）</td>
+</tr>
+<tr>
+<td><code>collect.idle_hours</code></td>
+<td>7</td>
+<td><code>LLM_RADAR_IDLE_HOURS</code></td>
+<td>collect-report（未运行判据）</td>
+</tr>
+<tr>
+<td><code>collect.fetch_timeout_s</code></td>
+<td>30</td>
+<td><code>LLM_RADAR_FETCH_TIMEOUT_S</code></td>
+<td>collector（Selenium / requests）</td>
+</tr>
+<tr>
+<td><code>alert.age_warn_hours</code></td>
+<td><strong>36</strong></td>
+<td><code>LLM_RADAR_ALERT_STALE_HOURS</code></td>
+<td>collect-report、alert</td>
+</tr>
+<tr>
+<td><code>alert.stale_hours</code></td>
+<td>12</td>
+<td><code>LLM_RADAR_STALE_HOURS</code></td>
+<td>collector、health（<code>lr status</code>）</td>
+</tr>
+<tr>
+<td><code>alert.channel</code></td>
+<td>local</td>
+<td><code>LLM_RADAR_ALERT_CHANNEL</code></td>
+<td>collector（通知派发）</td>
+</tr>
+<tr>
+<td><code>chrome.port</code></td>
+<td>9222</td>
+<td><code>TWITTER_CDP_PORT</code></td>
+<td>twitter-collector</td>
+</tr>
+</tbody></table>
+<p>改造前是 4 处常量、2 个默认值（6.5 / 12），改一处不同步 —— 这正是本次要收的点。</p>
+<p>非法 env（如 <code>nope</code>）回落 yaml，不把配置打坏。</p>
+<h3 id="9-3-过期阈值-6-5h-36h-绝对上限">9.3 过期阈值 6.5h → 36h（绝对上限）</h3>
+<p>36h = 6h 节流 × 6 轮余量，覆盖「合盖过夜 + 白天半日在路上」的典型外出形态；</p>
+<p>再长就是真的该查了。副作用：真断采要 36h 才由「过期」这条线报 —— 所以必须有下一条。</p>
+<h3 id="9-4-未运行-判据改为-醒着-的-gap">9.4 「未运行」判据改为**醒着**的 gap</h3>
+<pre><code class="language-">awake_gap = (now − last_run_at) − 期间睡眠小时数     # sleep_gate.asleep_hours_between()
+未运行 ⇔ 末轮 success=true ∧ awake_gap ＞ idle_hours(7h)</code></pre>
+<p>睡眠区间取 <code>pmset -g log</code> 的 Sleep/DarkWake → Wake 配对，与 <code>[last_run, now]</code> 求交求和；</p>
+<p>读不到 pmset ⇒ 睡眠记 0（不抵扣，宁可照报）。</p>
+<p>合成样本（Sleep 22:56 → Wake 09:42）给出 10.77h 睡眠 ⇒ 醒着 gap ≈ 0.03h；</p>
+<p>但<strong>本机实测与合成不同</strong>：12-15 22:56 → 12-16 09:42 的窗口里 pmset 记了 62 次 Sleep / 64 次 Wake</p>
+<p>（约 5s 一次的电量维持循环），睡眠合计仅 <strong>0.14h</strong>，醒着 gap 10.63h ⇒ 抵扣不生效，「未运行」照写。</p>
+<p>真因是 macOS 夜间 cron 不跑（同一时段 twitter/collector 日志均 0 行），而 pmset 的睡眠形态不可靠。</p>
+<p>⇒ 结论：<strong>每早那条误报由 36h 阈值消除</strong>（「未运行」不是独立触发条件，<code>alert_reasons()</code> 只认</p>
+<p>stale / fails / degraded）；醒着 gap 抵扣是「能测到就测」的改进，测不到时按原样描述，不假装扣除。</p>
+<p>若后续要把「夜间隔」真正说清，需要另找可信信号（launchd 未执行记录 / 系统日志），见 O-16。</p>
+<h3 id="9-5-抓取超时统一-30s">9.5 抓取超时统一 30s</h3>
+<p>改造前三个值各写一遍：Selenium page load 25s、显式等待 25s、requests 15s。</p>
+<p>现在统一读 <code>collect.fetch_timeout_s = 30</code>（用户提案）。</p>
+<h3 id="9-6-lr-help-配置段-lr-config">9.6 `lr help` 配置段 + `lr config`</h3>
+<pre><code class="language-">lr help          【配置】段：config 命令用法 + 配置文档清单（含存在性标记、.env 键名）
+lr config        核心字段生效值 + 来源（yaml / env / default）
+lr config --json 机器面（fields / docs / config_path）</code></pre>
+<p>敏感字段（键名含 KEY/TOKEN/SECRET/WEBHOOK/PASSWORD）只输出「已设置（长度 N）」，不打印值。</p>
+<h3 id="9-7-判据与复跑">9.7 判据与复跑</h3>
+<pre><code class="language-bash">python3 scripts/lr_config.py                     # 生效值 + 来源 + 文档清单
+lr config --json | head -20                      # 机器面
+python3 scripts/llm-radar-collect-report.py --alert   # 正常态 rc=0 且无输出
+python3 -m pytest tests/test_lr_config.py tests/test_collect_report_evidence.py -q -n0</code></pre>
+<p>测试 6 例（test_lr_config）：yaml 为唯一真源且键齐 / env 覆盖 yaml / 非法 env 回落 /</p>
+<p>敏感值脱敏 / 文档清单存在 / 四处调用方同值；另 2 例在 evidence（醒着 gap 抵扣、pmset 区间配对）。</p>
+<h3 id="9-8-观察项-v1-3">9.8 观察项（v1.3）</h3>
+<ul>
+<li><strong>O-14 醒着 gap 的读数</strong>：上线后一周看告警里是否还出现「采集器 Xh 未运行」的早晨误报；复查 2026-12-23。</li>
+<li><strong>O-16 夜间隔的可信信号</strong>：pmset 在本机是 5s 级 Sleep/Wake 循环（实测 0.14h），无法支撑「按睡眠抵扣」；</li>
+</ul>
+<p>  若要准确区分「合盖没跑」与「醒着坏掉」，需改用 launchd/cron 未执行记录或系统日志。复查 2026-12-23。</p>
+<ul>
+<li><strong>O-15 36h 上限是否过长</strong>：若真断采超过 24h 才被发现，考虑加一条「醒着 7h 之外的中线告警（如 12h）」。复查 2026-12-23。</li>
+</ul></div>
   </div>
 </div>
 <script>

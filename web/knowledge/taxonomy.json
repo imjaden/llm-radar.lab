@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-14",
+  "updated": "2026-12-18",
   "owner": "ops",
   "note": "目录真源（上游 CL839 §A + 治理契约 v1.5 知识库模式 A）：每条 source 必须是真实存在的文件。2026-12-14 KB 接入：补 groups[] 与 overview 三条入口文档（README/AGENTS/features），并为全部条目补 section_icon/order，使 manifest 成为 md↔页真源。原 9 条能力条目的 group/section/title 一字不动（config/feature-modules.yaml 的 kb 三元精确命中）。",
   "groups": [
@@ -52,6 +52,15 @@
       "title": "功能清单",
       "source": "features.md",
       "desc": "能力条目与形态（cron / 命令 / web 页）总览"
+    },
+    {
+      "group": "pipeline",
+      "section": "数据流",
+      "section_icon": "🧭",
+      "order": 105,
+      "title": "数据流与两机分工",
+      "source": "documents/pipeline/data-flow-v1.0-20260622.md",
+      "desc": "两条采集链路全景（7 源 + X 热点）与本地 Mac / 阿里云 59.110.66.1 的分工：cron 槽位、环境、git 自愈、配置阈值与告警口径"
     },
     {
       "group": "pipeline",

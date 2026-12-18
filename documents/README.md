@@ -32,7 +32,7 @@
 | `emoji-mapping-v1.0-20260713.md` | emoji 命名/替换约定真值（前端渲染与文档写作共用） |
 
 - 主题说明（现行参考/骨架，手册 §参考文档 列明漂移点）：
-  [emoji-mapping-v1.0-20260713.md](emoji-mapping-v1.0-20260713.md)（根）、`pipeline/data-flow-v1.0-20260622.md`、
+  [emoji-mapping-v1.0-20260713.md](emoji-mapping-v1.0-20260713.md)（根）、`pipeline/data-flow-v1.0-20260622.md`（2026-12-18 重写：数据流全景 + 本地/云主机分工，已纳管知识库 pipeline 组）、
   `ops/linux-deployment-v1.0-20260701.md`、`ops/github-ci-issues-v1.0-20260704.md`、
   `ops/twitter-login-persistence-v1.0-20261023.md`（cron Chrome 读不到 keychain ⇒ X 登录态失效；LaunchAgent 常驻 GUI 会话修复 + 验收证据）、
   `ops/collect-report-notify-v1.0-20261023.md`（采集报告飞书日报/异常告警模板定稿 + 阈值去重 + cron 清单）、

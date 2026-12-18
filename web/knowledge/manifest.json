@@ -16,9 +16,9 @@
   "documents/ops/collect-report-notify-v1.0-20261023.md": {
     "slug": "collect-report-notify",
     "kind": "doc",
-    "md_sha256": "90966f45b0a5f75ada06e370fe6d66cd9206894a32f0c4afce8b7d517553632d",
+    "md_sha256": "e255d3db25beac349ac9a5228f9e630ab7e4ee09e67be8d1abdc54c327e77eff",
     "page": "pages/collect-report-notify.html",
-    "page_sha256": "01aee917f7edadc10bfcd8f8e2fbae611ca37ffb96cca1c987de2023f97d7be9"
+    "page_sha256": "b14c2a90c237b0ee8cd18036c49175309567033a5cd04f389fb923830a0ea13b"
   },
   "documents/ops/system-notify-v1.0-20261209.md": {
     "slug": "system-notify",
@@ -69,12 +69,19 @@
     "page": "pages/features.html",
     "page_sha256": "d84cc8885d368b9b9939c26f9daffbb35c54c6dd01800031edc8a6f9ac9b0f41"
   },
+  "documents/pipeline/data-flow-v1.0-20260622.md": {
+    "slug": "data-flow",
+    "kind": "doc",
+    "md_sha256": "a336b878aaf506aac0f4e81876d5781e261dcfd5785847331e5e5c311dbc571a",
+    "page": "pages/data-flow.html",
+    "page_sha256": "9205ae8a3e90919c97034f4222f359dac2c193393df0ee0f4a90449a93dd08b2"
+  },
   "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md": {
     "slug": "llm-radar-collector-pipeline-handbook",
     "kind": "doc",
-    "md_sha256": "d214ef21cbf77d9be8abe2ddc33c5b1b29aaf1e57634d24847a40c45d5d4480b",
+    "md_sha256": "c66be31c47bb24e6d8b1413d72bed14b18ecf5e1a23ab73317d0cea86cc500a7",
     "page": "pages/llm-radar-collector-pipeline-handbook.html",
-    "page_sha256": "d9b14624a5705f93d66c53ca89c993163fdb4f26afb72d20e997ce80e0b4748a"
+    "page_sha256": "7cde2bfdae840e16e5365eca9b2de15035f46dc16886218a921fba36622b6998"
   },
   "documents/ops/twitter-login-persistence-v1.0-20261023.md": {
     "slug": "twitter-login-persistence",

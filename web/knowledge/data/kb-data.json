@@ -91,6 +91,15 @@
       "url": "pages/features.html"
     },
     {
+      "title": "数据流与两机分工",
+      "group": "pipeline",
+      "section": "数据流",
+      "desc": "两条采集链路全景（7 源 + X 热点）与本地 Mac / 阿里云 59.110.66.1 的分工：cron 槽位、环境、git 自愈、配置阈值与告警口径",
+      "section_icon": "🧭",
+      "width": "xwide",
+      "url": "pages/data-flow.html"
+    },
+    {
       "title": "主采集器",
       "group": "pipeline",
       "section": "采集与入库",

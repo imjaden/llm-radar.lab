@@ -134,7 +134,7 @@ python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['retentio
 
 | 源文件（原位 documents/…） | 角色 | 处置 |
 |---|---|---|
-| pipeline/data-flow-v1.0-20260622.md | 现行架构说明（骨架） | **保留原位**（部分字段过期，事实以手册为准；归档与否见复核清单待核实项） |
+| pipeline/data-flow-v1.0-20260622.md | 现行架构说明（2026-12-18 重写：数据流全景 + 本地/云主机分工 + 配置与告警口径） | **保留原位 · 已纳管知识库**（pipeline / 数据流组；与手册并存，事实以两处一致为准） |
 | solutions/x-hotspot-design-v1.3-20260826.md | design 终版（CL-SEC20） | 已归档 → archive/solutions-20260908/ |
 | reviews/x-hotspot-review-v1.0-20260825.md | CL-SEC19 评审 | 已归档 → archive/reviews-20260908/ |
 | reviews/x-hotspot-impl-audit-v1.0-20260826.md | CL-SEC19 审计 | 已归档 → archive/reviews-20260908/ |

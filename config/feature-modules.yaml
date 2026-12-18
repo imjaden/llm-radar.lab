@@ -13,7 +13,7 @@
 #   本仓的 `lr` / `llm-radar` 属命令行工具，按上游枚举归入 `hm子命令`（无独立 cli 枚举）。
 
 version: 1
-updated: 2026-12-12
+updated: 2026-12-18
 owner: ops
 
 modules:
@@ -81,4 +81,12 @@ modules:
     form: hm子命令
     entry: lr auto-push（rebase → 语义并集 → dead-letter，全程不 force push）
     kb: {group: operations, section: 同步, item: Git 同步与自动推送}
+    owner: ops
+
+  # ── 文档入口 ──────────────────────────────────────────────
+  - id: data-flow
+    name: 数据流与两机分工（知识库文档）
+    form: web页
+    entry: http://127.0.0.1:8092/index.html?group=pipeline
+    kb: {group: pipeline, section: 数据流, item: 数据流与两机分工}
     owner: ops
