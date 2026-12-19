@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: d2774a511f4d08b8fdbf87a4bec7537bfeabf5a3101dd8157721638a63309ece -->
+<!-- hm-docs-src-sha256: 20d5d75fa2599a4101d6525c5bf596a70eb1c5e01501c91f647d283cac12c21b -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
@@ -506,24 +506,25 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>数据流与两机分工</h1>
-      <div class="meta">字数: 2,338 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>data-flow.md</code></span></div>
+      <div class="meta">字数: 2,441 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>data-flow.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>当前数据流：Think → Fetch → Extract → Verify → Merge → Observe → Push</blockquote>
 <blockquote><strong>2026-12-18 修订</strong>（文件名沿用 v1.0-20260622，正文按现行实现重写）：</blockquote>
-<blockquote>调度改为 Mac 每小时 <code>:40</code> / 云主机 <code>3,11,19</code> 点；补 X 热点采集链路；</blockquote>
+<blockquote>调度改为 Mac 每小时 <code>:40</code> / 云主机 <code>4,16</code> 点（2026-12-19 由 <code>3,11,19</code> 调整，见 §9 修订）；</blockquote>
+<blockquote>节流基准 = 本机 metrics 与共享 <code>timestamp.json</code> 取新（跨机 6h，防两台机重复抓取）；补 X 热点采集链路；</blockquote>
 <blockquote>运行配置收进 <code>config/llm-radar.yaml</code>（过期 36h / 未运行 7h 醒着 / 抓取超时 30s）；</blockquote>
 <blockquote>日志与状态迁到 <code>cache/</code>；旧文件名 <code>llm-news-prompt.md</code> 订正为 <code>llm-radar-prompt.md</code>。</blockquote>
 <pre><code class="language-text">┌─────────────────────────────────────────────────────────┐
 │  CRON                                                     │
 │   Mac 本机   :40 每小时  llm-radar-run.sh run             │
 │   Mac 本机   :20 每小时  twitter-collector-cron.sh        │
-│   云主机     0 3,11,19   llm-radar-run.sh run             │
+│   云主机     0 4,16      llm-radar-run.sh run             │
 └──────────────┬────────────────────────────────────────────┘
                │
                ▼
 ┌─────────────────────────────────────────────────────────┐
 │  [Think] Collection Strategy                              │
-│  · 节流：距上次采集 ＜ 6h 跳过（--force 绕过）              │
+│  · 节流：距上次采集 ＜ 6h 跳过（本机+共享 ts 取新；force 绕过）│
 │  · 源降级：连续 3 次失败的源跳过                           │
 └──────────────┬────────────────────────────────────────────┘
                │
@@ -587,7 +588,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>触发</td>
 <td>crontab <code>40 <em> </em> <em> </em></code>（每小时，脚本内 6h 节流）</td>
-<td>crontab <code>0 3,11,19 <em> </em> *</code></td>
+<td>crontab <code>0 4,16 <em> </em> *</code>（6h 节流跨机共享）</td>
 </tr>
 <tr>
 <td>X 热点</td>
@@ -622,7 +623,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>角色</td>
 <td>主力：白天采集 + X + 通知 + 代理/Chrome 看护</td>
-<td>兜底：3 / 11 / 19 点补采（Mac 合盖/外出时不断档）</td>
+<td>兜底：04:00 补夜 + 16:00 白天兜底（Mac 合盖/外出时不断档）</td>
 </tr>
 <tr>
 <td>采集健康巡检</td>
@@ -646,7 +647,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>定时器</td>
 <td><code>crontab</code></td>
-<td>Mac <code>40 <em> </em> <em> </em></code>；云主机 <code>0 3,11,19 <em> </em> *</code></td>
+<td>Mac <code>40 <em> </em> <em> </em></code>；云主机 <code>0 4,16 <em> </em> *</code>（2026-12-19 调整）</td>
 </tr>
 <tr>
 <td>启动器</td>
@@ -1030,6 +1031,7 @@ T+62s   [Push]    commit + push（失败进 dead-letter / 冲突走 rebase + 并
 <hr>
 <h2 id="修订记录">修订记录</h2>
 <ul>
+<li><strong>2026-12-19</strong>：两机节流协同 —— <code>_think</code> 的节流基准改为「本机 metrics.last_success_time 与共享 <code>timestamp.json.last_run_at</code>（仅 success）取新」，云主机 crontab <code>0 3,11,19</code> → <code>0 4,16</code>（逐条理由见 CL036）。</li>
 <li><strong>2026-12-18</strong>：按现行实现重写（调度槽位、X 链路、配置真源、告警口径、日志路径、关键文件行数）；</li>
 </ul>
 <p>  新增 §1「本地与云主机分工」；订正旧文件名 <code>llm-news-prompt.md</code> → <code>llm-radar-prompt.md</code>。</p>

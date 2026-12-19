@@ -23,6 +23,8 @@ updated: 2026-12-16
 
 collect:
   # 主采集最短间隔（run 的默认节流）；cron 槽位仍为每小时 :40
+  # 节流基准 = 本机 data/metrics.json 与共享 timestamp.json（last_run_at, 仅 success）取新
+  #   ⇒ Mac 与云主机跨机共享 6h 窗口（2026-12-19 CL036，防重复抓取）
   interval_hours: 6
   # 「采集器未运行」判据：**醒着**的时间超过这么久没有新一轮（睡眠时长会先被扣除）
   idle_hours: 7

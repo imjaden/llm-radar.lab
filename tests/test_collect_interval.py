@@ -33,11 +33,13 @@ def load_module(fresh=True):
     return mod
 
 
-def make(tmp_path, *, hours_ago=None, broken=False, consecutive_fails=0):
+def make(tmp_path, *, hours_ago=None, broken=False, consecutive_fails=0,
+         ts_hours_ago=None, ts_status='success'):
     tc = load_module()
     tc.COLLECT_INTERVAL_TOLERANCE_MIN = 10.0
     c = tc.LLMRadarCollector()
     c.data_dir = Path(tmp_path)
+    c.project_root = Path(tmp_path)          # 共享 timestamp.json 也落沙箱，不读真仓
     mpath = c.data_dir / 'metrics.json'
     if broken:
         mpath.write_text('{not json', encoding='utf-8')
@@ -46,6 +48,10 @@ def make(tmp_path, *, hours_ago=None, broken=False, consecutive_fails=0):
         mpath.write_text(json.dumps({'last_success_time': last,
                                      'consecutive_fails': consecutive_fails}),
                          encoding='utf-8')
+    if ts_hours_ago is not None:
+        ts_last = (datetime.now() - timedelta(hours=ts_hours_ago)).isoformat()
+        (c.project_root / 'timestamp.json').write_text(
+            json.dumps({'last_run_at': ts_last, 'last_run_status': ts_status}), encoding='utf-8')
     return tc, c
 
 
@@ -93,6 +99,19 @@ def test_repeated_failures_warn_but_still_collect(tmp_path, capsys):
     tc, c = make(tmp_path, hours_ago=7.0, consecutive_fails=4)
     assert c._think() is True
     assert '连续 4 次失败' in capsys.readouterr().out
+
+
+def test_shared_timestamp_from_other_machine_skips(tmp_path):
+    """跨机节流（CL036）：本机 metrics 已是 7h 前（该采），但共享 timestamp.json 显示
+    另一台机 30min 前刚成功 ⇒ 跳过（否则 10:33 Mac / 11:03 云 重复抓同一批稿件）。"""
+    tc, c = make(tmp_path, hours_ago=7.0, ts_hours_ago=0.5)
+    assert c._think() is False
+
+
+def test_shared_timestamp_failed_run_is_ignored(tmp_path):
+    """共享 timestamp 只有 status=success 才算数：失败轮不节流（该采就得采）。"""
+    tc, c = make(tmp_path, hours_ago=7.0, ts_hours_ago=0.5, ts_status='failed')
+    assert c._think() is True
 
 
 def test_env_float_ge_allows_zero_but_rejects_negative(monkeypatch):

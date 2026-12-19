@@ -2322,6 +2322,25 @@ hotspots 数组中每个元素格式：
         pass
 
     # ===== Agent Loop: Think =====
+    def _shared_last_success(self):
+        """共享成功时刻（跨机）：仓根 timestamp.json 的 last_run_at（仅 status=success）。
+
+        timestamp.json 是 git 跟踪的 ⇒ `_sync_remote()` 之后本机读到的是「最近一次成功
+        （无论哪台机）」；data/metrics.json 被 .gitignore 忽略，只记本机。两台机都跑同一
+        采集器（Mac hourly :40 / 云主机定时槽），只靠本机 metrics 节流 ⇒ 互相看不见，
+        会在对方刚成功 30 分钟后重复抓取（CL036）。坏文件/缺文件 → None（不节流）。
+        """
+        try:
+            ts = json.loads((self.project_root / 'timestamp.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            return None
+        if not isinstance(ts, dict) or ts.get('last_run_status') != 'success':
+            return None
+        try:
+            return datetime.fromisoformat(str(ts.get('last_run_at') or ''))
+        except (TypeError, ValueError):
+            return None
+
     def _think(self, force=False):
         """采集策略决策：检查过短间隔和连续失败"""
         if force:
@@ -2344,19 +2363,28 @@ hotspots 数组中每个元素格式：
         #    2026-11-09 修：cron 是整点 :40 触发，上一次成功往往在 :4x ⇒ 实测间隔恒为 5.97h，
         #    旧判据（严格 < 6h）会稳定跳过，实际节拍被拖成 7h（每天少采 3 轮），且文案四舍五入显示
         #    「仅 6.0h，跳过」更误导。改为**分钟粒度 + 容差**：容差内的"差几分钟"按到点处理。
+        #    2026-12-19 修（CL036）：data/metrics.json 是 gitignored ⇒ 每台机只记自己的
+        #    last_success_time，Mac 与云主机互相看不见 ⇒ 30 分钟内两只机各抓一遍（12-19 实测
+        #    10:33 Mac / 11:03 云，同一批稿件重复抓 + 47s LLM 提取）。timestamp.json 是跟踪的、
+        #    两机共享（_sync_remote 在 _think 之前已同步），故节流基准 = 两者取新。
+        last_dt = None
         last_success = metrics.get('last_success_time')
         if last_success:
             try:
                 last_dt = datetime.fromisoformat(last_success)
-                minutes_since = (now - last_dt).total_seconds() / 60
-                threshold_min = COLLECT_MIN_INTERVAL_HOURS * 60 - COLLECT_INTERVAL_TOLERANCE_MIN
-                if minutes_since < threshold_min:
-                    self._print_info(
-                        f'距上次成功采集仅 {minutes_since:.0f} 分钟，跳过'
-                        f'（最短间隔 {COLLECT_MIN_INTERVAL_HOURS:.0f}h，容差 {COLLECT_INTERVAL_TOLERANCE_MIN:.0f}min）')
-                    return False
-            except:
-                pass
+            except (TypeError, ValueError):
+                last_dt = None
+        shared_dt = self._shared_last_success()
+        if shared_dt is not None and (last_dt is None or shared_dt > last_dt):
+            last_dt = shared_dt
+        if last_dt is not None:
+            minutes_since = (now - last_dt).total_seconds() / 60
+            threshold_min = COLLECT_MIN_INTERVAL_HOURS * 60 - COLLECT_INTERVAL_TOLERANCE_MIN
+            if minutes_since < threshold_min:
+                self._print_info(
+                    f'距上次成功采集仅 {minutes_since:.0f} 分钟，跳过'
+                    f'（最短间隔 {COLLECT_MIN_INTERVAL_HOURS:.0f}h，容差 {COLLECT_INTERVAL_TOLERANCE_MIN:.0f}min）')
+                return False
 
         # 2. 连续失败检查
         consec_fails = metrics.get('consecutive_fails', 0)

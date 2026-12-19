@@ -2,7 +2,8 @@
 
 > 当前数据流：Think → Fetch → Extract → Verify → Merge → Observe → Push
 > **2026-12-18 修订**（文件名沿用 v1.0-20260622，正文按现行实现重写）：
-> 调度改为 Mac 每小时 `:40` / 云主机 `3,11,19` 点；补 X 热点采集链路；
+> 调度改为 Mac 每小时 `:40` / 云主机 `4,16` 点（2026-12-19 由 `3,11,19` 调整，见 §9 修订）；
+> 节流基准 = 本机 metrics 与共享 `timestamp.json` 取新（跨机 6h，防两台机重复抓取）；补 X 热点采集链路；
 > 运行配置收进 `config/llm-radar.yaml`（过期 36h / 未运行 7h 醒着 / 抓取超时 30s）；
 > 日志与状态迁到 `cache/`；旧文件名 `llm-news-prompt.md` 订正为 `llm-radar-prompt.md`。
 
@@ -11,13 +12,13 @@
 │  CRON                                                     │
 │   Mac 本机   :40 每小时  llm-radar-run.sh run             │
 │   Mac 本机   :20 每小时  twitter-collector-cron.sh        │
-│   云主机     0 3,11,19   llm-radar-run.sh run             │
+│   云主机     0 4,16      llm-radar-run.sh run             │
 └──────────────┬────────────────────────────────────────────┘
                │
                ▼
 ┌─────────────────────────────────────────────────────────┐
 │  [Think] Collection Strategy                              │
-│  · 节流：距上次采集 < 6h 跳过（--force 绕过）              │
+│  · 节流：距上次采集 < 6h 跳过（本机+共享 ts 取新；force 绕过）│
 │  · 源降级：连续 3 次失败的源跳过                           │
 └──────────────┬────────────────────────────────────────────┘
                │
@@ -80,14 +81,14 @@
 
 | 维度 | Mac 本机（`~/CodeSpace/llm-radar.lab`） | 阿里云 ECS（`59.110.66.1`） |
 |:---|:---|:---|
-| 触发 | crontab `40 * * * *`（每小时，脚本内 6h 节流） | crontab `0 3,11,19 * * *` |
+| 触发 | crontab `40 * * * *`（每小时，脚本内 6h 节流） | crontab `0 4,16 * * *`（6h 节流跨机共享） |
 | X 热点 | `20 * * * *` twitter-collector-cron.sh（CDP 9222 + 登录态 Chrome） | 不跑 |
 | 登录态自检 | `15 */6 * * *` twitter-login-verify | 不跑 |
 | 告警看护 | hermes cron `55 8-23 * * *`（collect-report）＋ 21:00 日报 | 不跑 |
 | 运行环境 | conda `py3.12` | conda `llm-radar` |
 | 部署目录 | `~/CodeSpace/llm-radar.lab` | `/home/admin/codespace/llm-radar.lab` |
 | 日志 | `cache/logs/llm-radar-collector/collector.log` | 同左（路径一致） |
-| 角色 | 主力：白天采集 + X + 通知 + 代理/Chrome 看护 | 兜底：3 / 11 / 19 点补采（Mac 合盖/外出时不断档） |
+| 角色 | 主力：白天采集 + X + 通知 + 代理/Chrome 看护 | 兜底：04:00 补夜 + 16:00 白天兜底（Mac 合盖/外出时不断档） |
 | 采集健康巡检 | hermes cron `llm-radar-host-health`（每日 08:30）：ssh 读云主机 `data/metrics.json`，`consecutive_fails ≥ 3` 或 `last_success_time` 距今 > 26h 才告警 | 不跑 |
 | 其他常驻 | — | 云主机同时跑 daily-tracker 的 **ops-hub**（systemd `ops-hub.service` 127.0.0.1:8088 面板；crontab `7 * * * *` 跑 `evernote_sync`：Supabase 今日体重 → 印象笔记；详见 daily-tracker 仓 `documents/daily-tracker-cloud-sync-handbook-v1.0-20261219.md`） |
 
@@ -99,7 +100,7 @@
 
 | 层次 | 文件 | 说明 |
 |:---|:---|:---|
-| 定时器 | `crontab` | Mac `40 * * * *`；云主机 `0 3,11,19 * * *` |
+| 定时器 | `crontab` | Mac `40 * * * *`；云主机 `0 4,16 * * *`（2026-12-19 调整） |
 | 启动器 | `llm-radar-run.sh` | 跨平台（Mac / Linux），加载 `.env`、激活 conda 环境后调采集器 |
 | 主程序 | `llm-radar-collector.py` | CLI 入口：`run / fetch / merge / auto-push / status / config / chrome …` |
 
@@ -295,6 +296,7 @@ T+62s   [Push]    commit + push（失败进 dead-letter / 冲突走 rebase + 并
 
 ## 修订记录
 
+- **2026-12-19**：两机节流协同 —— `_think` 的节流基准改为「本机 metrics.last_success_time 与共享 `timestamp.json.last_run_at`（仅 success）取新」，云主机 crontab `0 3,11,19` → `0 4,16`（逐条理由见 CL036）。
 - **2026-12-18**：按现行实现重写（调度槽位、X 链路、配置真源、告警口径、日志路径、关键文件行数）；
   新增 §1「本地与云主机分工」；订正旧文件名 `llm-news-prompt.md` → `llm-radar-prompt.md`。
 - 2026-06-22：初版（单机 9:00 / 21:00 调度、data/ 日志路径）。
