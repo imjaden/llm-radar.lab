@@ -11,10 +11,15 @@
   1. `success` / `pending`                → 不动
   2. 全部 job `cancelled` 且无失败步       → **infra_cancelled**（runner 没拿到）
      → 自动 `gh run rerun <id>`，同一 run 最多 MAX_ATTEMPTS 次、间隔 ≥ RETRY_GAP_S
-     （重跑同一 commit，不产生新提交，无需评审）
+       （重跑同一 commit，不产生新提交，无需评审）；**重跑本身静默**（自愈动作不推飞书），
+       只有 MAX_ATTEMPTS 次仍取消才发一张卡
   3. 其余                                  → **failed**（真红）
-     → 取 `gh run view <id> --log-failed` 尾部摘要，落 `cache/records/ci-failures.jsonl`
-     → 只播报一次；**不自动改代码、不推送**（修复走 draft → review → push）
+     → 取 `gh run view <id> --log-failed` 摘要，落 `cache/records/ci-failures.jsonl`
+     → 发一张三区卡（只报一次）；**不自动改代码、不推送**（修复走 draft → review → push）
+
+飞书消息模板（统一三区，v1.4）：标题栏 `**🔴 CI 看护・MM-DD HH:MM**` / 内容体
+（结论 / 需要你配合）/ 底部栏（来源 / 时间 / 备注，续行缩进两空格）。
+首行固定前缀 `🔴 CI 看护` 是机器归因键 → 需在 hermes-manager 模板表登记 TPL-CI-WATCH。
 
 契约（no_agent cron）：
   · stdout 即消息正文：无事件 ⇒ 空输出 ⇒ 不投递
@@ -29,10 +34,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,10 +46,13 @@ STATE_FILE = ROOT / 'cache' / 'records' / 'ci-watch-state.json'
 FAILURES_FILE = ROOT / 'cache' / 'records' / 'ci-failures.jsonl'
 
 WORKFLOW = 'LLM Radar Tests'
+PAGES_WORKFLOW = 'pages build and deployment'
 DEFAULT_REPO = os.environ.get('LLM_RADAR_CI_REPO') or 'imjaden/llm-radar.lab'
 MAX_ATTEMPTS = 2        # 同一 run 最多自动重跑次数
 RETRY_GAP_S = 600       # 两次重跑最小间隔（秒）
 LOG_TAIL = 3000         # ci-failures.jsonl 里保留的失败日志尾部字符数
+SOURCE = 'ops CI 看护（llm-radar-ci-watch）'
+TITLE_PREFIX = '🔴 CI 看护'
 
 
 # ── gh 封装（测试直接 monkeypatch 这些函数） ──────────────────────────────
@@ -56,7 +65,7 @@ def _gh(args, timeout=90):
 def list_runs(limit=20, repo=DEFAULT_REPO):
     rc, out, err = _gh(['run', 'list', '--repo', repo, '--workflow', WORKFLOW,
                         '--limit', str(limit), '--json',
-                        'databaseId,headSha,status,conclusion,createdAt,url'])
+                        'databaseId,headSha,status,conclusion,createdAt,url,displayTitle'])
     if rc != 0:
         raise RuntimeError(f'gh run list rc={rc}: {err.strip()[:200]}')
     return json.loads(out or '[]')
@@ -75,6 +84,28 @@ def run_jobs(run_id, repo=DEFAULT_REPO):
 def failed_log(run_id, repo=DEFAULT_REPO):
     rc, out, _ = _gh(['run', 'view', str(run_id), '--repo', repo, '--log-failed'], timeout=120)
     return (out if rc == 0 else '') or ''
+
+
+def pages_conclusion(sha, repo=DEFAULT_REPO):
+    """同提交的 Pages 发布结论（success/failure/'' 未知）。
+
+    注：`gh run list --workflow` 不认 workflow 的 display name（报 could not find any
+    workflows named …），故按提交过滤后再按 name 挑。
+    """
+    if not sha:
+        return ''
+    rc, out, _ = _gh(['run', 'list', '--repo', repo, '--commit', sha,
+                      '--limit', '10', '--json', 'name,conclusion'])
+    if rc != 0:
+        return ''
+    try:
+        rows = json.loads(out or '[]')
+    except ValueError:
+        return ''
+    for row in rows:
+        if row.get('name') == PAGES_WORKFLOW:
+            return row.get('conclusion') or ''
+    return ''
 
 
 def rerun(run_id, repo=DEFAULT_REPO):
@@ -104,6 +135,33 @@ def _parse_ts(text):
         return datetime.fromisoformat(str(text).replace('Z', '+00:00')).timestamp()
     except (ValueError, TypeError):
         return 0.0
+
+
+def _fmt_local(ts, fmt='%Y-%m-%d %H:%M'):
+    return datetime.fromtimestamp(ts).strftime(fmt)
+
+
+def _run_time(created_at):
+    """run 创建时间 → 标题栏标识 `MM-DD HH:MM`（本机时区）。"""
+    try:
+        return datetime.fromisoformat(str(created_at).replace('Z', '+00:00')).astimezone().strftime('%m-%d %H:%M')
+    except (ValueError, TypeError):
+        return datetime.now().strftime('%m-%d %H:%M')
+
+
+def parse_stats(log_text):
+    """从 pytest 失败日志里取：失败数 / 通过数 / 涉及文件（只认 FAILED 行与 summary 行）。"""
+    failed = passed = None
+    files = []
+    for ln in (log_text or '').splitlines():
+        s = ln.strip()
+        m = re.search(r'(\d+) failed,\s*(\d+) passed', s)
+        if m:
+            failed, passed = int(m.group(1)), int(m.group(2))
+        m2 = re.search(r'\bFAILED (tests/[\w./-]+\.py)', s)
+        if m2 and m2.group(1) not in files:
+            files.append(m2.group(1))
+    return {'failed': failed, 'passed': passed, 'files': files}
 
 
 def load_state(path=None):
@@ -136,11 +194,72 @@ def _record_failure(rec, log_text, path=None):
         fh.write(json.dumps(row, ensure_ascii=False) + '\n')
 
 
+# ── 飞书三区消息渲染（§3.1–3.5 统一模板） ─────────────────────────────────
+
+def _pages_impact(conclusion):
+    if conclusion == 'success':
+        return 'Pages 发布照常（已成功）'
+    if conclusion == 'failure':
+        return 'Pages 发布失败'
+    return 'Pages 发布状态未知'
+
+
+def _ref_line(rec, self_cmd):
+    title = (rec.get('title') or '').strip().replace('\n', ' ')
+    if len(title) > 60:
+        title = title[:59] + '…'
+    commit = f"提交 {rec.get('sha')}" + (f"（{title}）" if title else '')
+    return (f"备注：run {rec.get('run_id')} · {commit}\n"
+            f"  {self_cmd} · 明细 cache/records/ci-failures.jsonl")
+
+
+def render_failure(rec, stats, pages, now_str):
+    head = 'LLM Radar 测试失败'
+    if stats.get('failed') is not None:
+        head = f"LLM Radar 测试失败 {stats['failed']} 项"
+        if stats.get('passed') is not None:
+            head += f"（{stats['passed']} 通过）"
+    files = stats.get('files') or []
+    if files:
+        head += '：' + (f"涉及 {files[0]}" if len(files) == 1
+                        else f"涉及 {files[0]} 等 {len(files)} 个文件")
+    return '\n'.join([
+        f"**{TITLE_PREFIX}・{_run_time(rec.get('created'))}**",
+        '---',
+        '**结论**',
+        f'- {head}',
+        f'- 影响：测试闸门红；{_pages_impact(pages)}',
+        '**需要你配合**',
+        '- 无需动作；由评审后提交修复（本卡只报不改代码）',
+        '---',
+        f'来源：{SOURCE}',
+        f'时间：{now_str}',
+        _ref_line(rec, f"自查 `gh run view {rec.get('run_id')} --log-failed`"),
+    ])
+
+
+def render_exhausted(rec, pages, now_str):
+    return '\n'.join([
+        f"**{TITLE_PREFIX}・{_run_time(rec.get('created'))}**",
+        '---',
+        '**结论**',
+        f'- runner 排队取消，自动重跑 {MAX_ATTEMPTS} 次后仍失败（无测试步失败）',
+        f'- 影响：测试闸门红；{_pages_impact(pages)}',
+        '**需要你配合**',
+        '- 无需动作；等下一轮推送或手动重推',
+        '---',
+        f'来源：{SOURCE}',
+        f'时间：{now_str}',
+        _ref_line(rec, f"自查 `gh run view {rec.get('run_id')}`"),
+    ])
+
+
 def process(runs, state, *, now=None, dry_run=False, repo=DEFAULT_REPO,
             state_path=None, failures_path=None):
-    """处理一批 run → (events, state)。events 是给人看的一行行消息。"""
+    """处理一批 run → (events, state)。events 是给人看的整卡文本。"""
     now = time.time() if now is None else now
     state.setdefault('enabled_at', now)
+    now_str = _fmt_local(now)
     events = []
     for r in runs:
         rid = str(r.get('databaseId'))
@@ -156,60 +275,43 @@ def process(runs, state, *, now=None, dry_run=False, repo=DEFAULT_REPO,
             'notified': False, 'first_seen': datetime.now().isoformat(timespec='seconds'),
         })
         rec['conclusion'] = r.get('conclusion')
+        rec['title'] = (r.get('displayTitle') or '').strip()
+        rec.setdefault('created', r.get('createdAt'))
         jobs = run_jobs(rid, repo)
         kind = classify(r, jobs)
         rec['kind'] = kind
 
         if kind == 'infra_cancelled':
-            waited = now - float(rec.get('last_attempt_at') or 0)
             if rec.get('attempts', 0) >= MAX_ATTEMPTS:
+                if rec.get('notified'):
+                    continue
+                rec['notified'] = True
+                pages = '' if dry_run else pages_conclusion(r.get('headSha') or '', repo)
+                events.append(render_exhausted(rec, pages, now_str))
                 continue
+            waited = now - float(rec.get('last_attempt_at') or 0)
             if rec.get('attempts', 0) and waited < RETRY_GAP_S:
                 continue
-            ok = True
-            if not dry_run:
-                ok, detail = rerun(rid, repo)
-                if not ok:
-                    events.append(f"🔴 LLM Radar Tests {rec['sha']} 自动重跑失败：{detail} · {rec['url']}")
-                    rec['attempts'] = rec.get('attempts', 0) + 1
-                    rec['last_attempt_at'] = now
-                    continue
+            if dry_run:
+                continue
+            ok, detail = rerun(rid, repo)
             rec['attempts'] = rec.get('attempts', 0) + 1
             rec['last_attempt_at'] = now
-            events.append(
-                f"🟡 LLM Radar Tests {rec['sha']} runner 排队取消 → 已自动重跑"
-                f"（第 {rec['attempts']}/{MAX_ATTEMPTS} 次）· {rec['url']}")
+            if not ok:
+                sys.stderr.write(f"⚠️ ci-watch: rerun {rid} 失败: {detail}\n")
+            # 重跑本身静默（自愈动作不推飞书）；耗尽后才发卡
         elif kind == 'failed':
             if rec.get('notified'):
                 continue
             rec['notified'] = True
-            detail = ''
+            stats, pages = {}, ''
             if not dry_run:
                 log = failed_log(rid, repo)
-                detail = _tail_summary(log)
+                stats = parse_stats(log)
                 _record_failure(rec, log, failures_path)
-            events.append(
-                f"🔴 LLM Radar Tests {rec['sha']} 测试失败（未自动改代码）· "
-                f"原因：{detail or '见日志'} · {rec['url']}")
+                pages = pages_conclusion(r.get('headSha') or '', repo)
+            events.append(render_failure(rec, stats, pages, now_str))
     return events, state
-
-
-def _tail_summary(log_text):
-    """从 --log-failed 文本里挑出失败用例/断言行（最多 3 条）。"""
-    picked = []
-    for ln in (log_text or '').splitlines():
-        s = ln.strip()
-        if not s:
-            continue
-        low = s.lower()
-        if ('failed ' in low or 'fail' == low[:4] or 'assert' in low
-                or 'error' in low or 'short test summary' in low):
-            s = s.replace('\t', ' ')[:180]
-            if s not in picked:
-                picked.append(s)
-        if len(picked) >= 3:
-            break
-    return ' / '.join(picked)
 
 
 def main(argv=None):
@@ -237,12 +339,12 @@ def main(argv=None):
         print(json.dumps({'ok': True, 'events': events,
                           'runs_tracked': len(state.get('runs', {}))}, ensure_ascii=False))
     elif events:
-        print('\n'.join(events))
+        print('\n\n'.join(events))
     return 0
 
 
 if __name__ == '__main__':
-    # 唯一捕获点 (§11.1-1)：文案/退出码同源 cli_interrupt（§11.2），禁手抄第二份
+    # 唯一捕获点 (§11.1-1)：文案/退出码同源 cli_interrupt (§11.2)，禁手抄第二份
     from cli_interrupt import emit  # 入口段内 import ⇒ 被 importlib 加载时零副作用
 
     try:
