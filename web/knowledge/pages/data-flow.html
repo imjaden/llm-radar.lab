@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: a336b878aaf506aac0f4e81876d5781e261dcfd5785847331e5e5c311dbc571a -->
+<!-- hm-docs-src-sha256: d2774a511f4d08b8fdbf87a4bec7537bfeabf5a3101dd8157721638a63309ece -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
@@ -506,7 +506,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>数据流与两机分工</h1>
-      <div class="meta">字数: 2,233 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>data-flow.md</code></span></div>
+      <div class="meta">字数: 2,338 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>data-flow.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>当前数据流：Think → Fetch → Extract → Verify → Merge → Observe → Push</blockquote>
 <blockquote><strong>2026-12-18 修订</strong>（文件名沿用 v1.0-20260622，正文按现行实现重写）：</blockquote>
@@ -623,6 +623,16 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>角色</td>
 <td>主力：白天采集 + X + 通知 + 代理/Chrome 看护</td>
 <td>兜底：3 / 11 / 19 点补采（Mac 合盖/外出时不断档）</td>
+</tr>
+<tr>
+<td>采集健康巡检</td>
+<td>hermes cron <code>llm-radar-host-health</code>（每日 08:30）：ssh 读云主机 <code>data/metrics.json</code>，<code>consecutive_fails ≥ 3</code> 或 <code>last_success_time</code> 距今 > 26h 才告警</td>
+<td>不跑</td>
+</tr>
+<tr>
+<td>其他常驻</td>
+<td>—</td>
+<td>云主机同时跑 daily-tracker 的 <strong>ops-hub</strong>（systemd <code>ops-hub.service</code> 127.0.0.1:8088 面板；crontab <code>7 <em> </em> <em> </em></code> 跑 <code>evernote_sync</code>：Supabase 今日体重 → 印象笔记；详见 daily-tracker 仓 <code>documents/daily-tracker-cloud-sync-handbook-v1.0-20261219.md</code>）</td>
 </tr>
 </tbody></table>
 <p>两机 git 自愈完全对称（见 §7）：rebase → 语义并集收敛 → 不行写 dead-letter；<strong>全程不 force push</strong>。</p>
@@ -1043,7 +1053,8 @@ T+62s   [Push]    commit + push（失败进 dead-letter / 冲突走 rebase + 并
 <td>信息来源</td>
 <td><code>llm-radar-collector.py</code> / <code>scripts/*</code> / <code>config/llm-radar.yaml</code> / 两机 crontab 实测</td>
 </tr>
-</tbody></table></div>
+</tbody></table>
+<blockquote>2026-12-19（CL107）: 云主机新增 daily-tracker ops-hub 常驻服务与 Mac 侧「采集健康巡检」cron（<code>llm-radar-host-health</code>）。</blockquote></div>
   </div>
 </div>
 <script>

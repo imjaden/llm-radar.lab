@@ -88,6 +88,8 @@
 | 部署目录 | `~/CodeSpace/llm-radar.lab` | `/home/admin/codespace/llm-radar.lab` |
 | 日志 | `cache/logs/llm-radar-collector/collector.log` | 同左（路径一致） |
 | 角色 | 主力：白天采集 + X + 通知 + 代理/Chrome 看护 | 兜底：3 / 11 / 19 点补采（Mac 合盖/外出时不断档） |
+| 采集健康巡检 | hermes cron `llm-radar-host-health`（每日 08:30）：ssh 读云主机 `data/metrics.json`，`consecutive_fails ≥ 3` 或 `last_success_time` 距今 > 26h 才告警 | 不跑 |
+| 其他常驻 | — | 云主机同时跑 daily-tracker 的 **ops-hub**（systemd `ops-hub.service` 127.0.0.1:8088 面板；crontab `7 * * * *` 跑 `evernote_sync`：Supabase 今日体重 → 印象笔记；详见 daily-tracker 仓 `documents/daily-tracker-cloud-sync-handbook-v1.0-20261219.md`） |
 
 两机 git 自愈完全对称（见 §7）：rebase → 语义并集收敛 → 不行写 dead-letter；**全程不 force push**。
 
@@ -304,3 +306,5 @@ T+62s   [Push]    commit + push（失败进 dead-letter / 冲突走 rebase + 并
 | 创建时间 | 2026-06-22 21:50:00 |
 | 最近修订 | 2026-12-18 |
 | 信息来源 | `llm-radar-collector.py` / `scripts/*` / `config/llm-radar.yaml` / 两机 crontab 实测 |
+
+> 2026-12-19（CL107）: 云主机新增 daily-tracker ops-hub 常驻服务与 Mac 侧「采集健康巡检」cron（`llm-radar-host-health`）。
