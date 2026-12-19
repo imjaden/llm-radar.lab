@@ -10,6 +10,8 @@
 """
 import importlib.util
 import json
+import os
+import time
 from pathlib import Path
 
 import pytest
@@ -25,6 +27,20 @@ FAIL_LOG = "\n".join([
     "test\tRun python3 -m pytest\t2026-12-19T06:57:07Z FAILED tests/test_twitter_cron.py::test_window_args_env_override - AssertionError",
     "test\tRun python3 -m pytest\t2026-12-19T06:57:07Z ===== 9 failed, 731 passed, 8 skipped, 2 deselected in 57.91s =====",
 ])
+
+
+@pytest.fixture(autouse=True)
+def _pin_tz():
+    """标题栏/底部栏的时间是本机时区渲染（CST）；CI runner 是 UTC ⇒ 显式 pin，否则跨时区必红。"""
+    old = os.environ.get('TZ')
+    os.environ['TZ'] = 'Asia/Shanghai'
+    time.tzset()
+    yield
+    if old is None:
+        os.environ.pop('TZ', None)
+    else:
+        os.environ['TZ'] = old
+    time.tzset()
 
 
 @pytest.fixture(scope='module')
