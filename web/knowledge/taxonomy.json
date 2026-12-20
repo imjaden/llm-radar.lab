@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-18",
+  "updated": "2026-12-20",
   "owner": "ops",
   "note": "目录真源（上游 CL839 §A + 治理契约 v1.5 知识库模式 A）：每条 source 必须是真实存在的文件。2026-12-14 KB 接入：补 groups[] 与 overview 三条入口文档（README/AGENTS/features），并为全部条目补 section_icon/order，使 manifest 成为 md↔页真源。原 9 条能力条目的 group/section/title 一字不动（config/feature-modules.yaml 的 kb 三元精确命中）。",
   "groups": [
@@ -133,6 +133,15 @@
       "title": "代理自愈 FlClash",
       "source": "documents/ops/cl151-ensure-proxy-v1.0-20261024.md",
       "desc": "按需拉起 FlClash 并探测 7890；「进程在但端口不通」= Gatekeeper 待确认"
+    },
+    {
+      "group": "operations",
+      "section": "依赖",
+      "section_icon": "🧩",
+      "order": 345,
+      "title": "云主机代理 mihomo（方案）",
+      "source": "documents/ops/cloud-host-proxy-v1.0-20261220.md",
+      "desc": "云主机 4-5/6 海外源缺失的评估：mihomo 部署步骤 + V1-V7 验证逻辑 + 必要性/复杂度（未实施）"
     },
     {
       "group": "operations",

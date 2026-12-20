@@ -39,6 +39,7 @@
   `ops/cl151-ensure-proxy-v1.0-20261024.md`（代理按需开启 ensure-proxy：四口径对照 + SC 实测 + 与上游差异）、
   `ops/chromedriver-auto-follow-v1.0-20261026.md`（chromedriver 自动跟随：稳定指针 + 采集注入 + 每小时守卫；假告警根因与修法），
   `ops/system-notify-v1.0-20261209.md`（macOS 本地通知主题说明：2 站点 / 10 类三槽模板 + 业务语言映射 + 恢复回执口径 + 判据与复跑），
+  `ops/cloud-host-proxy-v1.0-20261220.md`（云主机代理 mihomo 方案：部署步骤/验证逻辑/必要性评估，**未实施**；跑路云订阅 + Selenium 代理 + 观察项 O-21），
   `mcp/mcp-protocol-design-v1.0-20260623.md`、`integ/hermes-integration-v1.0-20260624.md`
 - 流程/交接件：`handoff/`（跨 profile 交接清单；.hermes-project.yaml 引用 ops 一份）
 - 治理/工作流面（仓库根或独立体系，不在本目录）：`review-log.md`、`.review-level.yaml`、

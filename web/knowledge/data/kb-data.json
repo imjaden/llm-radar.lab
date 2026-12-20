@@ -55,6 +55,15 @@
       "url": "pages/cl151-ensure-proxy.html"
     },
     {
+      "title": "云主机代理 mihomo（方案）",
+      "group": "operations",
+      "section": "依赖",
+      "desc": "云主机 4-5/6 海外源缺失的评估：mihomo 部署步骤 + V1-V7 验证逻辑 + 必要性/复杂度（未实施）",
+      "section_icon": "🧩",
+      "width": "xwide",
+      "url": "pages/cloud-host-proxy.html"
+    },
+    {
       "title": "Git 同步与自动推送",
       "group": "operations",
       "section": "同步",
