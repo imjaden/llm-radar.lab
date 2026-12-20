@@ -139,9 +139,9 @@
       "section": "依赖",
       "section_icon": "🧩",
       "order": 345,
-      "title": "云主机代理 mihomo（方案）",
+      "title": "云主机代理 mihomo + Clash 四环境",
       "source": "documents/ops/cloud-host-proxy-v1.0-20261220.md",
-      "desc": "云主机 4-5/6 海外源缺失的评估：mihomo 部署步骤 + V1-V7 验证逻辑 + 必要性/复杂度（未实施）"
+      "desc": "云主机 4-5/6 海外源评估 + mihomo 部署步骤/V1-V7 验证（未实施）+ Mac/Linux/Android/iOS 客户端安装配置"
     },
     {
       "group": "operations",

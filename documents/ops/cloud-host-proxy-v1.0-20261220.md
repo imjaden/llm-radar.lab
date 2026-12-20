@@ -1,4 +1,4 @@
-# 云主机代理（mihomo）· 部署步骤、验证逻辑与必要性评估
+# 云主机代理（mihomo）与 Clash 四环境客户端（Mac / Linux / Android / iOS）
 
 > 状态：**方案（未实施）** · 2026-12-20 评估 · 对应观察项 **O-21**（云主机海外源）与议题「在云主机访问 Twitter」
 > 订阅来源：跑路云订阅中心（`https://paoluz.link/subscribe`，2026-12-20 人工登录后取得订阅链接）
@@ -89,3 +89,65 @@ ssh root@59.110.66.1 'grep -E "抓取完成|GitHub Trending|HuggingFace" cache/l
 scutil --proxy | grep -E 'HTTPEnable|HTTPPort'        # → 1 / 7890
 curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://x.com   # → 200
 ```
+
+## 8. 四环境客户端：Clash 安装与配置
+
+> 订阅来源与取法同 §4 S0（本机可见 Chrome 登录 `paoluz.link/subscribe` → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式，
+> **同一个链接四种客户端通用**（实测 UA `clash.meta/1.19.35` / `clash-verge/v1.10.5` / `mihomo` 返回同一份 368,662 B YAML）。
+> 面板侧另有「环境检查」（`paoluz.link/envcheck`）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、
+> Android（Clash for Android）三张卡，**没有 Linux**（见 §1 实况）。
+
+### 8.1 macOS — FlClash（站点教程写作 FClash）· 本机现状
+
+| 步 | 动作 |
+|:-:|:---|
+| 1 | 下载安装：站点教程指向 GitHub 官方发布页（Windows `.exe` / macOS `.dmg`；教程注「macOS 推荐 8.9.0」，另有 Clash Verge 作备用/第三方镜像）。本机 `/Applications/FlClash.app` |
+| 2 | 首次打开：系统设置 → 隐私与安全性 → 「仍要打开」（第三方应用授权） |
+| 3 | 导入订阅：「配置」页 → 右上「+」→ 选 `URL` → 粘贴订阅链接 → 「完成」 |
+| 4 | 选节点：「代理」页；自动选择或手动选低延迟节点（本机 `selected_map` = `🦊 PAOLUZ` 组 `🇺🇸 D40美国`） |
+| 5 | 启动：主界面启动按钮；显示已连接即生效。本机实测系统代理 = HTTP 127.0.0.1:7890（`scutil --proxy`: HTTPEnable=1），`tun.enable=false` |
+| 验 | `curl -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}' https://x.com` → 200 |
+
+本仓相关：`scripts/flclash_proxy.py` 负责「X 采集前按需拉起 FlClash + 7890 探活」（`documents/ops/cl151-ensure-proxy-v1.0-20261024.md`）；FlClash 默认关闭不影响主采集。
+
+### 8.2 Linux — mihomo（Clash Meta 内核）· 方案（未实施，见 §4 S1–S6）
+
+| 步 | 动作 |
+|:-:|:---|
+| 1 | 站点无 Linux 教程/客户端卡 ⇒ 用 Clash Meta 内核 `mihomo`（`MetaCubeX/mihomo` latest v1.19.35，选 `linux-amd64-compatible`；云机 x86_64），不用站点 GUI 客户端 |
+| 2 | 配置文件 = 订阅 YAML（实测 105 proxies / `mixed-port: 7890` / `allow-lan: false` / `mode: rule`）落 `/etc/mihomo/config.yaml`（root 600，token 不进 repo/日志） |
+| 3 | systemd：`ExecStart=/usr/local/bin/mihomo -d /etc/mihomo -f /etc/mihomo/config.yaml`、`Restart=on-failure`、`systemctl enable --now mihomo` |
+| 4 | 采集器侧：`_init_driver()` 加 `--proxy-server=http://127.0.0.1:7890`（仅 7890 监听时；**Linux 无系统代理，Chrome 不会自动走 7890**，见 §1） |
+| 验 | §5 V1–V3：`systemctl is-active mihomo`=active · `ss -ltnp \| grep 7890`=127.0.0.1:7890 · `curl -x 127.0.0.1:7890` x/github/hf = 200 |
+
+站点教程未涉及 Linux；GUI 客户端（如桌面版 Clash Verge / FlClash Linux 构建）**未取证**，本方案不采用。
+
+### 8.3 Android — Clash for Android
+
+| 步 | 动作（站点 `paoluz.link/tutorial` Android 卡） |
+|:-:|:---|
+| 1 | 下载客户端：APK（在线 / 离线安装包 / 备用镜像） |
+| 2 | 导入订阅：订阅中心复制订阅链接 → 客户端侧边栏「Profiles」→ 粘贴托管配置链接 → 「Download」→ 选择导入的配置 |
+| 2b | 自动更新：导入时可填分钟数（推荐 1440 = 每天） |
+| 3 | 启动代理：点启动；若无法建立 VPN，检查是否有悬浮窗（xx球）运行，关掉即可 |
+| 4 | 选节点：打开代理按钮选有效节点；**不要勾选 Direct**（= 不走代理） |
+| 5 | 出站模式：规则（默认推荐，自动分流）/ 全局（全走节点）/ 直连 |
+| 6 | 分应用代理：设置 → 网络 → 访问控制模式 → 「仅允许已选择的应用」→ 勾选海外应用 → 重启代理 |
+| 注 | 下载订阅报 `Network Error`：General 面板先关闭 System Proxy 再试 |
+
+### 8.4 iOS / iPadOS — Shadowrocket（小火箭）
+
+| 步 | 动作（站点 `paoluz.link/tutorial` iOS 卡） |
+|:-:|:---|
+| 1 | 客户端：App Store **美区 Apple ID** 付费买断下载（站点不提供共享 ID/账号售卖） |
+| 2 | 导入订阅：设置 → 服务器订阅 → 打开「打开时更新」→ 首页右上「+」→ 类型选 `Subscribe` → 备注 `Paoluz` → URL 粘贴订阅链接 |
+| 3 | 配置规则：底栏「配置」→ 添加配置 → 粘贴配置链接 → 下载 → 点击远程文件新增项 → 「使用配置」→ 首页「全局路由」改「配置」 |
+| 4 | 启用：首页选节点 → 顶部开关打开 → 访问 google 测试 |
+| 注 | 节点更新：站点 FAQ「如何更新节点」；订阅页「复制配置」取配置链接 |
+
+### 8.5 四环境共同注意
+
+- 订阅链接含 token：只在本机/设备粘贴，**不写进 repo、文档、日志或 prompt**（本文与回执只写 label/长度）。
+- 订阅中心「授权状态」倒计时（~4min，可点「刷新」）只影响面板展示；实测过期后复拉仍 HTTP 200（见 §1）。
+- 订阅配额/有效期：download 5.78GB / total 343GB，expire 2027-12-18；token 失效时表现为拉取 4xx 或节点不通，四环境同样需重新登录面板刷新。
+- 客户端命名：站点教程写 `FClash`，本机应用名 `FlClash`（同一 Flutter 客户端）；`Clash Verge` 站点列为 macOS 备用客户端。

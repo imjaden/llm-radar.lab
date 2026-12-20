@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 8893cf1c548fd65619420d998afa38897cc0bd063188ffd16ad21094d0ebeea5 -->
+<!-- hm-docs-src-sha256: a5631b04691e7c07368c638e0e3d248ebd42628fcc30a7c2deb70230779e399e -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.15+tpl79925cdd">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>云主机代理 mihomo（方案）</title>
+<title>云主机代理 mihomo + Clash 四环境</title>
 <link rel="icon" type="image/png" href="/static/img/favicon.png" data-favicon-chain="1">
 <style>
 /* ═══════════════════════════════════════════
@@ -486,7 +486,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
     <div class="doc-sidebar-resize" id="sbResize"></div>
     <div class="doc-sidebar-icon" onclick="toggleSidebar()" title="展开侧边栏">📄</div>
     <div class="doc-sidebar-header">
-      <div class="sidebar-title" title="云主机代理 mihomo（方案）" id="sidebarTitle">📄 云主机代理 mihomo（方案）</div>
+      <div class="sidebar-title" title="云主机代理 mihomo + Clash 四环境" id="sidebarTitle">📄 云主机代理 mihomo + Clash 四环境</div>
       <div class="sub-row">
         <div class="sub"></div>
         <div class="doc-h3-toggle" id="h3Toggle" onclick="toggleH3()">H3</div>
@@ -505,8 +505,8 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   </aside>
   <div class="doc-main" id="docMain">
     <div class="doc-header">
-      <h1>云主机代理 mihomo（方案）</h1>
-      <div class="meta">字数: 2,203 · 阅读约 8 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
+      <h1>云主机代理 mihomo + Clash 四环境</h1>
+      <div class="meta">字数: 3,317 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote>状态：<strong>方案（未实施）</strong> · 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</blockquote>
 <blockquote>订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</blockquote>
@@ -741,7 +741,142 @@ ssh root@59.110.66.1 'for u in https://x.com https://github.com https://huggingf
 ssh root@59.110.66.1 'grep -E "抓取完成|GitHub Trending|HuggingFace" cache/logs/llm-radar-collector/collector.log | tail -5'                          # → 5/6，HF 失败
 # 本机系统代理 / 经 7890
 scutil --proxy | grep -E 'HTTPEnable|HTTPPort'        # → 1 / 7890
-curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://x.com   # → 200</code></pre></div>
+curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://x.com   # → 200</code></pre>
+<h2 id="8-四环境客户端-clash-安装与配置">8. 四环境客户端：Clash 安装与配置</h2>
+<blockquote>订阅来源与取法同 §4 S0（本机可见 Chrome 登录 <code>paoluz.link/subscribe</code> → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式，</blockquote>
+<blockquote><strong>同一个链接四种客户端通用</strong>（实测 UA <code>clash.meta/1.19.35</code> / <code>clash-verge/v1.10.5</code> / <code>mihomo</code> 返回同一份 368,662 B YAML）。</blockquote>
+<blockquote>面板侧另有「环境检查」（<code>paoluz.link/envcheck</code>）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、</blockquote>
+<blockquote>Android（Clash for Android）三张卡，<strong>没有 Linux</strong>（见 §1 实况）。</blockquote>
+<h3 id="8-1-macos-flclash-站点教程写作-fclash-本机现状">8.1 macOS — FlClash（站点教程写作 FClash）· 本机现状</h3>
+<table><thead><tr>
+<th>步</th>
+<th>动作</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>下载安装：站点教程指向 GitHub 官方发布页（Windows <code>.exe</code> / macOS <code>.dmg</code>；教程注「macOS 推荐 8.9.0」，另有 Clash Verge 作备用/第三方镜像）。本机 <code>/Applications/FlClash.app</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>首次打开：系统设置 → 隐私与安全性 → 「仍要打开」（第三方应用授权）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>导入订阅：「配置」页 → 右上「+」→ 选 <code>URL</code> → 粘贴订阅链接 → 「完成」</td>
+</tr>
+<tr>
+<td>4</td>
+<td>选节点：「代理」页；自动选择或手动选低延迟节点（本机 <code>selected_map</code> = <code>🦊 PAOLUZ</code> 组 <code>🇺🇸 D40美国</code>）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>启动：主界面启动按钮；显示已连接即生效。本机实测系统代理 = HTTP 127.0.0.1:7890（<code>scutil --proxy</code>: HTTPEnable=1），<code>tun.enable=false</code></td>
+</tr>
+<tr>
+<td>验</td>
+<td><code>curl -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}' https://x.com</code> → 200</td>
+</tr>
+</tbody></table>
+<p>本仓相关：<code>scripts/flclash_proxy.py</code> 负责「X 采集前按需拉起 FlClash + 7890 探活」（<code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>）；FlClash 默认关闭不影响主采集。</p>
+<h3 id="8-2-linux-mihomo-clash-meta-内核-方案-未实施-见-4-s1-s6">8.2 Linux — mihomo（Clash Meta 内核）· 方案（未实施，见 §4 S1–S6）</h3>
+<table><thead><tr>
+<th>步</th>
+<th>动作</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>站点无 Linux 教程/客户端卡 ⇒ 用 Clash Meta 内核 <code>mihomo</code>（<code>MetaCubeX/mihomo</code> latest v1.19.35，选 <code>linux-amd64-compatible</code>；云机 x86_64），不用站点 GUI 客户端</td>
+</tr>
+<tr>
+<td>2</td>
+<td>配置文件 = 订阅 YAML（实测 105 proxies / <code>mixed-port: 7890</code> / <code>allow-lan: false</code> / <code>mode: rule</code>）落 <code>/etc/mihomo/config.yaml</code>（root 600，token 不进 repo/日志）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>systemd：<code>ExecStart=/usr/local/bin/mihomo -d /etc/mihomo -f /etc/mihomo/config.yaml</code>、<code>Restart=on-failure</code>、<code>systemctl enable --now mihomo</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>采集器侧：<code>_init_driver()</code> 加 <code>--proxy-server=http://127.0.0.1:7890</code>（仅 7890 监听时；<strong>Linux 无系统代理，Chrome 不会自动走 7890</strong>，见 §1）</td>
+</tr>
+<tr>
+<td>验</td>
+<td>§5 V1–V3：<code>systemctl is-active mihomo</code>=active · `ss -ltnp \</td>
+<td>grep 7890<code>=127.0.0.1:7890 · </code>curl -x 127.0.0.1:7890` x/github/hf = 200</td>
+</tr>
+</tbody></table>
+<p>站点教程未涉及 Linux；GUI 客户端（如桌面版 Clash Verge / FlClash Linux 构建）<strong>未取证</strong>，本方案不采用。</p>
+<h3 id="8-3-android-clash-for-android">8.3 Android — Clash for Android</h3>
+<table><thead><tr>
+<th>步</th>
+<th>动作（站点 `paoluz.link/tutorial` Android 卡）</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>下载客户端：APK（在线 / 离线安装包 / 备用镜像）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>导入订阅：订阅中心复制订阅链接 → 客户端侧边栏「Profiles」→ 粘贴托管配置链接 → 「Download」→ 选择导入的配置</td>
+</tr>
+<tr>
+<td>2b</td>
+<td>自动更新：导入时可填分钟数（推荐 1440 = 每天）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>启动代理：点启动；若无法建立 VPN，检查是否有悬浮窗（xx球）运行，关掉即可</td>
+</tr>
+<tr>
+<td>4</td>
+<td>选节点：打开代理按钮选有效节点；<strong>不要勾选 Direct</strong>（= 不走代理）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>出站模式：规则（默认推荐，自动分流）/ 全局（全走节点）/ 直连</td>
+</tr>
+<tr>
+<td>6</td>
+<td>分应用代理：设置 → 网络 → 访问控制模式 → 「仅允许已选择的应用」→ 勾选海外应用 → 重启代理</td>
+</tr>
+<tr>
+<td>注</td>
+<td>下载订阅报 <code>Network Error</code>：General 面板先关闭 System Proxy 再试</td>
+</tr>
+</tbody></table>
+<h3 id="8-4-ios-ipados-shadowrocket-小火箭">8.4 iOS / iPadOS — Shadowrocket（小火箭）</h3>
+<table><thead><tr>
+<th>步</th>
+<th>动作（站点 `paoluz.link/tutorial` iOS 卡）</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>客户端：App Store <strong>美区 Apple ID</strong> 付费买断下载（站点不提供共享 ID/账号售卖）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>导入订阅：设置 → 服务器订阅 → 打开「打开时更新」→ 首页右上「+」→ 类型选 <code>Subscribe</code> → 备注 <code>Paoluz</code> → URL 粘贴订阅链接</td>
+</tr>
+<tr>
+<td>3</td>
+<td>配置规则：底栏「配置」→ 添加配置 → 粘贴配置链接 → 下载 → 点击远程文件新增项 → 「使用配置」→ 首页「全局路由」改「配置」</td>
+</tr>
+<tr>
+<td>4</td>
+<td>启用：首页选节点 → 顶部开关打开 → 访问 google 测试</td>
+</tr>
+<tr>
+<td>注</td>
+<td>节点更新：站点 FAQ「如何更新节点」；订阅页「复制配置」取配置链接</td>
+</tr>
+</tbody></table>
+<h3 id="8-5-四环境共同注意">8.5 四环境共同注意</h3>
+<ul>
+<li>订阅链接含 token：只在本机/设备粘贴，<strong>不写进 repo、文档、日志或 prompt</strong>（本文与回执只写 label/长度）。</li>
+<li>订阅中心「授权状态」倒计时（~4min，可点「刷新」）只影响面板展示；实测过期后复拉仍 HTTP 200（见 §1）。</li>
+<li>订阅配额/有效期：download 5.78GB / total 343GB，expire 2027-12-18；token 失效时表现为拉取 4xx 或节点不通，四环境同样需重新登录面板刷新。</li>
+<li>客户端命名：站点教程写 <code>FClash</code>，本机应用名 <code>FlClash</code>（同一 Flutter 客户端）；<code>Clash Verge</code> 站点列为 macOS 备用客户端。</li>
+</ul></div>
   </div>
 </div>
 <script>

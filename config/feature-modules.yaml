@@ -77,10 +77,10 @@ modules:
     owner: ops
 
   - id: cloud-proxy
-    name: 云主机代理 mihomo（方案 · 未实施）
+    name: 云主机代理 mihomo + Clash 四环境客户端（方案 · 未实施）
     form: cron
-    entry: systemd mihomo（云主机 127.0.0.1:7890）— 见 documents/ops/cloud-host-proxy-v1.0-20261220.md
-    kb: {group: operations, section: 依赖, item: 云主机代理 mihomo（方案）}
+    entry: systemd mihomo（云主机 127.0.0.1:7890）· Mac FlClash / Android Clash / iOS Shadowrocket — 见 documents/ops/cloud-host-proxy-v1.0-20261220.md
+    kb: {group: operations, section: 依赖, item: 云主机代理 mihomo + Clash 四环境}
     owner: ops
 
   - id: git-sync
