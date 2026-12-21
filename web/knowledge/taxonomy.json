@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "owner": "ops",
-  "note": "目录真源（上游 CL839 §A + 治理契约 v1.5 知识库模式 A）：每条 source 必须是真实存在的文件。2026-12-14 KB 接入：补 groups[] 与 overview 三条入口文档（README/AGENTS/features），并为全部条目补 section_icon/order，使 manifest 成为 md↔页真源。原 9 条能力条目的 group/section/title 一字不动（config/feature-modules.yaml 的 kb 三元精确命中）。",
+  "note": "目录真源（上游 CL839 §A + 治理契约 v1.5 知识库模式 A）：每条 source 必须是真实存在的文件。2026-12-14 KB 接入：补 groups[] 与 overview 三条入口文档（README/AGENTS/features），并为全部条目补 section_icon/order，使 manifest 成为 md↔页真源。原 9 条能力条目的 group/section/title 一字不动（config/feature-modules.yaml 的 kb 三元精确命中）。 2026-12-21 HTML-GEN-CL072：interface 组（2 项）整体并入 pipeline 组（菜单每组 ≥3 项规范），pipeline 组标签改为「采集管线与入口」，条目仅改 group，title/section/order 未动；原 interface 的 2 条能力条目的 group 相应改指 pipeline（feature-modules.yaml 同改）。",
   "groups": [
     {
       "key": "overview",
@@ -11,13 +11,8 @@
     },
     {
       "key": "pipeline",
-      "label": "采集管线",
+      "label": "采集管线与入口",
       "icon": "🛠"
-    },
-    {
-      "key": "interface",
-      "label": "接口与入口",
-      "icon": "🖥"
     },
     {
       "key": "operations",
@@ -81,7 +76,7 @@
       "desc": "CDP 9222 + 已登录 profile；登录墙通知、5h 节流、掉登录态的可读信号"
     },
     {
-      "group": "interface",
+      "group": "pipeline",
       "section": "命令行",
       "section_icon": "⌨️",
       "order": 210,
@@ -90,7 +85,7 @@
       "desc": "lr/llm-radar 子命令口径（run/fetch/merge/status/chrome/auto-push）与 --json 契约"
     },
     {
-      "group": "interface",
+      "group": "pipeline",
       "section": "站点",
       "section_icon": "🌐",
       "order": 220,

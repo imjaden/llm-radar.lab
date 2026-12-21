@@ -1,24 +1,6 @@
 {
   "items": [
     {
-      "title": "命令行入口 lr",
-      "group": "interface",
-      "section": "命令行",
-      "desc": "lr/llm-radar 子命令口径（run/fetch/merge/status/chrome/auto-push）与 --json 契约",
-      "section_icon": "⌨️",
-      "width": "xwide",
-      "url": "pages/llm-radar-cli-governance-handbook.html"
-    },
-    {
-      "title": "数据看板与变更页",
-      "group": "interface",
-      "section": "站点",
-      "desc": "index.html / changelog.html 无 build step；GitHub Pages 发布",
-      "section_icon": "🌐",
-      "width": "xwide",
-      "url": "pages/llm-radar-frontend-handbook.html"
-    },
-    {
       "title": "采集报告与飞书告警",
       "group": "operations",
       "section": "通知",
@@ -125,6 +107,24 @@
       "section_icon": "🔌",
       "width": "xwide",
       "url": "pages/twitter-login-persistence.html"
+    },
+    {
+      "title": "命令行入口 lr",
+      "group": "pipeline",
+      "section": "命令行",
+      "desc": "lr/llm-radar 子命令口径（run/fetch/merge/status/chrome/auto-push）与 --json 契约",
+      "section_icon": "⌨️",
+      "width": "xwide",
+      "url": "pages/llm-radar-cli-governance-handbook.html"
+    },
+    {
+      "title": "数据看板与变更页",
+      "group": "pipeline",
+      "section": "站点",
+      "desc": "index.html / changelog.html 无 build step；GitHub Pages 发布",
+      "section_icon": "🌐",
+      "width": "xwide",
+      "url": "pages/llm-radar-frontend-handbook.html"
     }
   ]
 }

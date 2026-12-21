@@ -13,7 +13,7 @@
 #   本仓的 `lr` / `llm-radar` 属命令行工具，按上游枚举归入 `hm子命令`（无独立 cli 枚举）。
 
 version: 1
-updated: 2026-12-20
+updated: 2026-12-21
 owner: ops
 
 modules:
@@ -37,14 +37,14 @@ modules:
     name: 命令行入口（lr / llm-radar）
     form: hm子命令
     entry: lr run|status|chrome|auto-push
-    kb: {group: interface, section: 命令行, item: 命令行入口 lr}
+    kb: {group: pipeline, section: 命令行, item: 命令行入口 lr}
     owner: ops
 
   - id: dashboard
     name: 数据看板与变更页
     form: web页
     entry: https://llm-radar.lab.jaden.tech/
-    kb: {group: interface, section: 站点, item: 数据看板与变更页}
+    kb: {group: pipeline, section: 站点, item: 数据看板与变更页}
     owner: ops
 
   # ── 运行与自愈 ────────────────────────────────────────────
