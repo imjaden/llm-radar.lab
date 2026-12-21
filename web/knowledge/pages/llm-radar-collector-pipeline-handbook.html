@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: c66be31c47bb24e6d8b1413d72bed14b18ecf5e1a23ab73317d0cea86cc500a7 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>主采集器</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,9 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>主采集器</h1>
       <div class="meta">字数: 4,377 · 阅读约 15 分钟<span class="meta-path"> · 路径: <code>llm-radar-collector-pipeline-handbook.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</blockquote>
-<blockquote><code>cache/doc-consolidation/llm-radar-collector-pipeline-extract.md</code>。</blockquote>
-<blockquote>代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（2779 行）与 <code>scripts/twitter-collector.py</code>。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</div><div class="bq-line"><code>cache/doc-consolidation/llm-radar-collector-pipeline-extract.md</code>。</div><div class="bq-line">代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（2779 行）与 <code>scripts/twitter-collector.py</code>。</div></blockquote>
 <h2 id="一-定位">一、定位</h2>
 <p>本手册覆盖 llm-radar 两条采集 pipeline：<strong>A 主采集</strong>（<code>llm-radar-collector.py</code>，LLM 抽取 5 类实体情报）与 <strong>B X 热点采集</strong>（<code>scripts/twitter-collector.py</code>，Selenium 登录态纯抓取 0 token），含数据流架构、质量门禁、网络前置（FlClash 代理）。</p>
 <p>素材：10 份 = data-flow 1 + x-hotspot 8（design 1 + review/audit 6 + verify 1）+ flclash-audit 1。</p>
@@ -583,7 +590,7 @@ git checkout -- data/snapshot.json overview.json timestamp.json               # 
 # 数据检查
 python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['retention'], d['generated_at'], len(d['targets']))"</code></pre>
 <h2 id="五-关键决策-原文编号">五、关键决策（原文编号）</h2>
-<blockquote>编号纪律：x-hotspot 族每份评审报告内编号局部唯一（O-1/REA-1/RIG-1/SEC-1 跨报告语义不同），D 编号分代际——引用须带报告名/代际（如「CL-SEC20 D1=1A」）。</blockquote>
+<blockquote><div class="bq-line">编号纪律：x-hotspot 族每份评审报告内编号局部唯一（O-1/REA-1/RIG-1/SEC-1 跨报告语义不同），D 编号分代际——引用须带报告名/代际（如「CL-SEC20 D1=1A」）。</div></blockquote>
 <h3 id="a-data-flow-2026-06-22-现行架构骨架-无编号体系">A data-flow（2026-06-22，现行架构骨架，无编号体系）</h3>
 <ul>
 <li>主流程链、100+15 天留存、changelog/stats/dead-letter、双机采集 + GitHub Pages（<code>llm-radar.lab.jaden.tech</code>）为仍有效的架构决策（§节引用）。</li>
@@ -700,6 +707,38 @@ python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['retentio
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

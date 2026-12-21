@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 6fc8b48db96f7263e9812b5a2060b585616017450e345e260665a05991c72510 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>X 热点采集与登录态</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,10 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>X 热点采集与登录态</h1>
       <div class="meta">字数: 3,366 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>twitter-login-persistence.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>涵盖 2026-10-23 的排查、根因、修复与验收证据。现象 = cron 跑 X 采集长期「10 账号全未找到 tweet 元素 / 登录态失效」，</blockquote>
-<blockquote>人工重登后过几小时又失效；<code>data/twitter.json</code> 自 2026-10-21 18:02 起冻结。</blockquote>
-<blockquote>结论 = 与 Twitter、与 cookie 过期都无关；是 **cron 拉起的 Chrome 落在 macOS 后台安全会话，读不到 login keychain，</blockquote>
-<blockquote>解不开 v10 加密的 cookie**。修复 = 调试 Chrome 改由 launchd 在 GUI(Aqua) 会话常驻，cron 只 attach。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">涵盖 2026-10-23 的排查、根因、修复与验收证据。现象 = cron 跑 X 采集长期「10 账号全未找到 tweet 元素 / 登录态失效」，</div><div class="bq-line">人工重登后过几小时又失效；<code>data/twitter.json</code> 自 2026-10-21 18:02 起冻结。</div><div class="bq-line">结论 = 与 Twitter、与 cookie 过期都无关；是 **cron 拉起的 Chrome 落在 macOS 后台安全会话，读不到 login keychain，</div><div class="bq-line">解不开 v10 加密的 cookie**。修复 = 调试 Chrome 改由 launchd 在 GUI(Aqua) 会话常驻，cron 只 attach。</div></blockquote>
 <hr>
 <h2 id="1-现象与初判陷阱">1. 现象与初判陷阱</h2>
 <table><thead><tr>
@@ -579,9 +585,7 @@ Failed to decrypt token for service AccountId-109824743945630652821</code></pre>
 <td>cron 拉起 = 有（每轮 <code>:20:0x</code> 一条，共 11 次）；GUI 拉起 = 0</td>
 </tr>
 </tbody></table>
-<blockquote><strong>2026-10-26 更新（LR-SEC-021）</strong>：<code>twitter-chrome.log</code> 已从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）</blockquote>
-<blockquote>迁到 <code>~/Library/Logs/llm-radar/twitter-chrome.log</code>（目录 700），本文档其余段落里的 <code>/tmp</code> 路径属当时现场记录，</blockquote>
-<blockquote>排障时请用新路径（<code>/tmp</code> 处留了指向新位置的软链）。</blockquote>
+<blockquote><div class="bq-line"><strong>2026-10-26 更新（LR-SEC-021）</strong>：<code>twitter-chrome.log</code> 已从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）</div><div class="bq-line">迁到 <code>~/Library/Logs/llm-radar/twitter-chrome.log</code>（目录 700），本文档其余段落里的 <code>/tmp</code> 路径属当时现场记录，</div><div class="bq-line">排障时请用新路径（<code>/tmp</code> 处留了指向新位置的软链）。</div></blockquote>
 <p>自然实验（最强证据）：2026-10-23 11:20 那轮 cron <strong>成功</strong>（<code>写盘 data/twitter.json (98 条推文)</code>），</p>
 <p>唯一差别是当时 9222 上恰好有一个 10:22 人工（<code>open -na …</code>，GUI 会话）拉起的实例，wrapper 走了</p>
 <p>「外部常驻实例，复用、不释放」分支 ⇒ 同一条 cron 命令、同一个 profile，只换「谁拉起 Chrome」结果就反转。</p>
@@ -839,6 +843,38 @@ python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['generate
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

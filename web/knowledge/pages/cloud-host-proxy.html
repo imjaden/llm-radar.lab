@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: a5631b04691e7c07368c638e0e3d248ebd42628fcc30a7c2deb70230779e399e -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>云主机代理 mihomo + Clash 四环境</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,9 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>云主机代理 mihomo + Clash 四环境</h1>
       <div class="meta">字数: 3,317 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>状态：<strong>方案（未实施）</strong> · 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</blockquote>
-<blockquote>订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</blockquote>
-<blockquote>关联：<code>documents/pipeline/data-flow-v1.0-20260622.md</code>（两机分工）· <code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>（Mac 侧 FlClash 自愈）· <code>documents/ops/linux-deployment-v1.0-20260701.md</code>（云主机部署）</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">状态：<strong>方案（未实施）</strong> · 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</div><div class="bq-line">订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</div><div class="bq-line">关联：<code>documents/pipeline/data-flow-v1.0-20260622.md</code>（两机分工）· <code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>（Mac 侧 FlClash 自愈）· <code>documents/ops/linux-deployment-v1.0-20260701.md</code>（云主机部署）</div></blockquote>
 <hr>
 <h2 id="1-现状-2026-12-20-实测">1. 现状（2026-12-20 实测）</h2>
 <table><thead><tr>
@@ -619,7 +626,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </tbody></table>
 <p><strong>总评</strong>：必要性 <strong>中低</strong> / 复杂度 <strong>中</strong>（一次性 S + 长期 M + 一条合规风险）。</p>
 <h2 id="4-部署步骤-若实施">4. 部署步骤（若实施）</h2>
-<blockquote>不变式：token/订阅 URL 不出现在 repo、文档、日志、命令行回显；云端配置文件 <code>root:root 600</code>。</blockquote>
+<blockquote><div class="bq-line">不变式：token/订阅 URL 不出现在 repo、文档、日志、命令行回显；云端配置文件 <code>root:root 600</code>。</div></blockquote>
 <table><thead><tr>
 <th>#</th>
 <th>在哪</th>
@@ -743,10 +750,7 @@ ssh root@59.110.66.1 'grep -E "抓取完成|GitHub Trending|HuggingFace" cache/l
 scutil --proxy | grep -E 'HTTPEnable|HTTPPort'        # → 1 / 7890
 curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://x.com   # → 200</code></pre>
 <h2 id="8-四环境客户端-clash-安装与配置">8. 四环境客户端：Clash 安装与配置</h2>
-<blockquote>订阅来源与取法同 §4 S0（本机可见 Chrome 登录 <code>paoluz.link/subscribe</code> → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式，</blockquote>
-<blockquote><strong>同一个链接四种客户端通用</strong>（实测 UA <code>clash.meta/1.19.35</code> / <code>clash-verge/v1.10.5</code> / <code>mihomo</code> 返回同一份 368,662 B YAML）。</blockquote>
-<blockquote>面板侧另有「环境检查」（<code>paoluz.link/envcheck</code>）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、</blockquote>
-<blockquote>Android（Clash for Android）三张卡，<strong>没有 Linux</strong>（见 §1 实况）。</blockquote>
+<blockquote><div class="bq-line">订阅来源与取法同 §4 S0（本机可见 Chrome 登录 <code>paoluz.link/subscribe</code> → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式，</div><div class="bq-line"><strong>同一个链接四种客户端通用</strong>（实测 UA <code>clash.meta/1.19.35</code> / <code>clash-verge/v1.10.5</code> / <code>mihomo</code> 返回同一份 368,662 B YAML）。</div><div class="bq-line">面板侧另有「环境检查」（<code>paoluz.link/envcheck</code>）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、</div><div class="bq-line">Android（Clash for Android）三张卡，<strong>没有 Linux</strong>（见 §1 实况）。</div></blockquote>
 <h3 id="8-1-macos-flclash-站点教程写作-fclash-本机现状">8.1 macOS — FlClash（站点教程写作 FClash）· 本机现状</h3>
 <table><thead><tr>
 <th>步</th>
@@ -901,6 +905,38 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

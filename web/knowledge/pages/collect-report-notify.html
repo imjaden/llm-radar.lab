@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: e255d3db25beac349ac9a5228f9e630ab7e4ee09e67be8d1abdc54c327e77eff -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>采集报告与飞书告警</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,14 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>采集报告与飞书告警</h1>
       <div class="meta">字数: 5,734 · 阅读约 18 分钟<span class="meta-path"> · 路径: <code>collect-report-notify.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>需求：把「每天采集了什么」以飞书消息呈现，而不是只留日志。</blockquote>
-<blockquote>定稿口径（2026-10-23 用户样张，逐字实现）：日期只出现在产物时间行（MM-DD）、分隔用 <code>・</code>、</blockquote>
-<blockquote>中英文/数字之间补空格、<code><strong>…</strong></code> 为字面星号（飞书纯文本不渲染 markdown，用户已知并接受）、</blockquote>
-<blockquote>异常消息为「根因优先」（根因 → 数据陈旧 → 连败 → 修复指令）；</blockquote>
-<blockquote><strong>v1.1（2026-12-12）起改为「证据优先」</strong>：每条根因必须能指认证据（<code>metrics.run_history</code> / 日志末行 /</blockquote>
-<blockquote>pmset / ioreg），无证据时明说「无证据」，禁止用兜底话术代替（见 §7）。</blockquote>
-<p>&gt;</p>
-<blockquote>相关：<code>twitter-login-persistence-v1.0-20261023.md</code>（X 侧登录态）、channel-notify-protocol（通知规范）。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">需求：把「每天采集了什么」以飞书消息呈现，而不是只留日志。</div><div class="bq-line">定稿口径（2026-10-23 用户样张，逐字实现）：日期只出现在产物时间行（MM-DD）、分隔用 <code>・</code>、</div><div class="bq-line">中英文/数字之间补空格、<code><strong>…</strong></code> 为字面星号（飞书纯文本不渲染 markdown，用户已知并接受）、</div><div class="bq-line">异常消息为「根因优先」（根因 → 数据陈旧 → 连败 → 修复指令）；</div><div class="bq-line"><strong>v1.1（2026-12-12）起改为「证据优先」</strong>：每条根因必须能指认证据（<code>metrics.run_history</code> / 日志末行 /</div><div class="bq-line">pmset / ioreg），无证据时明说「无证据」，禁止用兜底话术代替（见 §7）。</div><div class="bq-line">相关：<code>twitter-login-persistence-v1.0-20261023.md</code>（X 侧登录态）、channel-notify-protocol（通知规范）。</div></blockquote>
 <hr>
 <h2 id="1-形态选择-为什么不是-每轮都发">1. 形态选择（为什么不是「每轮都发」）</h2>
 <table><thead><tr>
@@ -593,7 +595,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 ---
 来源：cron job llm-radar-collect-watch({job_id})</code></pre>
 <h2 id="3-触发阈值与去重">3. 触发阈值与去重</h2>
-<blockquote><strong>2026-12-16 起</strong>：阈值不再写死在脚本里 —— 唯一真源 <code>config/llm-radar.yaml</code>，过期阈值 <code>alert.age_warn_hours = 36</code>，「未运行」判据改为<strong>醒着</strong>的 gap &gt; 7h。详见 §9。</blockquote>
+<blockquote><div class="bq-line"><strong>2026-12-16 起</strong>：阈值不再写死在脚本里 —— 唯一真源 <code>config/llm-radar.yaml</code>，过期阈值 <code>alert.age_warn_hours = 36</code>，「未运行」判据改为<strong>醒着</strong>的 gap &gt; 7h。详见 §9。</div></blockquote>
 <ul>
 <li>阈值：数据年龄 &gt; <strong>6.5h</strong>（必须大于主采集 6h 节流）∪ 全局 <code>consecutive_fails ≥ 3</code> ∪ 已降级源 <strong>≥ 2</strong></li>
 <li>去重：指纹 = <code>{原因集合, 降级源清单, 是否连败}</code> 落 <code>cache/records/collect-report-state.json</code>；</li>
@@ -1073,6 +1075,38 @@ python3 -m pytest tests/test_lr_config.py tests/test_collect_report_evidence.py 
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

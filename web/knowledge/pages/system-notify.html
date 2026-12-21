@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 8ce41920ae9fec14c530e6631244ebb588f42a5795f80328561822bf5bd9540f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>本机通知三槽</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,12 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>本机通知三槽</h1>
       <div class="meta">字数: 2,882 · 阅读约 9 分钟<span class="meta-path"> · 路径: <code>system-notify.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>覆盖范围：本仓<strong>发往 macOS 通知中心</strong>的全部消息（2 个站点 / 10 类文案），以及它们的三槽模板、</blockquote>
-<blockquote>业务语言映射、触发门槛与去重、复跑判据。</blockquote>
-<blockquote>不覆盖：飞书日报与飞书告警（见 <code>collect-report-notify-v1.0-20261023.md</code>）；</blockquote>
-<blockquote>FlClash / macOSX Monitor 的通知链（在 daily-checker 与 script-miner 仓，属跨仓，只做口径对照）。</blockquote>
-<blockquote>定稿依据：2026-12-09 用户裁定「通知内容需按业务语言表达，'已恢复 x_health' 不明就里」；</blockquote>
-<blockquote>本章即该裁定的落地说明。转交件：<code>documents/handoff/20261209-to-script-miner-notify-usage-scenarios.md</code>（上游主题文档补章）。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">覆盖范围：本仓<strong>发往 macOS 通知中心</strong>的全部消息（2 个站点 / 10 类文案），以及它们的三槽模板、</div><div class="bq-line">业务语言映射、触发门槛与去重、复跑判据。</div><div class="bq-line">不覆盖：飞书日报与飞书告警（见 <code>collect-report-notify-v1.0-20261023.md</code>）；</div><div class="bq-line">FlClash / macOSX Monitor 的通知链（在 daily-checker 与 script-miner 仓，属跨仓，只做口径对照）。</div><div class="bq-line">定稿依据：2026-12-09 用户裁定「通知内容需按业务语言表达，'已恢复 x_health' 不明就里」；</div><div class="bq-line">本章即该裁定的落地说明。转交件：<code>documents/handoff/20261209-to-script-miner-notify-usage-scenarios.md</code>（上游主题文档补章）。</div></blockquote>
 <hr>
 <h2 id="1-通道能力边界-选型前必须知道的三条事实">1. 通道能力边界（选型前必须知道的三条事实）</h2>
 <table><thead><tr>
@@ -681,8 +685,7 @@ message   「影响：＜对数据/页面的后果＞ · 下一步：＜可复�
 <td>已恢复：X 热点采集恢复正常（登录态有效，可正常抓取）</td>
 </tr>
 </tbody></table>
-<blockquote>痛点对照：改前恢复消息是 <code>已恢复: x_health</code>（回吐内部键，既不说哪个业务、也不说要不要动手）；</blockquote>
-<blockquote>现在一律「已恢复：&lt;业务对象&gt;&lt;状态&gt;」，并显式给出「无需操作」。</blockquote>
+<blockquote><div class="bq-line">痛点对照：改前恢复消息是 <code>已恢复: x_health</code>（回吐内部键，既不说哪个业务、也不说要不要动手）；</div><div class="bq-line">现在一律「已恢复：&lt;业务对象&gt;&lt;状态&gt;」，并显式给出「无需操作」。</div></blockquote>
 <h3 id="3-3-站点-s2-x-登录墙-scripts-twitter-collector-py-_notify_login_required-165">3.3 站点 S2：X 登录墙 `scripts/twitter-collector.py::_notify_login_required()` `:165`</h3>
 <table><thead><tr>
 <th>项</th>
@@ -705,7 +708,7 @@ message   「影响：＜对数据/页面的后果＞ · 下一步：＜可复�
 <td><code>影响：X 热点与推文停止更新 · 下一步：lr chrome --wait（已登录浏览器 + ≥1 页面）</code></td>
 </tr>
 </tbody></table>
-<blockquote>改前：裸 <code>title="llm-radar"</code> + <code>X 登录态失效，需人工登录: lr chrome --wait</code>（无级别图标、无 subtitle、无影响面）。</blockquote>
+<blockquote><div class="bq-line">改前：裸 <code>title="llm-radar"</code> + <code>X 登录态失效，需人工登录: lr chrome --wait</code>（无级别图标、无 subtitle、无影响面）。</div></blockquote>
 <h2 id="4-触发门槛与去重">4. 触发门槛与去重</h2>
 <table><thead><tr>
 <th>参数</th>
@@ -934,6 +937,38 @@ PY</code></pre>
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

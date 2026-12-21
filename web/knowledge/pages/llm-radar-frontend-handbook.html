@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 353f412c1e2fda12bd93beec3b0324cb2a2efd905eeb955d251effd079893a32 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>数据看板与变更页</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,9 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>数据看板与变更页</h1>
       <div class="meta">字数: 2,550 · 阅读约 9 分钟<span class="meta-path"> · 路径: <code>llm-radar-frontend-handbook.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</blockquote>
-<blockquote><code>cache/doc-consolidation/llm-radar-frontend-extract.md</code>。</blockquote>
-<blockquote>代码行号核实基准：2026-09-08 工作区 <code>index.html</code>（1333 行）——08-27 文档写作时行号经 CL002/CL003 增删整体前移，正文一律标现行号。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</div><div class="bq-line"><code>cache/doc-consolidation/llm-radar-frontend-extract.md</code>。</div><div class="bq-line">代码行号核实基准：2026-09-08 工作区 <code>index.html</code>（1333 行）——08-27 文档写作时行号经 CL002/CL003 增删整体前移，正文一律标现行号。</div></blockquote>
 <h2 id="一-定位">一、定位</h2>
 <p>本手册覆盖 GitHub Pages 单页站点 <code>index.html</code> 的渲染约定与前端演进闭环：emoji 渲染映射（v1.0 约定）+ X 热点弹框增强（CL001 x-preview）+ 页面加载优化（CL002 perf-optimize）+ 拷贝降级修复（CL003 copy-fix）。</p>
 <p>素材：11 份 = emoji-mapping 1 + x-preview 3 + perf-optimize 4 + copy-fix 3。</p>
@@ -549,7 +556,7 @@ grep -n '?t=' index.html changelog.html     # 0 命中（页面级重定向用 U
 
 git checkout -- data/snapshot.json overview.json timestamp.json   # 跑完全量后还原污染</code></pre>
 <h2 id="五-关键决策-原文编号">五、关键决策（原文编号）</h2>
-<blockquote>编号纪律：CL001/002/003 各自含「决策表 D1-Dn」+「确认串字母 A1/B1/…」+「残余 1A~5A」三轨编号，跨闭环撞名（一轮 B1=按钮行 vs 二轮 B1=CI pyyaml；CL002 残余 1A-5A 与 CL003 残余语义无关）——引用必须带闭环前缀。</blockquote>
+<blockquote><div class="bq-line">编号纪律：CL001/002/003 各自含「决策表 D1-Dn」+「确认串字母 A1/B1/…」+「残余 1A~5A」三轨编号，跨闭环撞名（一轮 B1=按钮行 vs 二轮 B1=CI pyyaml；CL002 残余 1A-5A 与 CL003 残余语义无关）——引用必须带闭环前缀。</div></blockquote>
 <h3 id="族-a-emoji-mapping-2026-07-13-现行约定-无编号体系">族 A emoji-mapping（2026-07-13，现行约定，无编号体系）</h3>
 <ul>
 <li>规则条款：<strong>id 精确匹配</strong>（非 name——id 是数据管道稳定主键，不受 LLM 改名影响）；五维度默认 fallback（🏢👤🔧🧠🔥）；映射粒度按厂商分节、tools 按类别、llms 按系列前缀共用（GPT 🌀 / Claude 🧬 / Gemini 🔮 / DeepSeek 🐋 / 千问 🛒 等）；热度等级中文级名 爆热🔥/高热🟠/温热🟡/平稳🟢/冷淡⚪；维护约定（新增 24h 内补映射并同步 JS 常量 / 废弃标注日期保留 JS 条目 / 更名 id 不变无需操作 / <strong>季度覆盖度检查</strong>）；v1.0 覆盖 93 providers + 81 people + 99 tools + 82 llms。</li>
@@ -672,6 +679,38 @@ git checkout -- data/snapshot.json overview.json timestamp.json   # 跑完全量
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');

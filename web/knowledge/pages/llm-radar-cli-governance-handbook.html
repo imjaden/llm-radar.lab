@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 0d6d8844392b7844afdc33e837a99e2d07744712e4dd6560aa8027faf6d775aa -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.15+tpl79925cdd">
+<meta name="generator" content="html-gen v3.16+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>命令行入口 lr</title>
@@ -363,6 +363,15 @@ body.width-xwide .doc-body { max-width: min(100%, 1600px); }
 pre:hover .copy-btn { opacity: 1; }
 .copy-btn:hover { background: rgba(79,70,229,0.2); color: var(--cobalt-400); border-color: var(--cobalt-600); }
 .doc-body blockquote { border-left: 3px solid var(--cobalt-600); margin: 0.1rem 0; padding: 2px 16px; background: rgba(79,70,229,0.06); color: #b0b0c0; }
+/* CL069: 引用块每行一个 .bq-line（一个 blockquote 容纳连续引用行） */
+.doc-body blockquote .bq-line + .bq-line { margin-top: 2px; }
+/* CL070: 顶部引用折叠 — >4 行折叠为前 3 行 + 「…点击查看完整引用」；单行溢出省略可点开 */
+.doc-body blockquote.doc-quote-collapsed .bq-line:nth-child(n+4) { display: none; }
+.doc-body blockquote .bq-more { display: none; cursor: pointer; color: var(--cobalt-400, #8b8bf0); font-size: 0.8rem; margin-top: 2px; }
+.doc-body blockquote.doc-quote-collapsed .bq-more { display: block; }
+.doc-body blockquote.doc-quote-one .bq-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-body blockquote.doc-quote-one.clampable .bq-line { cursor: pointer; }
+.doc-body blockquote.doc-quote-one.expanded .bq-line { white-space: normal; overflow: visible; }
 .doc-body hr { border: none; border-top: 1px solid #2a2a3e; margin: 0.5rem 0; }
 .doc-body img { max-width: 100%; border-radius: var(--radius-md); margin: 1rem 0; }
 .doc-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #2a2a3e; font-size: 0.75rem; color: #6b7280; }
@@ -508,9 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>命令行入口 lr</h1>
       <div class="meta">字数: 4,136 · 阅读约 14 分钟<span class="meta-path"> · 路径: <code>llm-radar-cli-governance-handbook.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote>documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</blockquote>
-<blockquote><code>cache/doc-consolidation/llm-radar-cli-governance-extract.md</code>。</blockquote>
-<blockquote>代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（2779 行）——collector 为 sys.argv 手工分发（无 argparse），doc 行号属 jaden.tech 时代已漂移，正文一律标现行号。</blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">documents-consolidation phase-2 草稿（只写文件，未 commit）。素材全文（gitignored）：</div><div class="bq-line"><code>cache/doc-consolidation/llm-radar-cli-governance-extract.md</code>。</div><div class="bq-line">代码行号核实基准：2026-09-08 工作区 <code>llm-radar-collector.py</code>（2779 行）——collector 为 sys.argv 手工分发（无 argparse），doc 行号属 jaden.tech 时代已漂移，正文一律标现行号。</div></blockquote>
 <h2 id="一-定位">一、定位</h2>
 <p>本手册覆盖 llm-radar 的 CLI 命令面与工程治理：cli-registry 全局注册（CL-SEC11）、skills 供给站 + prompt 子命令（LLM-RADAR-CL004）、cli-runtime-files 运行时产物布局（v1.0, HM-DESIGN-SEC-265）、wrapper env 修复（CL005）。</p>
 <p>素材：13 份 = cli-governance 8 + skills-prompt 3 + runtime-files-migration-audit 1 + cl005-wrapper-env-fix-audit 1。</p>
@@ -676,8 +683,7 @@ set -m; lr fetch qbitai &amp; PID=$!; sleep 3; kill -INT $PID; wait $PID; echo "
 <td>2026-11-03 手工抽样 3 轮 × 20 点（0.05→1.00s，步长 0.05），<strong>非用例</strong>，不可当门禁</td>
 </tr>
 </tbody></table>
-<blockquote>历史订正：旧稿的「64 passed」「stderr 59B」均与命令输出不符，已按上表口径改写；</blockquote>
-<blockquote>「62 passed」是 P0 批新增 5 例前的旧值，现为 <strong>65</strong>（24+41）。凡引用数字必须能在本机复跑出来。</blockquote>
+<blockquote><div class="bq-line">历史订正：旧稿的「64 passed」「stderr 59B」均与命令输出不符，已按上表口径改写；</div><div class="bq-line">「62 passed」是 P0 批新增 5 例前的旧值，现为 <strong>65</strong>（24+41）。凡引用数字必须能在本机复跑出来。</div></blockquote>
 <h2 id="七-已知坑">七、已知坑</h2>
 <ul>
 <li><strong>collector 无 argparse</strong>：命令面在 main() 手工分发（L2665-2768）；改命令须同步 grouped help 文案与 test_cli 黑盒断言。不存在 <code>cron</code>/<code>verify</code> 子命令。</li>
@@ -786,6 +792,38 @@ set -m; lr fetch qbitai &amp; PID=$!; sleep 3; kill -INT $PID; wait $PID; echo "
   const toc  = document.getElementById('toc');
   const headings = body.querySelectorAll('h2, h3');
   const tocItems = [];
+
+  /* ═══════ CL070: 顶部引用折叠 ═══════
+     >4 行 → 只显前 3 行 + 第 4 行「…点击查看完整引用」可点开；
+     单行引用溢出 → 单行省略 + 点击切换展开/收起。 */
+  (function initTopQuote() {
+    var q = body && body.firstElementChild;
+    if (!q || q.tagName !== 'BLOCKQUOTE' || q.classList.contains('callout')) return;
+    var lines = q.querySelectorAll('.bq-line');
+    if (!lines.length) return;
+    if (lines.length > 4) {
+      q.classList.add('doc-quote-collapsed');
+      var more = document.createElement('div');
+      more.className = 'bq-more';
+      more.setAttribute('role', 'button');
+      more.setAttribute('tabindex', '0');
+      more.textContent = '…点击查看完整引用';
+      var expand = function() { q.classList.remove('doc-quote-collapsed'); };
+      more.addEventListener('click', expand);
+      more.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') expand(); });
+      q.appendChild(more);
+    } else if (lines.length === 1) {
+      var ln = lines[0];
+      q.classList.add('doc-quote-one');   // 先上 nowrap 再量，否则换行态量不出溢出
+      if (ln.scrollWidth > ln.clientWidth + 1) {
+        q.classList.add('clampable');
+        ln.title = '点击展开完整引用';
+        ln.addEventListener('click', function() { q.classList.toggle('expanded'); });
+      } else {
+        q.classList.remove('doc-quote-one');
+      }
+    }
+  })();
 
   /* ═══════ i18n & Theme ═══════ */
   var _lang = localStorage.getItem('html-gen:doc_lang');
