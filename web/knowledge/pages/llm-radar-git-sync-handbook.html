@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 6c2ef4b6cc195b9e7b2e22222684da7171c82a1a6b57ca2daec38c102a89c4f2 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Git 同步与自动推送</title>
@@ -526,11 +526,11 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li><strong>架构事实</strong>：每次 run 整行重写 3 数据文件 <code>data/snapshot.json</code> + <code>overview.json</code> + <code>timestamp.json</code>（实证 8eee136/d0ad26e/7d0a990 均只动 3 文件）；<code>data/twitter.json</code> 独立 commit 亦 tracked。双机 git 身份不同（Mac <code>t ＜t@t.com＞</code> / Linux <code>Jaden.Li ＜jaden.li@jaden.tech＞</code>）。cron 平台分支见 §三。</li>
 <li><strong>自愈链现状（2026-09-08 终态，即 CL006 后）</strong>：</li>
 </ul>
-<p>  1. run() 顶部 <code>_sync_remote()</code> 只同步（fetch + merge --ff-only），分叉时调 <code>_converge_fork()</code> 收敛，失败回退「本地优先」warning；</p>
-<p>  2. 数据写盘前 <code>_clean_conflict_file()</code> 防护冲突标记（<code>＜＜＜＜＜＜＜ HEAD</code> 等）；</p>
-<p>  3. 末尾 <code>_auto_push()</code> 统一 commit+push；push 被拒 → <code>_push_with_recovery()</code> 收敛（rebase 成功→<strong>普通 push</strong>；rebase 冲突→abort 后 <code>_converge_fork()</code> 语义并集合并→普通 push）；</p>
-<p>  4. 仍失败 → <code>_write_dead_letter()</code> 存档 + warning，不抛异常；</p>
-<p>  5. <strong>全程 0 处 force push</strong>（含 rebase 成功分支——CL006 删除）。</p>
+<p>1. run() 顶部 <code>_sync_remote()</code> 只同步（fetch + merge --ff-only），分叉时调 <code>_converge_fork()</code> 收敛，失败回退「本地优先」warning；</p>
+<p>2. 数据写盘前 <code>_clean_conflict_file()</code> 防护冲突标记（<code>＜＜＜＜＜＜＜ HEAD</code> 等）；</p>
+<p>3. 末尾 <code>_auto_push()</code> 统一 commit+push；push 被拒 → <code>_push_with_recovery()</code> 收敛（rebase 成功→<strong>普通 push</strong>；rebase 冲突→abort 后 <code>_converge_fork()</code> 语义并集合并→普通 push）；</p>
+<p>4. 仍失败 → <code>_write_dead_letter()</code> 存档 + warning，不抛异常；</p>
+<p>5. <strong>全程 0 处 force push</strong>（含 rebase 成功分支——CL006 删除）。</p>
 <ul>
 <li><strong>force 决策反转链（手册时间线要点）</strong>：git-flow-fix v1.3 (08-15) rebase 冲突后尝试 <code>--force-with-lease</code> → v1.4 (09-03, 074ac1b) rebase 冲突<strong>禁 force</strong>（dead-letter + 人工 merge，防覆盖）→ CL006 (09-06~07) <strong>删除全部 force</strong>，改普通 push + 语义并集 merge commit。</li>
 <li><strong>测试隔离</strong>：<code>_skip_push</code> 守卫在 <code>_auto_push()</code> 与 <code>_converge_fork()</code> 方法顶部统一拦截（L682-683 / L607-608），防测试触发真实 git 写操作。</li>

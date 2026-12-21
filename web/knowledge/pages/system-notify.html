@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 8ce41920ae9fec14c530e6631244ebb588f42a5795f80328561822bf5bd9540f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>本机通知三槽</title>
@@ -517,7 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>本机通知三槽</h1>
       <div class="meta">字数: 2,882 · 阅读约 9 分钟<span class="meta-path"> · 路径: <code>system-notify.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">覆盖范围：本仓<strong>发往 macOS 通知中心</strong>的全部消息（2 个站点 / 10 类文案），以及它们的三槽模板、</div><div class="bq-line">业务语言映射、触发门槛与去重、复跑判据。</div><div class="bq-line">不覆盖：飞书日报与飞书告警（见 <code>collect-report-notify-v1.0-20261023.md</code>）；</div><div class="bq-line">FlClash / macOSX Monitor 的通知链（在 daily-checker 与 script-miner 仓，属跨仓，只做口径对照）。</div><div class="bq-line">定稿依据：2026-12-09 用户裁定「通知内容需按业务语言表达，'已恢复 x_health' 不明就里」；</div><div class="bq-line">本章即该裁定的落地说明。转交件：<code>documents/handoff/20261209-to-script-miner-notify-usage-scenarios.md</code>（上游主题文档补章）。</div></blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">覆盖范围：本仓<strong>发往 macOS 通知中心</strong>的全部消息（2 个站点 / 10 类文案），以及它们的三槽模板、业务语言映射、触发门槛与去重、复跑判据。</div><div class="bq-line">不覆盖：飞书日报与飞书告警（见 <code>collect-report-notify-v1.0-20261023.md</code>）；</div><div class="bq-line">FlClash / macOSX Monitor 的通知链（在 daily-checker 与 script-miner 仓，属跨仓，只做口径对照）。</div><div class="bq-line">定稿依据：2026-12-09 用户裁定「通知内容需按业务语言表达，'已恢复 x_health' 不明就里」；</div><div class="bq-line">本章即该裁定的落地说明。转交件：<code>documents/handoff/20261209-to-script-miner-notify-usage-scenarios.md</code>（上游主题文档补章）。</div></blockquote>
 <hr>
 <h2 id="1-通道能力边界-选型前必须知道的三条事实">1. 通道能力边界（选型前必须知道的三条事实）</h2>
 <table><thead><tr>
@@ -541,9 +541,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>要「N 秒可配自动消失」，必须改用模态对话框（代价：抢焦点、不进通知中心、不随勿扰）</td>
 </tr>
 </tbody></table>
-<p><strong>结论</strong>：本仓选 <code>osascript display notification</code>（零依赖、与 X 登录墙同一命名空间），</p>
-<p>接受「时长由系统决定」；不以 terminal-notifier 为主通道，因为它的 <code>-group</code> 优势在本仓频控已由状态文件承担，</p>
-<p>而它的点击回调在 macOS 26 已实测失效。</p>
+<p><strong>结论</strong>：本仓选 <code>osascript display notification</code>（零依赖、与 X 登录墙同一命名空间），接受「时长由系统决定」；不以 terminal-notifier 为主通道，因为它的 <code>-group</code> 优势在本仓频控已由状态文件承担，而它的点击回调在 macOS 26 已实测失效。</p>
 <h2 id="2-三槽模板-现行规范">2. 三槽模板（现行规范）</h2>
 <pre><code class="language-">title     「＜级别图标＞ llm-radar · ＜业务对象·事件＞」      级别图标：🔴 critical / 🟡 warning / 🟢 info
 subtitle  「＜当前状态＞ · ＜是否需要人工＞（＜具体读数＞）」    具体读数如「连败 3 轮」「10.0h 未更新 · 最近一轮 12-09 01:00」
@@ -557,8 +555,7 @@ message   「影响：＜对数据/页面的后果＞ · 下一步：＜可复�
 </ul>
 <h2 id="3-场景清单与现行文案">3. 场景清单与现行文案</h2>
 <h3 id="3-1-站点-s1-采集告警分流-scripts-llm_radar_alert-py">3.1 站点 S1：采集告警分流 `scripts/llm_radar_alert.py`</h3>
-<p>触发：cron <code>40 <em> </em> <em> </em></code> 每轮采集后由 <code>llm-radar-collector.py::_dispatch_alerts()</code> 调用；</p>
-<p>通道 <code>channel=os.environ.get('LLM_RADAR_ALERT_CHANNEL', 'local')</code>。</p>
+<p>触发：cron <code>40 <em> </em> <em> </em></code> 每轮采集后由 <code>llm-radar-collector.py::_dispatch_alerts()</code> 调用；通道 <code>channel=os.environ.get('LLM_RADAR_ALERT_CHANNEL', 'local')</code>。</p>
 <table><thead><tr>
 <th>#</th>
 <th>kind（内部）</th>
@@ -621,8 +618,7 @@ message   「影响：＜对数据/页面的后果＞ · 下一步：＜可复�
 <td>🔴</td>
 <td>数据停止更新</td>
 <td>超过阈值无新数据 · 需人工（X.Xh 未更新 · 最近一轮 MM-DD HH:MM）</td>
-<td>影响：页面停留在旧数据 · 下一步：lr status；crontab -l \</td>
-<td>grep llm-radar；./llm-radar-run.sh run</td>
+<td>影响：页面停留在旧数据 · 下一步：lr status；crontab -l | grep llm-radar；./llm-radar-run.sh run</td>
 </tr>
 <tr>
 <td>8</td>
@@ -641,8 +637,7 @@ message   「影响：＜对数据/页面的后果＞ · 下一步：＜可复�
 <td>影响：X 热点板块停止更新 · 下一步：lr chrome --wait；lr chrome --status</td>
 </tr>
 </tbody></table>
-<p>代码锚点：<code>LEVEL_ICON</code> <code>:49</code> · <code>BUSINESS</code> <code>:50-74</code> · <code>BUSINESS_FALLBACK</code> <code>:75</code> · <code>_present()</code> <code>:91</code> ·</p>
-<p><code>classify()</code> <code>:119</code>（detail 在此填）· <code>decide()</code> <code>:200</code>。</p>
+<p>代码锚点：<code>LEVEL_ICON</code> <code>:49</code> · <code>BUSINESS</code> <code>:50-74</code> · <code>BUSINESS_FALLBACK</code> <code>:75</code> · <code>_present()</code> <code>:91</code> · <code>classify()</code> <code>:119</code>（detail 在此填）· <code>decide()</code> <code>:200</code>。</p>
 <h3 id="3-2-站点-s1-的恢复回执-recovery-78">3.2 站点 S1 的恢复回执（`RECOVERY` `:78`）</h3>
 <table><thead><tr>
 <th>kind</th>

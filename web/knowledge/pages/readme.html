@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 8f50dc60c27e1fcff5e186658906904a9b7af469b4bf4144e909a9b94f6b6854 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>项目说明</title>
@@ -619,8 +619,7 @@ python3 llm-radar-collector.py fetch [source_key]</code></pre>
     ├── dead-letter.json        # 推送失败存档
     ├── archive/                # 过期数据归档
     └── history/                # 按周归档</code></pre>
-<p>运行时产物 (日志/PID/抓取缓存) 一律进 gitignored <code>cache/</code> (cli-runtime-files v1.0 规范), data/ 不残留:</p>
-<p><code>cache/logs/{llm-radar-collector,twitter-collector,llm-radar-mcp-server}/</code>、<code>cache/llm-radar-collector/fetch-cache.json</code>、<code>cache/pids/llm-radar-mcp-server.pid</code>。</p>
+<p>运行时产物 (日志/PID/抓取缓存) 一律进 gitignored <code>cache/</code> (cli-runtime-files v1.0 规范), data/ 不残留: <code>cache/logs/{llm-radar-collector,twitter-collector,llm-radar-mcp-server}/</code>、<code>cache/llm-radar-collector/fetch-cache.json</code>、<code>cache/pids/llm-radar-mcp-server.pid</code>。</p>
 <h2 id="技术栈">技术栈</h2>
 <ul>
 <li>前端：HTML + Vanilla JS + Tailwind CSS CDN</li>
@@ -672,15 +671,13 @@ mcp_servers:
 <li>CI: GitHub Actions 在每次 push 到 main 时运行 <code>pytest tests/</code></li>
 <li>前端文件 (<code>index.html</code> / <code>changelog.html</code> / <code>tests/test_html.py</code>) 改动后, 提交前必须跑:</li>
 </ul>
-<p>  <code>`</code>bash</p>
-<p>  python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q</p>
-<p>  <code>`</code></p>
+<p><code>`</code>bash python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q</p>
+<p><code>`</code></p>
 <ul>
 <li>后端/collector 改动: <code>python3 -m pytest tests/test_gitflow.py -q</code> (14 用例)</li>
 <li>全量测试会写脏 <code>timestamp.json</code> / <code>overview.json</code> / <code>data/snapshot.json</code>, 跑完需 <code>git checkout --</code> 还原</li>
-<li>详细验证要求与防假阳性原则见 <code>AGENTS.md</code> § Always Do 与</li>
-</ul>
-<p>  <code>documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md</code> §13</p></div>
+<li>详细验证要求与防假阳性原则见 <code>AGENTS.md</code> § Always Do 与 <code>documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md</code> §13</li>
+</ul></div>
   </div>
 </div>
 <script>

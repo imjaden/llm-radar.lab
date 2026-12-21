@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: a5631b04691e7c07368c638e0e3d248ebd42628fcc30a7c2deb70230779e399e -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>云主机代理 mihomo + Clash 四环境</title>
@@ -699,8 +699,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <tr>
 <td>V2</td>
 <td>端口只听本机</td>
-<td>`ss -ltnp \</td>
-<td>grep 7890`</td>
+<td><code>ss -ltnp | grep 7890</code></td>
 <td><code>127.0.0.1:7890</code>（<strong>不得</strong> 0.0.0.0）</td>
 </tr>
 <tr>
@@ -750,7 +749,7 @@ ssh root@59.110.66.1 'grep -E "抓取完成|GitHub Trending|HuggingFace" cache/l
 scutil --proxy | grep -E 'HTTPEnable|HTTPPort'        # → 1 / 7890
 curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://x.com   # → 200</code></pre>
 <h2 id="8-四环境客户端-clash-安装与配置">8. 四环境客户端：Clash 安装与配置</h2>
-<blockquote><div class="bq-line">订阅来源与取法同 §4 S0（本机可见 Chrome 登录 <code>paoluz.link/subscribe</code> → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式，</div><div class="bq-line"><strong>同一个链接四种客户端通用</strong>（实测 UA <code>clash.meta/1.19.35</code> / <code>clash-verge/v1.10.5</code> / <code>mihomo</code> 返回同一份 368,662 B YAML）。</div><div class="bq-line">面板侧另有「环境检查」（<code>paoluz.link/envcheck</code>）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、</div><div class="bq-line">Android（Clash for Android）三张卡，<strong>没有 Linux</strong>（见 §1 实况）。</div></blockquote>
+<blockquote><div class="bq-line">订阅来源与取法同 §4 S0（本机可见 Chrome 登录 <code>paoluz.link/subscribe</code> → 点「复制订阅链接」）；订阅中心按客户端 UA 自动适配格式， <strong>同一个链接四种客户端通用</strong>（实测 UA <code>clash.meta/1.19.35</code> / <code>clash-verge/v1.10.5</code> / <code>mihomo</code> 返回同一份 368,662 B YAML）。</div><div class="bq-line">面板侧另有「环境检查」（<code>paoluz.link/envcheck</code>）可自测。站点教程只有 Windows/macOS（FClash）、iOS/iPadOS（Shadowrocket）、 Android（Clash for Android）三张卡，<strong>没有 Linux</strong>（见 §1 实况）。</div></blockquote>
 <h3 id="8-1-macos-flclash-站点教程写作-fclash-本机现状">8.1 macOS — FlClash（站点教程写作 FClash）· 本机现状</h3>
 <table><thead><tr>
 <th>步</th>
@@ -805,8 +804,7 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
 </tr>
 <tr>
 <td>验</td>
-<td>§5 V1–V3：<code>systemctl is-active mihomo</code>=active · `ss -ltnp \</td>
-<td>grep 7890<code>=127.0.0.1:7890 · </code>curl -x 127.0.0.1:7890` x/github/hf = 200</td>
+<td>§5 V1–V3：<code>systemctl is-active mihomo</code>=active · <code>ss -ltnp | grep 7890</code>=127.0.0.1:7890 · <code>curl -x 127.0.0.1:7890</code> x/github/hf = 200</td>
 </tr>
 </tbody></table>
 <p>站点教程未涉及 Linux；GUI 客户端（如桌面版 Clash Verge / FlClash Linux 构建）<strong>未取证</strong>，本方案不采用。</p>

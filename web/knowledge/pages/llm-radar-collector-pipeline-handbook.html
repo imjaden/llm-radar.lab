@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: c66be31c47bb24e6d8b1413d72bed14b18ecf5e1a23ab73317d0cea86cc500a7 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>主采集器</title>
@@ -541,10 +541,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <li>配置：<code>data/twitter-targets.yaml</code>（L78）；name/handle/url 必填（缺失→ConfigError L103-106）、enabled 默认 true、max_tweets 默认 30（&lt;=0 回落 L83/L108-118）；<strong>10 账号</strong>：DHH, Boris Cherny, Sam Altman, Claude, OpenClaw, Nous Research, DeepSeek, Jeff Dean, Andrew Ng, Andrej Karpathy。</li>
 <li>条数窗口（<code>apply_retention</code> L182-217，D1=1A）：<code>retention = "30/24h"</code>（L84/RETENTION_HOURS=24 L82）——(a) 24h 内 &gt;30 → 全保留；(b) 24h 内 ≤30 → 24h 内全保留 + 24h 外倒序补足至 30；(c) 总 &lt;30 → 全保留；边界 =30 / =24h 整点含等号；无 posted_at 或 &gt;now+5min 丢弃。</li>
 <li>数据 schema（<code>build_document</code> L389-400）：顶层 <code>generated_at</code>（UTC Z）/ <code>retention</code> "30/24h" / <code>targets[{name,handle,url,tweets[]}]</code> / <code>last_error</code>；tweet 字段 id/text/<strong>forward</strong>/posted_at/url/views/replies/retweets/likes/images；<strong>字段缺失置 null 不省略键</strong>；forward=<code>by @{作者}: {原推文}</code>（非转发 null）。</li>
-<li>登录态：profile <code>~/chrome-twitter-cdp</code>（独立 Chrome，人工登录一次）；<code>scripts/twitter-collector-cron.sh</code> 流程 = 节流判定（<code>twitter.json</code> 生成 &lt; 5h 则跳过，<code>--force</code> 绕过）→ FlClash 就位（未运行 <code>open -g -a FlClash</code> + 等 7890 LISTEN ≤180s，采集后仅释放自启实例；原本在运行的不动；就绪失败 ⇒ ⏸️ 跳过本轮 exit 0，2026-10-24 CL151）→ 检查 CDP 9222 → 未就绪自动拉起 → 轮询 ready ≤30s → 采集 → <strong>采集结束释放实例</strong>（SIGTERM/SIGKILL 兜底，pidfile <code>cache/pids/twitter-chrome-＜port＞.pid</code> 记归属，<code>TWITTER_CHROME_KEEP=1</code> 可保留；2026-10-06 由常驻改为按需，省 ~660MB；修复前 <code>driver.quit()</code> 只断 CDP 不关实例 ⇒ 曾常驻 1d7h）；ProfileLock pidfile（<code>.collector.lock</code>，os.kill(pid,0) 存活检查）；原子写盘 tmp+os.replace。</li>
-</ul>
-<p>  2026-10-09 补：cron 由 <code>20 9,21</code> 改 <strong><code>20 <em> </em> <em> </em></code></strong>（Mac 休眠会整槽丢失，实测断 3 天/陈旧 46.6h；每小时 :20 与主采集 :40 仍错峰，实际频率由节流决定）。</p>
-<ul>
+<li>登录态：profile <code>~/chrome-twitter-cdp</code>（独立 Chrome，人工登录一次）；<code>scripts/twitter-collector-cron.sh</code> 流程 = 节流判定（<code>twitter.json</code> 生成 &lt; 5h 则跳过，<code>--force</code> 绕过）→ FlClash 就位（未运行 <code>open -g -a FlClash</code> + 等 7890 LISTEN ≤180s，采集后仅释放自启实例；原本在运行的不动；就绪失败 ⇒ ⏸️ 跳过本轮 exit 0，2026-10-24 CL151）→ 检查 CDP 9222 → 未就绪自动拉起 → 轮询 ready ≤30s → 采集 → <strong>采集结束释放实例</strong>（SIGTERM/SIGKILL 兜底，pidfile <code>cache/pids/twitter-chrome-＜port＞.pid</code> 记归属，<code>TWITTER_CHROME_KEEP=1</code> 可保留；2026-10-06 由常驻改为按需，省 ~660MB；修复前 <code>driver.quit()</code> 只断 CDP 不关实例 ⇒ 曾常驻 1d7h）；ProfileLock pidfile（<code>.collector.lock</code>，os.kill(pid,0) 存活检查）；原子写盘 tmp+os.replace。 2026-10-09 补：cron 由 <code>20 9,21</code> 改 <strong><code>20 <em> </em> <em> </em></code></strong>（Mac 休眠会整槽丢失，实测断 3 天/陈旧 46.6h；每小时 :20 与主采集 :40 仍错峰，实际频率由节流决定）。</li>
 <li>已知边界（用户决策 B）：<strong>30 条/账号为理想目标，X 对 CDP attach 会话降级无限滚动（scrollHeight 不增长），实测 7-14 条/账号（总量 84-109）</strong>，用户接受「24h 内全保留 + 首屏可达」——勿把 30 写作硬保证。</li>
 </ul>
 <h3 id="2-3-网络前置-flclash-2026-09-04">2.3 网络前置（flclash, 2026-09-04）</h3>

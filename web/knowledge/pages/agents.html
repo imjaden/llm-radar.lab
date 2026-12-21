@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 0bda15a3cce717e694ad906e95e4facde7701844890ce5a21d1bd01969494f35 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>协作边界</title>
@@ -518,14 +518,10 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <div class="meta">字数: 663 · 阅读约 2 分钟<span class="meta-path"> · 路径: <code>agents.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><p>Compact single-project dashboard. One Python collector, one Vanilla JS frontend, deployed on GitHub Pages.</p>
-<p>本文件 = 三档边界 + 入口；实现细节外移至 <code>documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md</code></p>
-<p>（原 AGENTS.md 逐节搬运，节号 §1-§14；下文每条均可在该处查证）。</p>
+<p>本文件 = 三档边界 + 入口；实现细节外移至 <code>documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md</code> （原 AGENTS.md 逐节搬运，节号 §1-§14；下文每条均可在该处查证）。</p>
 <h2 id="always-do">Always Do</h2>
 <ul>
-<li>改 <code>index.html</code> / <code>changelog.html</code> / <code>tests/test_html.py</code> 后，提交前必跑（details §13.1）:</li>
-</ul>
-<p>  <code>python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q</code></p>
-<ul>
+<li>改 <code>index.html</code> / <code>changelog.html</code> / <code>tests/test_html.py</code> 后，提交前必跑（details §13.1）: <code>python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q</code></li>
 <li>改 collector / git-flow 后跑 <code>python3 -m pytest tests/test_gitflow.py -q</code>（14 用例，details §13.2）。</li>
 <li>全量测试会写脏 <code>timestamp.json</code> / <code>overview.json</code> / <code>data/snapshot.json</code> ⇒ 跑完立即 <code>git checkout --</code> 还原；只读取证用 <code>lr status</code>（details §13.2）。</li>
 <li>新增 Tailwind 类后重构建并提交产物 <code>static/tailwind.css</code>（防漂移 O-2；命令见 details §6.1）。</li>

@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: a4914b70bf1f720d93e1e8a9e3a03319330617630becfdb8c250a712b82d505f -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>代理自愈 FlClash</title>
@@ -574,8 +574,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>新增 <code>_ensure_proxy_ready()</code>（委托真源 <code>ensure_ready</code>）；采集入口由「未运行→exit 1+通知」改为「ensure 失败→跳过 exit 0」；<code>cmd_collect</code> 的 attach 失败点补<strong>重连前 ensure + 重试一次</strong>（CL151 的 CDP 断连重连点）；删除 <code>_notify_flclash_required()</code></td>
 </tr>
 </tbody></table>
-<p>测试（<code>tests/</code>）：<code>test_flclash_proxy.py</code>（<code>-g</code> 与 policy 一致性断言，防再漂移）、<code>test_twitter_cron.py</code>（<code>test_flclash_start_not_ready_skips_round</code>：exit 0 + 跳过文案 + 不进采集 + 无残留 pid；另断言日志里出现 <code>open -g -a FlClash</code> 且<strong>不得</strong>出现 <code>无法访问 X</code>）、<code>test_twitter_collector.py</code>（<code>TestProxyEnsureSkip</code> 四例：跳过不采集不通知 / 委托真源 / 真源异常返回 False / 非 Darwin 恒 True 且不执行外部命令；<code>TestAttachReconnect</code> 四例：attach 失败恰好重试一次 / 重试成功后继续采集写盘 / ensure 不就绪时不重试 / 非 attach 模式不 ensure 不重试）。</p>
-<p>全量结果：<code>321 passed, 2 deselected</code>（非 selenium，<code>--ignore test_cli/test_selenium</code>；三件针对性复跑 <code>142 passed</code>）。</p>
+<p>测试（<code>tests/</code>）：<code>test_flclash_proxy.py</code>（<code>-g</code> 与 policy 一致性断言，防再漂移）、<code>test_twitter_cron.py</code>（<code>test_flclash_start_not_ready_skips_round</code>：exit 0 + 跳过文案 + 不进采集 + 无残留 pid；另断言日志里出现 <code>open -g -a FlClash</code> 且<strong>不得</strong>出现 <code>无法访问 X</code>）、<code>test_twitter_collector.py</code>（<code>TestProxyEnsureSkip</code> 四例：跳过不采集不通知 / 委托真源 / 真源异常返回 False / 非 Darwin 恒 True 且不执行外部命令；<code>TestAttachReconnect</code> 四例：attach 失败恰好重试一次 / 重试成功后继续采集写盘 / ensure 不就绪时不重试 / 非 attach 模式不 ensure 不重试）。全量结果：<code>321 passed, 2 deselected</code>（非 selenium，<code>--ignore test_cli/test_selenium</code>；三件针对性复跑 <code>142 passed</code>）。</p>
 <h2 id="2b-评审反馈闭环-2026-10-24-21-40-conditional-pass-86-100-q-1-q-2-已修">2b. 评审反馈闭环（2026-10-24 21:40，CONDITIONAL PASS 86/100 → Q-1/Q-2 已修）</h2>
 <p>评审提出两个真问题，均按推荐修复并真机验证：</p>
 <table><thead><tr>
@@ -652,8 +651,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td><code>[flclash] 启动: open -g -a FlClash</code> → <code>✅ 已就绪 (7890 LISTEN)</code> → 10 账号采集 → <code>✅ 写盘 (67 条)</code> + commit <code>518e548</code> + push 成功 → <code>✅ FlClash 已释放</code>；exit 0；日志中 FlClash 通知次数 = 0；9222 实例未被杀</td>
 </tr>
 </tbody></table>
-<p>说明：SC4 首次尝试用「预算 1s」模拟失败不成立 —— FlClash 冷启动 1s 内即 LISTEN（<code>✅ 已就绪</code>），于是正常进入采集；改用<strong>死端口</strong>才能稳定构造「起得来但不可达」。</p>
-<p>文案修订（2026-10-24 评审）：上表沿用实测原文（<code>❌ … 未 LISTEN, 无法访问 X</code>）；评审后该行改为 <code>⏸️ … 未 LISTEN, 本轮跳过 (不计失败; CL151)</code>，语义与退出码不变（exit 0），仅去掉易被日志侧误判为异常的 <code>❌ … 无法访问 X</code> 措辞。</p>
+<p>说明：SC4 首次尝试用「预算 1s」模拟失败不成立 —— FlClash 冷启动 1s 内即 LISTEN（<code>✅ 已就绪</code>），于是正常进入采集；改用<strong>死端口</strong>才能稳定构造「起得来但不可达」。文案修订（2026-10-24 评审）：上表沿用实测原文（<code>❌ … 未 LISTEN, 无法访问 X</code>）；评审后该行改为 <code>⏸️ … 未 LISTEN, 本轮跳过 (不计失败; CL151)</code>，语义与退出码不变（exit 0），仅去掉易被日志侧误判为异常的 <code>❌ … 无法访问 X</code> 措辞。</p>
 <h2 id="4-与-cl151-的三处差异-已在回执中声明">4. 与 CL151 的三处差异（已在回执中声明）</h2>
 <ul>
 <li><strong>进程判据</strong>：CL151 建议 <code>macosx service check --json</code> → <code>decisions[FlClash].found</code>；本仓保留 <code>pgrep -x</code> ∪ 应用路径双判据。理由：<code>macosx</code> 只存在于 <code>~/.local/bin</code>，<strong>cron PATH 不可见</strong>（实测 <code>env -i PATH=… sh -lc 'command -v macosx'</code> 为空），改用需硬编码绝对路径并承担每次 1.3s（降级时 20s）子进程开销；且 2026-10-09 已把 pgrep 双判据收敛为本仓唯一真源（防 <code>osascript … 'quit app "FlClash"'</code> 自命中）。端口判据两侧同源（7890）。</li>

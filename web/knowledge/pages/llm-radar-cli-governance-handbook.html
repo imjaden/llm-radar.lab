@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 0d6d8844392b7844afdc33e837a99e2d07744712e4dd6560aa8027faf6d775aa -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>命令行入口 lr</title>
@@ -591,24 +591,13 @@ git checkout -- timestamp.json overview.json data/snapshot.json</code></pre>
 <h2 id="六-ctrl-c-中断行为-cl007-2026-11-03">六、Ctrl-C 中断行为（CL007, 2026-11-03）</h2>
 <p><strong>契约</strong>（真源 <code>skills-governance/cli-args-reference.md</code> §11 + §7，本仓实现单一真源 <code>scripts/cli_interrupt.py</code>）：</p>
 <ul>
-<li>提示两行（第 2 行「已完成 n/total」本仓无进度模型 ⇒ 整行省略）：</li>
-</ul>
-<p>  <code>⛔ 已中断 (Ctrl-C) — ＜指令＞ 未完成</code> / <code>   💡 重跑: ＜同一条可复制命令＞</code>；<strong>禁打印 traceback</strong>。</p>
-<ul>
+<li>提示两行（第 2 行「已完成 n/total」本仓无进度模型 ⇒ 整行省略）： <code>⛔ 已中断 (Ctrl-C) — ＜指令＞ 未完成</code> / <code>   💡 重跑: ＜同一条可复制命令＞</code>；<strong>禁打印 traceback</strong>。</li>
 <li>退出码 <strong>130</strong>（<code>128+SIGINT</code>），与 0 成功 / 1 通用失败 / 2 用法错误区分。</li>
-<li><code>--json</code> 模式：stdout 只有 <code>{"status": "error", "data": null, "error": "interrupted"}</code>，人类提示全走 stderr。</li>
-</ul>
-<p>  ⚠ 该信封与 <code>status --json</code> 成功态的七字段巡检信封<strong>不同形</strong>：按 <code>id</code>/<code>label</code> 解析的消费方在 rc=130 时取不到字段，须先判 rc。</p>
-<ul>
+<li><code>--json</code> 模式：stdout 只有 <code>{"status": "error", "data": null, "error": "interrupted"}</code>，人类提示全走 stderr。 ⚠ 该信封与 <code>status --json</code> 成功态的七字段巡检信封<strong>不同形</strong>：按 <code>id</code>/<code>label</code> 解析的消费方在 rc=130 时取不到字段，须先判 rc。</li>
 <li>捕获点 = 各入口 <code>__main__</code> 段（唯一一处），文案/退出码只从 <code>cli_interrupt.emit()</code> 出，禁手抄第二份。</li>
 </ul>
-<p><strong>覆盖范围</strong>（8 个入口 = <code>hm check cli --strict</code> 口径 8/8）：<code>llm-radar-collector.py</code> +</p>
-<p><code>scripts/{twitter-collector,llm-radar-health,llm-radar-mcp-server,flclash_proxy,chromedriver_bootstrap,mcp_submit_update,mcp-protocol-demo}.py</code>。</p>
-<p><code>scripts/mcp-protocol-demo.py</code> 虽是 demo，但 <code>hm check cli</code> 按「含 <code>__main__</code> 段的 <code>*.py</code>」计入口 ⇒ 补守卫把门禁从 7/8 推到 8/8（LR-CLI-001）。</p>
-<p><strong>口径说明（P1）</strong>：<code>n/n</code> 是<strong>按入口文件逐个</strong>判定「<code>__main__</code> 段内是否存在真实 <code>try/except KeyboardInterrupt</code> + <code>emit(</code> 收口」，即<strong>行级判据</strong>，不是代码行覆盖、也不是分支覆盖 —— 同一个入口里写了多段收口仍只计 1；反之少了收口即整条红。口径随入口数量走：2026-11-04 新增 <code>scripts/llm-radar-preflight.py</code>、2026-11-12 新增 <code>scripts/llm_radar_alert.py</code>（均含 <code>__main__</code>）后，当前口径为 <strong>10/10</strong>；<code>tests/test_cli_interrupt.py</code> 的入口清单已改为 <strong>git 发现集派生</strong>，新增入口自动纳入，不再手抄。</p>
-<p><code>tasks/al-{init,scanner}.py</code> 仍未纳入（agent-loop 调度、中断语义涉状态机）——另批。</p>
-<p><strong>wrapper 层收口（tracked 模板片段，SEC-1）</strong>：<code>lr</code> / <code>llm-radar</code> 的 bash 包装层是 <strong>gitignored 生成物</strong></p>
-<p>（<code>install.py --force</code> 重生成即丢），因此下面这段以<strong>源码形态</strong>入库，重装后按此回填，评审也据此复算：</p>
+<p><strong>覆盖范围</strong>（8 个入口 = <code>hm check cli --strict</code> 口径 8/8）：<code>llm-radar-collector.py</code> + <code>scripts/{twitter-collector,llm-radar-health,llm-radar-mcp-server,flclash_proxy,chromedriver_bootstrap,mcp_submit_update,mcp-protocol-demo}.py</code>。 <code>scripts/mcp-protocol-demo.py</code> 虽是 demo，但 <code>hm check cli</code> 按「含 <code>__main__</code> 段的 <code>*.py</code>」计入口 ⇒ 补守卫把门禁从 7/8 推到 8/8（LR-CLI-001）。 <strong>口径说明（P1）</strong>：<code>n/n</code> 是<strong>按入口文件逐个</strong>判定「<code>__main__</code> 段内是否存在真实 <code>try/except KeyboardInterrupt</code> + <code>emit(</code> 收口」，即<strong>行级判据</strong>，不是代码行覆盖、也不是分支覆盖 —— 同一个入口里写了多段收口仍只计 1；反之少了收口即整条红。口径随入口数量走：2026-11-04 新增 <code>scripts/llm-radar-preflight.py</code>、2026-11-12 新增 <code>scripts/llm_radar_alert.py</code>（均含 <code>__main__</code>）后，当前口径为 <strong>10/10</strong>；<code>tests/test_cli_interrupt.py</code> 的入口清单已改为 <strong>git 发现集派生</strong>，新增入口自动纳入，不再手抄。 <code>tasks/al-{init,scanner}.py</code> 仍未纳入（agent-loop 调度、中断语义涉状态机）——另批。</p>
+<p><strong>wrapper 层收口（tracked 模板片段，SEC-1）</strong>：<code>lr</code> / <code>llm-radar</code> 的 bash 包装层是 <strong>gitignored 生成物</strong> （<code>install.py --force</code> 重生成即丢），因此下面这段以<strong>源码形态</strong>入库，重装后按此回填，评审也据此复算：</p>
 <pre><code class="language-bash"># ① 必须在任何 `2＞file` 重定向之前：把「真 stdout / 真 stderr」复制到高位 fd。
 #    一旦先出现 `2＞file`，后续 trap 里的提示就会被写进那个文件 ⇒ json 模式「零提示」。
 exec 8＞&amp;1 9＞&amp;2
@@ -655,8 +644,7 @@ set -m; lr fetch qbitai &amp; PID=$!; sleep 3; kill -INT $PID; wait $PID; echo "
 </tr></thead><tbody>
 <tr>
 <td>入口 <strong>10/10</strong></td>
-<td>`hm check cli . --strict \</td>
-<td>grep 中断收敛`</td>
+<td><code>hm check cli . --strict | grep 中断收敛</code></td>
 </tr>
 <tr>
 <td><code>test_cli_interrupt</code> <strong>22 passed</strong></td>

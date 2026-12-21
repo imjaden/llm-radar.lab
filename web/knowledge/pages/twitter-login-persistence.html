@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: 6fc8b48db96f7263e9812b5a2060b585616017450e345e260665a05991c72510 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>X 热点采集与登录态</title>
@@ -517,7 +517,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
       <h1>X 热点采集与登录态</h1>
       <div class="meta">字数: 3,366 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>twitter-login-persistence.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">涵盖 2026-10-23 的排查、根因、修复与验收证据。现象 = cron 跑 X 采集长期「10 账号全未找到 tweet 元素 / 登录态失效」，</div><div class="bq-line">人工重登后过几小时又失效；<code>data/twitter.json</code> 自 2026-10-21 18:02 起冻结。</div><div class="bq-line">结论 = 与 Twitter、与 cookie 过期都无关；是 **cron 拉起的 Chrome 落在 macOS 后台安全会话，读不到 login keychain，</div><div class="bq-line">解不开 v10 加密的 cookie**。修复 = 调试 Chrome 改由 launchd 在 GUI(Aqua) 会话常驻，cron 只 attach。</div></blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">涵盖 2026-10-23 的排查、根因、修复与验收证据。现象 = cron 跑 X 采集长期「10 账号全未找到 tweet 元素 / 登录态失效」，人工重登后过几小时又失效；<code>data/twitter.json</code> 自 2026-10-21 18:02 起冻结。</div><div class="bq-line">结论 = 与 Twitter、与 cookie 过期都无关；是 <strong>cron 拉起的 Chrome 落在 macOS 后台安全会话，读不到 login keychain，解不开 v10 加密的 cookie</strong>。修复 = 调试 Chrome 改由 launchd 在 GUI(Aqua) 会话常驻，cron 只 attach。</div></blockquote>
 <hr>
 <h2 id="1-现象与初判陷阱">1. 现象与初判陷阱</h2>
 <table><thead><tr>
@@ -537,18 +537,14 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td><code>~/chrome-twitter-cdp/Default/Cookies</code> 里 <code>auth_token</code>/<code>ct0</code>/<code>twid</code> <strong>齐全</strong>，创建 2026-10-23 10:23，过期 2027</td>
 </tr>
 </tbody></table>
-<p>陷阱：既有排查口径「cookie 总数 0（无 auth_token/ct0）⇒ 需人工重登」只覆盖了「已丢失」这一半；</p>
-<p>本次 cookie 明明在盘上、且未过期，仍报登录态失效 ⇒ <strong>必须再问一句「这个浏览器是谁拉起的」</strong>。</p>
+<p>陷阱：既有排查口径「cookie 总数 0（无 auth_token/ct0）⇒ 需人工重登」只覆盖了「已丢失」这一半；本次 cookie 明明在盘上、且未过期，仍报登录态失效 ⇒ <strong>必须再问一句「这个浏览器是谁拉起的」</strong>。</p>
 <h2 id="2-根因">2. 根因</h2>
-<p>macOS 上 Chrome 的 cookie / token 以 v10 形式落盘，密钥来自 login keychain 的 <code>Chrome Safe Storage</code></p>
-<p>（新版另经 access group <code>EQHXZ8M8AV.com.google.Chrome.unexportable-keys</code>，实测 secd 查询即此组）。</p>
-<p>cron（vixie cron，launchd 系统域 → setuid）拉起的进程落在后台安全会话，拿不到 keychain：</p>
+<p>macOS 上 Chrome 的 cookie / token 以 v10 形式落盘，密钥来自 login keychain 的 <code>Chrome Safe Storage</code> （新版另经 access group <code>EQHXZ8M8AV.com.google.Chrome.unexportable-keys</code>，实测 secd 查询即此组）。 cron（vixie cron，launchd 系统域 → setuid）拉起的进程落在后台安全会话，拿不到 keychain：</p>
 <pre><code class="language-">[com.apple.securityd:atomicfile] create /Library/Keychains/System.keychain.sb-…: Permission denied
 [com.apple.securityd:security_exception] MacOS error: -25337
 [com.apple.securityd:security_exception] CSSM Exception: -2147414007 CSSMERR_DL_OS_ACCESS_DENIED
 Failed to decrypt token for service AccountId-109824743945630652821</code></pre>
-<p>⇒ 解不开 cookie ⇒ x.com 视作未登录（部分页重定向 login 墙，其余页首屏无 tweet）⇒ 采集器判登录态失效、不写盘。</p>
-<p>GUI 会话拉起的同一 profile 无以上任何报错 ⇒ 对外正常。所以「重登一次能好、下一轮又坏」是必然。</p>
+<p>⇒ 解不开 cookie ⇒ x.com 视作未登录（部分页重定向 login 墙，其余页首屏无 tweet）⇒ 采集器判登录态失效、不写盘。 GUI 会话拉起的同一 profile 无以上任何报错 ⇒ 对外正常。所以「重登一次能好、下一轮又坏」是必然。</p>
 <h2 id="3-判别证据-同一-profile-2026-10-23-10-20-10-30">3. 判别证据（同一 profile，2026-10-23 10:20–10:30）</h2>
 <table><thead><tr>
 <th>#</th>
@@ -566,16 +562,12 @@ Failed to decrypt token for service AccountId-109824743945630652821</code></pre>
 <td>2</td>
 <td>GUI 实例</td>
 <td><code>curl -s 127.0.0.1:9222/json/list</code></td>
-<td>`page \</td>
-<td>Home / X \</td>
-<td>https://x.com/home`（已登录）</td>
+<td><code>page | Home / X | https://x.com/home</code>（已登录）</td>
 </tr>
 <tr>
 <td>3</td>
 <td>keychain 拒绝</td>
-<td>`log show --start ＜ts＞ --end ＜ts+40s＞ --predicate 'process == "Google Chrome"' \</td>
-<td>grep -cE "security_exception\</td>
-<td>ACCESS_DENIED"`</td>
+<td><code>log show --start ＜ts＞ --end ＜ts+40s＞ --predicate 'process == "Google Chrome"' | grep -cE "security_exception|ACCESS_DENIED"</code></td>
 <td>cron 拉起 = <strong>4</strong>；GUI 拉起 = <strong>0</strong></td>
 </tr>
 <tr>
@@ -585,46 +577,26 @@ Failed to decrypt token for service AccountId-109824743945630652821</code></pre>
 <td>cron 拉起 = 有（每轮 <code>:20:0x</code> 一条，共 11 次）；GUI 拉起 = 0</td>
 </tr>
 </tbody></table>
-<blockquote><div class="bq-line"><strong>2026-10-26 更新（LR-SEC-021）</strong>：<code>twitter-chrome.log</code> 已从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）</div><div class="bq-line">迁到 <code>~/Library/Logs/llm-radar/twitter-chrome.log</code>（目录 700），本文档其余段落里的 <code>/tmp</code> 路径属当时现场记录，</div><div class="bq-line">排障时请用新路径（<code>/tmp</code> 处留了指向新位置的软链）。</div></blockquote>
-<p>自然实验（最强证据）：2026-10-23 11:20 那轮 cron <strong>成功</strong>（<code>写盘 data/twitter.json (98 条推文)</code>），</p>
-<p>唯一差别是当时 9222 上恰好有一个 10:22 人工（<code>open -na …</code>，GUI 会话）拉起的实例，wrapper 走了</p>
-<p>「外部常驻实例，复用、不释放」分支 ⇒ 同一条 cron 命令、同一个 profile，只换「谁拉起 Chrome」结果就反转。</p>
-<p><strong>证据强度边界（评审注记 2026-10-23）</strong>：判据 3/4 是「同一时段、同一 profile、不同拉起方」的对照观测，</p>
-<p>不是解密实验；「keychain 拒绝 → cookie 解不开」这一步是机制推断（v10 密钥取自 login keychain 的</p>
-<p><code>Chrome Safe Storage</code>），未做直接取证。另外 <code>Failed to decrypt token for service AccountId-…</code> 是 Chrome</p>
-<p><strong>账号 token</strong> 的解密失败日志，与 cookie 解密失败同源但并非同一对象，引用时不要当成“cookie 解密报错”的直接证据。</p>
-<p>补强方式（一次即可闭环）：在 cron 会话内（<code>launchctl submit</code>/<code>at</code> 拉起的命令）执行</p>
-<p><code>security find-generic-password -s "Chrome Safe Storage" -w</code>，与 GUI 终端同命令对照 —— 一次成功 / 一次 denied</p>
-<p>即从「对照观测」升级为「直接因果」。当日未做此步，故本文档结论按「强对照证据 + 机制推断」表述。</p>
+<blockquote><div class="bq-line"><strong>2026-10-26 更新（LR-SEC-021）</strong>：<code>twitter-chrome.log</code> 已从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）</div><div class="bq-line">迁到 <code>~/Library/Logs/llm-radar/twitter-chrome.log</code>（目录 700），本文档其余段落里的 <code>/tmp</code> 路径属当时现场记录，排障时请用新路径（<code>/tmp</code> 处留了指向新位置的软链）。</div></blockquote>
+<p>自然实验（最强证据）：2026-10-23 11:20 那轮 cron <strong>成功</strong>（<code>写盘 data/twitter.json (98 条推文)</code>），唯一差别是当时 9222 上恰好有一个 10:22 人工（<code>open -na …</code>，GUI 会话）拉起的实例，wrapper 走了「外部常驻实例，复用、不释放」分支 ⇒ 同一条 cron 命令、同一个 profile，只换「谁拉起 Chrome」结果就反转。</p>
+<p><strong>证据强度边界（评审注记 2026-10-23）</strong>：判据 3/4 是「同一时段、同一 profile、不同拉起方」的对照观测，不是解密实验；「keychain 拒绝 → cookie 解不开」这一步是机制推断（v10 密钥取自 login keychain 的 <code>Chrome Safe Storage</code>），未做直接取证。另外 <code>Failed to decrypt token for service AccountId-…</code> 是 Chrome <strong>账号 token</strong> 的解密失败日志，与 cookie 解密失败同源但并非同一对象，引用时不要当成“cookie 解密报错”的直接证据。补强方式（一次即可闭环）：在 cron 会话内（<code>launchctl submit</code>/<code>at</code> 拉起的命令）执行 <code>security find-generic-password -s "Chrome Safe Storage" -w</code>，与 GUI 终端同命令对照 —— 一次成功 / 一次 denied 即从「对照观测」升级为「直接因果」。当日未做此步，故本文档结论按「强对照证据 + 机制推断」表述。</p>
 <h2 id="4-修复">4. 修复</h2>
 <p><strong>做法</strong>：不再由 cron 拉起/关闭调试 Chrome，改为 launchd 在 <code>gui/＜uid＞</code> (Aqua) 会话常驻；cron 只 attach。</p>
 <ul>
 <li><code>~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code></li>
 </ul>
-<p>  - <code>RunAtLoad</code> + <code>KeepAlive(true)</code> + <code>ThrottleInterval 30</code> + <code>LimitLoadToSessionType=Aqua</code> + <code>ProcessType=Interactive</code></p>
-<p>  - 参数：`--remote-debugging-port=9222 --user-data-dir=/Users/jadenli/chrome-twitter-cdp</p>
-<p>    --window-position=-1900,-297 --window-size=880,1000 https://x.com/home`</p>
-<p>  - 日志仍写 <code>/tmp/twitter-chrome.log</code>（与历史诊断路径连续）</p>
+<p>- <code>RunAtLoad</code> + <code>KeepAlive(true)</code> + <code>ThrottleInterval 30</code> + <code>LimitLoadToSessionType=Aqua</code> + <code>ProcessType=Interactive</code></p>
+<p>- 参数：<code>--remote-debugging-port=9222 --user-data-dir=/Users/jadenli/chrome-twitter-cdp --window-position=-1900,-297 --window-size=880,1000 https://x.com/home</code></p>
+<p>- 日志仍写 <code>/tmp/twitter-chrome.log</code>（与历史诊断路径连续）</p>
 <ul>
-<li>安装/重载脚本：gitignored <code>cache/install-twitter-chrome-agent.sh</code>（关旧实例 → bootout 确认 → bootstrap 重试 →</li>
+<li>安装/重载脚本：gitignored <code>cache/install-twitter-chrome-agent.sh</code>（关旧实例 → bootout 确认 → bootstrap 重试 → 等 9222 → 无 page target 则 <code>PUT /json/new</code> 补 → 打印 state/pid/CDP/页面）。<strong>必须在 Terminal.app 执行</strong>： hermes 网关会话对 <code>launchctl bootstrap|submit</code> 有硬门禁。</li>
+<li>采集器与 wrapper <strong>零改动</strong>：<code>scripts/twitter-collector-cron.sh</code> 已有「9222 已就绪且无 pidfile ⇒ 外部常驻实例，复用不杀」，故不再自己拉起、不再 <code>kill</code>。</li>
 </ul>
-<p>  等 9222 → 无 page target 则 <code>PUT /json/new</code> 补 → 打印 state/pid/CDP/页面）。<strong>必须在 Terminal.app 执行</strong>：</p>
-<p>  hermes 网关会话对 <code>launchctl bootstrap|submit</code> 有硬门禁。</p>
-<ul>
-<li>采集器与 wrapper <strong>零改动</strong>：<code>scripts/twitter-collector-cron.sh</code> 已有「9222 已就绪且无 pidfile ⇒ 外部常驻实例，</li>
-</ul>
-<p>  复用不杀」，故不再自己拉起、不再 <code>kill</code>。</p>
 <h3 id="4-1-两个必须记住的坑">4.1 两个必须记住的坑</h3>
 <ul>
-<li><strong>attach 需要至少一个 page target</strong>。不带 URL 启动的 Chrome 可能 0 个 target ⇒ chromedriver 报</li>
+<li><strong>attach 需要至少一个 page target</strong>。不带 URL 启动的 Chrome 可能 0 个 target ⇒ chromedriver 报 <code>session not created: cannot connect to chrome at 127.0.0.1:9222 … unable to discover open page</code>，采集器直接 <code>❌ 无法连接调试 Chrome</code>（比「登录态失效」更易误判）。修法：plist 参数末尾带 URL；临时救场 <code>curl -s -X PUT 'http://127.0.0.1:9222/json/new?https://x.com/home'</code>。</li>
+<li><strong>改 plist 必须 bootout + bootstrap 重载</strong>（launchd 缓存 job 定义）；<code>Bootstrap failed: 5: Input/output error</code> 的真实含义是「job 未卸干净就 bootstrap」（竞态），不是 plist 坏了。</li>
 </ul>
-<p>   <code>session not created: cannot connect to chrome at 127.0.0.1:9222 … unable to discover open page</code>，</p>
-<p>   采集器直接 <code>❌ 无法连接调试 Chrome</code>（比「登录态失效」更易误判）。修法：plist 参数末尾带 URL；临时救场</p>
-<p>   <code>curl -s -X PUT 'http://127.0.0.1:9222/json/new?https://x.com/home'</code>。</p>
-<ul>
-<li><strong>改 plist 必须 bootout + bootstrap 重载</strong>（launchd 缓存 job 定义）；<code>Bootstrap failed: 5: Input/output error</code></li>
-</ul>
-<p>   的真实含义是「job 未卸干净就 bootstrap」（竞态），不是 plist 坏了。</p>
 <h2 id="5-验收-2026-10-23-13-26-13-29-实测">5. 验收（2026-10-23 13:26–13:29 实测）</h2>
 <table><thead><tr>
 <th>断言</th>
@@ -636,9 +608,7 @@ Failed to decrypt token for service AccountId-109824743945630652821</code></pre>
 </tr>
 <tr>
 <td>launchd 实例启动窗口 keychain 异常</td>
-<td>`security_exception\</td>
-<td>ACCESS_DENIED\</td>
-<td>Failed to decrypt` = <strong>0</strong></td>
+<td><code>security_exception|ACCESS_DENIED|Failed to decrypt</code> = <strong>0</strong></td>
 </tr>
 <tr>
 <td>KeepAlive 自愈</td>
@@ -670,83 +640,28 @@ bash scripts/twitter-collector-cron.sh --force
 python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['generated_at'],len(d['targets']),sum(len(t['tweets']) for t in d['targets']))"</code></pre>
 <h3 id="6-1-定时留档-校验脚本">6.1 定时留档（校验脚本）</h3>
 <ul>
-<li>脚本：<code>~/.hermes/profiles/ops/scripts/llm-radar-twitter-login-verify.py</code>（<code>no_agent</code>，零 LLM）；</li>
-</ul>
-<p>  记录：<code>cache/records/twitter-login-persistence.log</code>（gitignored，append-only）；<code>deliver=local</code> 只存档不发飞书。</p>
-<ul>
-<li><strong>调度实况（评审 2026-10-23 核对 ops <code>cron/jobs.json</code>）</strong>：该脚本目前只有两个 <strong>一次性</strong> job —</li>
-</ul>
-<p>  <code>llm-radar-twitter-login-verify-1720</code>（<code>be460122844c</code>，<code>last_status=error</code>，已 disabled）与</p>
-<p>  <code>...-1920</code>（<code>9a5c61eca6db</code>，<code>last_status=ok</code>，已 disabled）。<strong>没有常驻周期 job</strong>，即「定时留档」实际只发生在</p>
-<p>  人工安排的两个时点；要持续留档须另建 cron（调度属 <code>AGENTS.md</code> Ask First 面，本记录不动）。</p>
-<ul>
-<li>四项校验：数据（10 账号且每账号 &gt;0、<code>generated_at</code> 年龄）、<code>git origin/main...HEAD = 0 0</code>、</li>
-</ul>
-<p>  调试 Chrome 主进程存活、CDP 有 page target。</p>
-<ul>
-<li><strong>年龄阈值 <code>FRESH_HOURS=6.5</code>，必须大于 5h 节流</strong>。X 侧是「每小时 :20 尝试 + <code>twitter.json</code> &lt; 5h 跳过」⇒</li>
-</ul>
-<p>  正常年龄上限 ≈ 5h + 一轮耗时。2026-10-23 17:35:45 首次触发时阈值误写 2h，记录行是</p>
-<p>  <code>data: generated_at=2026-10-23T05:28:36Z age=4.1h … → NG</code>、<code>verdict: FAIL</code>（17:20 槽位在 3.9h 被正常节流跳过：</p>
-<p>  wrapper 日志 <code>[twitter-cron] 跳过: twitter.json 生成于 3.9h 前</code>，18:20 仍跳 4.87h，19:20 才真采 5.87h）；</p>
-<p>  同轮其余三项全 OK。已改 6.5h，17:46:27 重测 PASS（4.3h / 300 条 / <code>0 0</code> / pid 8334 / page 1），</p>
-<p>  19:35:45 再测 PASS（0.2h / 102 条 / 同一 pid）。</p>
-<ul>
-<li><strong>该常量只对 X 侧成立，不能照搬到主采集</strong>：主采集节流是 6h（<code>llm-radar-collector.py:1898</code> <code>hours_since ＜ 6</code>），</li>
-</ul>
-<p>  6.5h 仅余 0.5h。<code>collector.log</code> 实测峰值：<code>01:40 距上次成功采集仅 6.0h，跳过</code> → <code>02:40</code> 才真采（≈7.0h）；</p>
-<p>  告警在 <code>:55</code> 采样，最紧一次采样 ≈ 6.25h。结论：主采集侧应取 7.5h（6h + 1 轮 + 槽位抖动），见</p>
-<p>  <code>collect-report-notify-v1.0-20261023.md</code> §3.1。同理，本脚本 docstring 第 12 行仍写 <code>＜ 2h</code>（改常量时未同步注释），</p>
-<p>  属待修的文字漂移，不影响判据。</p>
-<ul>
+<li>脚本：<code>~/.hermes/profiles/ops/scripts/llm-radar-twitter-login-verify.py</code>（<code>no_agent</code>，零 LLM）；记录：<code>cache/records/twitter-login-persistence.log</code>（gitignored，append-only）；<code>deliver=local</code> 只存档不发飞书。</li>
+<li><strong>调度实况（评审 2026-10-23 核对 ops <code>cron/jobs.json</code>）</strong>：该脚本目前只有两个 <strong>一次性</strong> job — <code>llm-radar-twitter-login-verify-1720</code>（<code>be460122844c</code>，<code>last_status=error</code>，已 disabled）与 <code>...-1920</code>（<code>9a5c61eca6db</code>，<code>last_status=ok</code>，已 disabled）。<strong>没有常驻周期 job</strong>，即「定时留档」实际只发生在人工安排的两个时点；要持续留档须另建 cron（调度属 <code>AGENTS.md</code> Ask First 面，本记录不动）。</li>
+<li>四项校验：数据（10 账号且每账号 &gt;0、<code>generated_at</code> 年龄）、<code>git origin/main...HEAD = 0 0</code>、调试 Chrome 主进程存活、CDP 有 page target。</li>
+<li><strong>年龄阈值 <code>FRESH_HOURS=6.5</code>，必须大于 5h 节流</strong>。X 侧是「每小时 :20 尝试 + <code>twitter.json</code> &lt; 5h 跳过」⇒ 正常年龄上限 ≈ 5h + 一轮耗时。2026-10-23 17:35:45 首次触发时阈值误写 2h，记录行是 <code>data: generated_at=2026-10-23T05:28:36Z age=4.1h … → NG</code>、<code>verdict: FAIL</code>（17:20 槽位在 3.9h 被正常节流跳过： wrapper 日志 <code>[twitter-cron] 跳过: twitter.json 生成于 3.9h 前</code>，18:20 仍跳 4.87h，19:20 才真采 5.87h）；同轮其余三项全 OK。已改 6.5h，17:46:27 重测 PASS（4.3h / 300 条 / <code>0 0</code> / pid 8334 / page 1）， 19:35:45 再测 PASS（0.2h / 102 条 / 同一 pid）。</li>
+<li><strong>该常量只对 X 侧成立，不能照搬到主采集</strong>：主采集节流是 6h（<code>llm-radar-collector.py:1898</code> <code>hours_since ＜ 6</code>）， 6.5h 仅余 0.5h。<code>collector.log</code> 实测峰值：<code>01:40 距上次成功采集仅 6.0h，跳过</code> → <code>02:40</code> 才真采（≈7.0h）；告警在 <code>:55</code> 采样，最紧一次采样 ≈ 6.25h。结论：主采集侧应取 7.5h（6h + 1 轮 + 槽位抖动），见 <code>collect-report-notify-v1.0-20261023.md</code> §3.1。同理，本脚本 docstring 第 12 行仍写 <code>＜ 2h</code>（改常量时未同步注释），属待修的文字漂移，不影响判据。</li>
 <li>槽位推算口令：<code>generated_at + 5h</code> 之后的<strong>首个 :20 才真采</strong>（例：13:28 生成 → 18:20 仍跳过(4.87h) → 19:20 采(5.87h)）。</li>
 </ul>
 <h2 id="7-观察项">7. 观察项</h2>
 <ul>
-<li><strong>O-1 节流与本修复的关系</strong>：X 侧 5h 节流不变（<code>:20</code> 每小时尝试、<code>twitter.json</code> &lt; 5h 跳过），所以「每小时都能看到采集」</li>
+<li><strong>O-1 节流与本修复的关系</strong>：X 侧 5h 节流不变（<code>:20</code> 每小时尝试、<code>twitter.json</code> &lt; 5h 跳过），所以「每小时都能看到采集」仍不成立，正常间隔 5–7h；判断回归不要用「今天只跑了一次」当证据，也不要给新鲜度校验设 ≤5h 的阈值（否则每一个被节流的整点都会被误判为失败）。</li>
+<li><strong>O-2 崩溃兜底</strong>：LaunchAgent KeepAlive 负责重拉；若 Chrome 连续崩溃退出（last exit code 非 0 且 runs 猛增）， <code>ThrottleInterval 30</code> 会限速，需人工看 <code>/tmp/twitter-chrome.log</code>。</li>
+<li><strong>O-3 登录态真实过期</strong>：cookie 到 2027 年才过期；若未来真登出，仍按老办法在有头窗口登一次（<code>lr chrome</code> 或 <code>open -na "Google Chrome" --args --remote-debugging-port=9222 --user-data-dir=$HOME/chrome-twitter-cdp https://x.com/login</code>），新实例会立即读到，不需要改代码。</li>
+<li><strong>O-4 chromedriver 版本随 Chrome 走（两处缓存，缺一即查）</strong>：Chrome 自动升级后需补同 major 的 driver。本机有两个独立 driver 缓存，分别服务两条采集链，<strong>只补一个会留下半瘫</strong>：</li>
 </ul>
-<p>  仍不成立，正常间隔 5–7h；判断回归不要用「今天只跑了一次」当证据，也不要给新鲜度校验设 ≤5h 的阈值</p>
-<p>  （否则每一个被节流的整点都会被误判为失败）。</p>
+<p>- X 侧 attach：<code>~/.cache/selenium/chromedriver/mac-arm64/</code>（2026-10-23 补 <code>156.0.8078.47</code>，11:26）；</p>
+<p>- 主采集（webdriver_manager）：<code>~/.wdm/drivers/chromedriver/mac-arm64/</code>（同日补 <code>156.0.8078.47</code>，19:12）。</p>
+<p>实证代价：2026-10-23 09:40–18:40，主采集每轮 <code>chromedriver 主版本 154 与本机 Chrome 156 不匹配</code> → <code>❌ Selenium 初始化失败</code> → <code>抓取完成，0/6 个源成功</code>，连续 11 轮，快照 <code>generated_at</code> 冻结 03:02→11:03→19:03。即「Chrome 升级 → driver 跟随」必须是巡检项（建议纳入 <code>llm-radar-collect-watch</code> 的触发条件，见该文档 §6 O-7）。</p>
 <ul>
-<li><strong>O-2 崩溃兜底</strong>：LaunchAgent KeepAlive 负责重拉；若 Chrome 连续崩溃退出（last exit code 非 0 且 runs 猛增），</li>
+<li><strong>O-5 常驻 CDP 的本地攻击面（安全）</strong>：修复把「只在采集窗口存在的调试 Chrome」变成 <strong>24/7 常驻 + 带真实登录态</strong>。已核 <code>lsof</code>：<code>127.0.0.1:9222 (LISTEN)</code> 仅回环，外网不可达；但<strong>本机任意进程</strong>（含任意脚本/包安装钩子）都能 attach CDP，用 <code>Network.getAllCookies</code> 取 x.com cookie、或直接代发操作 ⇒ X 账号接管面，暴露时长从「几分钟/小时」变成「全天」。现有 O-1~O-4 未覆盖此风险。可选缓解（需权衡采集窗口对齐成本）： (a) 专用 macOS 账号跑该 Chrome（跨账号 loopback 仍可达，但配合 pf/防火墙可收窄）； (b) 放弃 KeepAlive，改 <code>StartCalendarInterval</code> 在 <code>:15–:25</code> / <code>:35–:45</code> 两个窗口拉起（缩短暴露，但要改 cron attach 假设）； (c) 接受风险，但必须在交接文档与 <code>documents/README.md</code> 条目里显式写明「本机存在常驻调试端口 + 有效登录态」。本次评审只要求 (c) 落地（已在 §8 与附录 A 标注），(a)/(b) 属需用户决策项。</li>
+<li><strong>O-6 窗口可见性/遮挡是一条独立的空采路径</strong>：<code>cache/logs/twitter-collector/twitter.log</code> 中有一轮失败原因是 <code>页面处于 hidden (窗口被最小化/隐藏) ⇒ 首屏不渲染, 采集必然为空</code>（与 keychain 无关）。plist 用 <code>--window-position=-1900,-297</code> 依赖副屏存在；副屏拔掉/排列变化后整窗可能移出可视区或被判定 hidden。现有校验只数 <code>page target</code>，不读页面可见性/当前 URL ⇒ 这类回归不会被提前发现。建议给 verify 脚本加两条只读判据：CDP <code>Runtime.evaluate</code> 取 <code>document.visibilityState === 'visible'</code>，且 <code>location.href</code> 不含 <code>/login</code>（两行代码，不引入写操作）。</li>
+<li><strong>O-7 定义未入库（可复现性）</strong>：plist（<code>~/Library/LaunchAgents/…</code>）与安装脚本（<code>cache/</code>，gitignored）都不在 repo，重建只能靠本文文字。已把 plist 全文附在 §附录 A；安装脚本建议同样贴入本记录或 <code>documents/ops/</code>（无凭据，可入库）。</li>
 </ul>
-<p>  <code>ThrottleInterval 30</code> 会限速，需人工看 <code>/tmp/twitter-chrome.log</code>。</p>
-<ul>
-<li><strong>O-3 登录态真实过期</strong>：cookie 到 2027 年才过期；若未来真登出，仍按老办法在有头窗口登一次（<code>lr chrome</code> 或</li>
-</ul>
-<p>  <code>open -na "Google Chrome" --args --remote-debugging-port=9222 --user-data-dir=$HOME/chrome-twitter-cdp https://x.com/login</code>），</p>
-<p>  新实例会立即读到，不需要改代码。</p>
-<ul>
-<li><strong>O-4 chromedriver 版本随 Chrome 走（两处缓存，缺一即查）</strong>：Chrome 自动升级后需补同 major 的 driver。</li>
-</ul>
-<p>  本机有两个独立 driver 缓存，分别服务两条采集链，<strong>只补一个会留下半瘫</strong>：</p>
-<p>  - X 侧 attach：<code>~/.cache/selenium/chromedriver/mac-arm64/</code>（2026-10-23 补 <code>156.0.8078.47</code>，11:26）；</p>
-<p>  - 主采集（webdriver_manager）：<code>~/.wdm/drivers/chromedriver/mac-arm64/</code>（同日补 <code>156.0.8078.47</code>，19:12）。</p>
-<p>  实证代价：2026-10-23 09:40–18:40，主采集每轮 <code>chromedriver 主版本 154 与本机 Chrome 156 不匹配</code> →</p>
-<p>  <code>❌ Selenium 初始化失败</code> → <code>抓取完成，0/6 个源成功</code>，连续 11 轮，快照 <code>generated_at</code> 冻结 03:02→11:03→19:03。</p>
-<p>  即「Chrome 升级 → driver 跟随」必须是巡检项（建议纳入 <code>llm-radar-collect-watch</code> 的触发条件，见该文档 §6 O-7）。</p>
-<ul>
-<li><strong>O-5 常驻 CDP 的本地攻击面（安全）</strong>：修复把「只在采集窗口存在的调试 Chrome」变成 <strong>24/7 常驻 + 带真实登录态</strong>。</li>
-</ul>
-<p>  已核 <code>lsof</code>：<code>127.0.0.1:9222 (LISTEN)</code> 仅回环，外网不可达；但<strong>本机任意进程</strong>（含任意脚本/包安装钩子）都能 attach</p>
-<p>  CDP，用 <code>Network.getAllCookies</code> 取 x.com cookie、或直接代发操作 ⇒ X 账号接管面，暴露时长从「几分钟/小时」变成「全天」。</p>
-<p>  现有 O-1~O-4 未覆盖此风险。可选缓解（需权衡采集窗口对齐成本）：</p>
-<p>  (a) 专用 macOS 账号跑该 Chrome（跨账号 loopback 仍可达，但配合 pf/防火墙可收窄）；</p>
-<p>  (b) 放弃 KeepAlive，改 <code>StartCalendarInterval</code> 在 <code>:15–:25</code> / <code>:35–:45</code> 两个窗口拉起（缩短暴露，但要改 cron attach 假设）；</p>
-<p>  (c) 接受风险，但必须在交接文档与 <code>documents/README.md</code> 条目里显式写明「本机存在常驻调试端口 + 有效登录态」。</p>
-<p>  本次评审只要求 (c) 落地（已在 §8 与附录 A 标注），(a)/(b) 属需用户决策项。</p>
-<ul>
-<li><strong>O-6 窗口可见性/遮挡是一条独立的空采路径</strong>：<code>cache/logs/twitter-collector/twitter.log</code> 中有一轮失败原因是</li>
-</ul>
-<p>  <code>页面处于 hidden (窗口被最小化/隐藏) ⇒ 首屏不渲染, 采集必然为空</code>（与 keychain 无关）。plist 用</p>
-<p>  <code>--window-position=-1900,-297</code> 依赖副屏存在；副屏拔掉/排列变化后整窗可能移出可视区或被判定 hidden。</p>
-<p>  现有校验只数 <code>page target</code>，不读页面可见性/当前 URL ⇒ 这类回归不会被提前发现。</p>
-<p>  建议给 verify 脚本加两条只读判据：CDP <code>Runtime.evaluate</code> 取 <code>document.visibilityState === 'visible'</code>，且</p>
-<p>  <code>location.href</code> 不含 <code>/login</code>（两行代码，不引入写操作）。</p>
-<ul>
-<li><strong>O-7 定义未入库（可复现性）</strong>：plist（<code>~/Library/LaunchAgents/…</code>）与安装脚本（<code>cache/</code>，gitignored）都不在 repo，</li>
-</ul>
-<p>  重建只能靠本文文字。已把 plist 全文附在 §附录 A；安装脚本建议同样贴入本记录或 <code>documents/ops/</code>（无凭据，可入库）。</p>
 <h2 id="8-变更清单">8. 变更清单</h2>
 <table><thead><tr>
 <th>变更</th>
@@ -779,9 +694,7 @@ python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['generate
 <td>—</td>
 </tr>
 </tbody></table>
-<p><strong>安全影响（必须随记录交接）</strong>：本次修复的代价是 <code>127.0.0.1:9222</code> 上的调试 Chrome <strong>全天常驻且带有效 X 登录态</strong>，</p>
-<p>本机任意进程可 attach 并读写该会话（详见 O-5）。旧形态只在采集窗口内暴露。这是有意接受的运维取舍，</p>
-<p>不是遗漏；若后续要收窄，按 O-5 的 (a)/(b) 方案另开变更。</p>
+<p><strong>安全影响（必须随记录交接）</strong>：本次修复的代价是 <code>127.0.0.1:9222</code> 上的调试 Chrome <strong>全天常驻且带有效 X 登录态</strong>，本机任意进程可 attach 并读写该会话（详见 O-5）。旧形态只在采集窗口内暴露。这是有意接受的运维取舍，不是遗漏；若后续要收窄，按 O-5 的 (a)/(b) 方案另开变更。</p>
 <hr>
 <h2 id="附录-a-launchagent-定义-全文-可直接还原">附录 A：LaunchAgent 定义（全文，可直接还原）</h2>
 <pre><code class="language-xml">＜?xml version="1.0" encoding="UTF-8"?＞
@@ -815,10 +728,7 @@ python3 -c "import json;d=json.load(open('data/twitter.json'));print(d['generate
     ＜string＞/tmp/twitter-chrome.log＜/string＞
 ＜/dict＞
 ＜/plist＞</code></pre>
-<p>还原步骤：<code>cp</code> 到 <code>~/Library/LaunchAgents/</code> → <code>launchctl bootout gui/$(id -u)/com.jaden.llm-radar-twitter-chrome</code></p>
-<p>（未加载则跳过）→ <code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code></p>
-<p>→ 按 §6 第 1/3 项验收。注意 <code>/tmp/twitter-chrome.log</code> 为可预测路径且当前为 <code>644</code>（无凭据内容，</p>
-<p>已核 <code>auth_token|ct0|Cookie:</code> 命中 0），仅作诊断用，勿指望其保密。</p></div>
+<p>还原步骤：<code>cp</code> 到 <code>~/Library/LaunchAgents/</code> → <code>launchctl bootout gui/$(id -u)/com.jaden.llm-radar-twitter-chrome</code> （未加载则跳过）→ <code>launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code> → 按 §6 第 1/3 项验收。注意 <code>/tmp/twitter-chrome.log</code> 为可预测路径且当前为 <code>644</code>（无凭据内容，已核 <code>auth_token|ct0|Cookie:</code> 命中 0），仅作诊断用，勿指望其保密。</p></div>
   </div>
 </div>
 <script>

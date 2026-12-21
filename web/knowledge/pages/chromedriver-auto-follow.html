@@ -2,7 +2,7 @@
 <!-- hm-docs-src-sha256: b1f02cda26d18f5ba7b381b500fa7ddd14fd3fd5494c147fc11cb6f45bee5bb6 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.16+tpl149e036c">
+<meta name="generator" content="html-gen v3.17+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>chromedriver 跟随 Chrome</title>
@@ -524,23 +524,15 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 </ul>
 <h2 id="1-两个问题-都已在-2026-10-26-修复">1. 两个问题（都已在 2026-10-26 修复）</h2>
 <h3 id="1-1-假告警-feishu-报-chromedriver-154-与本机-chrome-155-不匹配">1.1 假告警：Feishu 报「chromedriver 154 与本机 Chrome 155 不匹配」</h3>
-<p>真实状态是 <strong>Chrome 156.0.8078.47 + driver 156</strong>（<code>chromedriver-manager check --json</code> ⇒</p>
-<p><code>verdict: compatible</code>）。告警里的 154/155 来自 <strong>2026-10-21 17:40 的历史日志行</strong>。根因三条叠加：</p>
+<p>真实状态是 <strong>Chrome 156.0.8078.47 + driver 156</strong>（<code>chromedriver-manager check --json</code> ⇒ <code>verdict: compatible</code>）。告警里的 154/155 来自 <strong>2026-10-21 17:40 的历史日志行</strong>。根因三条叠加：</p>
 <ul>
-<li><code>llm-radar-collect-report.py::health_facts()</code> 用 <code>tail_lines(1200)</code> <strong>正序</strong>扫、命中即 <code>break</code></li>
-</ul>
-<p>   ⇒ 报的是窗口内<strong>最老</strong>一条，不是当前状态；</p>
-<ul>
+<li><code>llm-radar-collect-report.py::health_facts()</code> 用 <code>tail_lines(1200)</code> <strong>正序</strong>扫、命中即 <code>break</code> ⇒ 报的是窗口内<strong>最老</strong>一条，不是当前状态；</li>
 <li>窗口 1200 行 ≈ 5 天（<code>collector.log</code> 25k 行 / 1.4MB，无轮转）⇒ 问题修好后仍持续复报；</li>
 <li>判据来源错：用日志正则猜版本，而不是问权威工具。</li>
 </ul>
-<p>修法：<code>driver_facts()</code> 改以 <code>chromedriver-manager check --json</code> 为准（<code>compatible</code> ⇒ 不报，</p>
-<p>否则报 <code>driver X ≠ Chrome Y（chromedriver-manager 判定）</code>）；回退分支改为<strong>倒序取最新</strong>且只认</p>
-<p><strong>最近 24h</strong> 的命中，文案由「起持续告警」改为「最近一次 MM-DD HH:MM」；告警指纹加入</p>
-<p><code>v</code>（<code>ok:chrome:driver</code>）字段，状态变化即重报。</p>
+<p>修法：<code>driver_facts()</code> 改以 <code>chromedriver-manager check --json</code> 为准（<code>compatible</code> ⇒ 不报，否则报 <code>driver X ≠ Chrome Y（chromedriver-manager 判定）</code>）；回退分支改为<strong>倒序取最新</strong>且只认 <strong>最近 24h</strong> 的命中，文案由「起持续告警」改为「最近一次 MM-DD HH:MM」；告警指纹加入 <code>v</code>（<code>ok:chrome:driver</code>）字段，状态变化即重报。</p>
 <h3 id="1-2-chrome-自动升级打穿采集-10-23-实测-6-源全降级-12-连败">1.2 Chrome 自动升级打穿采集（10-23 实测：6 源全降级 12 连败）</h3>
-<p><code>~/.wdm</code> / <code>~/.cache/selenium</code> 里的驱动按<strong>版本目录</strong>存放，Chrome 一升级就找不到匹配版本，</p>
-<p>采集器 <code>_resolve_chromedriver</code> 只能退回旧驱动（日志 <code>主版本 154 与本机 Chrome 156 不匹配</code>）。</p>
+<p><code>~/.wdm</code> / <code>~/.cache/selenium</code> 里的驱动按<strong>版本目录</strong>存放，Chrome 一升级就找不到匹配版本，采集器 <code>_resolve_chromedriver</code> 只能退回旧驱动（日志 <code>主版本 154 与本机 Chrome 156 不匹配</code>）。</p>
 <h2 id="2-方案-三层-互相兜底">2. 方案（三层，互相兜底）</h2>
 <pre><code class="language-">① 稳定指针  ~/Library/Application Support/llm-radar/chromedriver/chromedriver
             （不带版本 → 已用 `chromedriver-manager add --path` 注册; manager 的 upgrade 会写它）
@@ -555,10 +547,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <p>设计与实现要点：</p>
 <ul>
 <li><strong>非交互</strong>：一律 <code>upgrade --all --json</code>（不加 <code>--json</code> 时 manager 会 <code>input()</code> 等选择，cron 会挂住）。</li>
-<li><strong>采集侧只认稳定路径</strong>：manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容即成立，</li>
-</ul>
-<p>  所以守卫用 <code>stable_compatible</code> 判定「采集是否真的可用」（稳定路径旧了 ⇒ 必须 upgrade）。</p>
-<ul>
+<li><strong>采集侧只认稳定路径</strong>：manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容即成立，所以守卫用 <code>stable_compatible</code> 判定「采集是否真的可用」（稳定路径旧了 ⇒ 必须 upgrade）。</li>
 <li><strong>不自己下载驱动</strong>：下载/校验/iCloud 归档全部交给 manager，本仓不引入第二套真源。</li>
 <li><strong>失败仍可采集</strong>：注入失败只是回退到原扫描逻辑，不会阻断采集；海外源不就绪按「跳过」处理。</li>
 </ul>
@@ -609,35 +598,17 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>打印 <code>[run] chromedriver 未就绪 ⇒ 尝试自动跟随（ensure）</code>，采集照常继续（不阻断）</td>
 </tr>
 </tbody></table>
-<p>测试：<code>tests/test_chromedriver_bootstrap.py</code>（13 例：ready 判定 / usable_path / ensure noop·upgrade·download /</p>
-<p>watch 静默·去重·恢复 / CLI 退出码）+ 既有套件 ⇒ 全量 <strong>343 passed, 2 deselected</strong>。</p>
+<p>测试：<code>tests/test_chromedriver_bootstrap.py</code>（13 例：ready 判定 / usable_path / ensure noop·upgrade·download / watch 静默·去重·恢复 / CLI 退出码）+ 既有套件 ⇒ 全量 <strong>343 passed, 2 deselected</strong>。</p>
 <h2 id="4-运行时契约">4. 运行时契约</h2>
 <ul>
 <li>状态文件：<code>cache/records/chromedriver-guard.json</code>（<code>ts / ok / action / sig / since / summary / detail</code>）。</li>
-<li>退出码：<strong><code>--watch</code> 恒 0</strong>（Q-4：harness 对 rc≠0 另发引擎级通知，会与正文去重叠加成重复告警）；</li>
-</ul>
-<p>  其余子命令供本地/采集侧消费：<code>--print-path</code> / <code>--check</code> / <code>--ensure</code> 就绪 0、不就绪 1（<code>--check</code> 的 rc</p>
-<p>  是「采集是否真的可用」，不是 manager 的全局 verdict）。</p>
-<ul>
-<li>通知纪律：<code>sig</code> = <code>ready + verdict + chrome + good + action</code>（<strong>不含 ready 会漏掉本设计的核心场景</strong>：</li>
-</ul>
-<p>  manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容，稳定路径被覆盖成旧版时 <code>verdict/chrome/good</code></p>
-<p>  全不变 ⇒ 消息被去重吞掉）；同一 <code>sig</code> 不重复发；<strong>真升级是事件，每次都发</strong>（不去重）；</p>
-<p>  失败持续期间只发第一条；恢复正常发一条 <code>✅ 已恢复</code>（带故障起点 <code>since</code>）。</p>
-<ul>
-<li>跨入口互斥：守卫 <code>:05</code> / 主采集 <code>:40</code> / X 采集 <code>:20</code> 都会调 <code>ensure()</code>，manager 的 upgrade 是</li>
-</ul>
-<p>  <code>shutil.copy2</code> 覆盖同一稳定路径（非原子）⇒ <code>ensure()</code> 用 <code>cache/records/.chromedriver-guard.lock</code></p>
-<p>  的 <code>flock</code> 串行化；拿不到锁的入口立即返回 <code>busy</code>（不排队，采集绝不阻塞）。</p>
-<ul>
+<li>退出码：<strong><code>--watch</code> 恒 0</strong>（Q-4：harness 对 rc≠0 另发引擎级通知，会与正文去重叠加成重复告警）；其余子命令供本地/采集侧消费：<code>--print-path</code> / <code>--check</code> / <code>--ensure</code> 就绪 0、不就绪 1（<code>--check</code> 的 rc 是「采集是否真的可用」，不是 manager 的全局 verdict）。</li>
+<li>通知纪律：<code>sig</code> = <code>ready + verdict + chrome + good + action</code>（<strong>不含 ready 会漏掉本设计的核心场景</strong>： manager 的 <code>verdict=compatible</code> 只要任一注册路径兼容，稳定路径被覆盖成旧版时 <code>verdict/chrome/good</code> 全不变 ⇒ 消息被去重吞掉）；同一 <code>sig</code> 不重复发；<strong>真升级是事件，每次都发</strong>（不去重）；失败持续期间只发第一条；恢复正常发一条 <code>✅ 已恢复</code>（带故障起点 <code>since</code>）。</li>
+<li>跨入口互斥：守卫 <code>:05</code> / 主采集 <code>:40</code> / X 采集 <code>:20</code> 都会调 <code>ensure()</code>，manager 的 upgrade 是 <code>shutil.copy2</code> 覆盖同一稳定路径（非原子）⇒ <code>ensure()</code> 用 <code>cache/records/.chromedriver-guard.lock</code> 的 <code>flock</code> 串行化；拿不到锁的入口立即返回 <code>busy</code>（不排队，采集绝不阻塞）。</li>
 <li>手工排查：</li>
 </ul>
-<p>  <code>`</code>bash</p>
-<p>  python3 scripts/chromedriver_bootstrap.py --check          # 当前判定（含 stable_compatible）; rc=0 才算「采集可用」</p>
-<p>  python3 scripts/chromedriver_bootstrap.py --print-path     # 采集器会用的路径</p>
-<p>  python3 scripts/chromedriver_bootstrap.py --ensure         # 立即跟随（幂等）</p>
-<p>  chromedriver-manager check --json                          # 权威真源</p>
-<p>  <code>`</code></p>
+<p><code>`</code>bash python3 scripts/chromedriver_bootstrap.py --check          # 当前判定（含 stable_compatible）; rc=0 才算「采集可用」 python3 scripts/chromedriver_bootstrap.py --print-path     # 采集器会用的路径 python3 scripts/chromedriver_bootstrap.py --ensure         # 立即跟随（幂等） chromedriver-manager check --json                          # 权威真源</p>
+<p><code>`</code></p>
 <h2 id="4-1-review-修正-2026-10-26-安全评审-v1-1">4.1 review 修正（2026-10-26 安全评审，v1.1）</h2>
 <table><thead><tr>
 <th>项</th>
@@ -680,24 +651,12 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>同步删除</td>
 </tr>
 </tbody></table>
-<p>测试：<code>tests/test_chromedriver_bootstrap.py</code> <strong>20 例</strong>（原 13 + 复核 7：指纹两形态 / 事件不去重 /</p>
-<p><code>since</code> 保留 / <code>stable_unmanaged</code> / 永久失败不重试 / 锁 / <code>--check</code> rc）、</p>
-<p><code>tests/test_env_parsing.py</code> <strong>19 例</strong>；变异 7 组（<code>_ready</code>→verdict、裸 <code>upgrade</code>、指纹退回三项、</p>
-<p><code>--check</code> rc 用 verdict、<code>rc=3</code> 当失败、去锁、去 upgraded 事件分支）<strong>全部变红</strong>。</p>
+<p>测试：<code>tests/test_chromedriver_bootstrap.py</code> <strong>20 例</strong>（原 13 + 复核 7：指纹两形态 / 事件不去重 / <code>since</code> 保留 / <code>stable_unmanaged</code> / 永久失败不重试 / 锁 / <code>--check</code> rc）、 <code>tests/test_env_parsing.py</code> <strong>19 例</strong>；变异 7 组（<code>_ready</code>→verdict、裸 <code>upgrade</code>、指纹退回三项、 <code>--check</code> rc 用 verdict、<code>rc=3</code> 当失败、去锁、去 upgraded 事件分支）<strong>全部变红</strong>。</p>
 <h3 id="已知未闭合-下一批-不在本批范围">已知未闭合（下一批，不在本批范围）</h3>
 <ul>
-<li><strong>告警侧回退分支零测试钉子</strong>：<code>llm-radar-collect-report.py::driver_facts()</code> 在 ops profile 下</li>
-</ul>
-<p>   （不入本仓 git），<code>tests/</code> 无任何引用 ⇒ 回退分支改回「正序扫」不会变红（变异实测绿）。</p>
-<ul>
-<li><strong><code>ensure()</code> 最坏耗时 ~16.5 分钟</strong>（check 90 + download 300×2 + upgrade 300）发生在采集<strong>之前</strong>，</li>
-</ul>
-<p>   若与下一槽位重叠会推迟一轮采集；建议对采集前置守卫用 <code>--ensure</code> 的短超时变体。</p>
-<ul>
-<li><strong>X 采集不看版本</strong>：<code>_resolve_chromedriver()</code> 命中 <code>TWITTER_CHROMEDRIVER</code> 即返回（不做主版本校验），</li>
-</ul>
-<p>   把版本正确性完全托付给 manager；主采集仍会 <code>--version</code> 复核。</p>
-<ul>
+<li><strong>告警侧回退分支零测试钉子</strong>：<code>llm-radar-collect-report.py::driver_facts()</code> 在 ops profile 下（不入本仓 git），<code>tests/</code> 无任何引用 ⇒ 回退分支改回「正序扫」不会变红（变异实测绿）。</li>
+<li><strong><code>ensure()</code> 最坏耗时 ~16.5 分钟</strong>（check 90 + download 300×2 + upgrade 300）发生在采集<strong>之前</strong>，若与下一槽位重叠会推迟一轮采集；建议对采集前置守卫用 <code>--ensure</code> 的短超时变体。</li>
+<li><strong>X 采集不看版本</strong>：<code>_resolve_chromedriver()</code> 命中 <code>TWITTER_CHROMEDRIVER</code> 即返回（不做主版本校验），把版本正确性完全托付给 manager；主采集仍会 <code>--version</code> 复核。</li>
 <li><strong>日志轮转未做</strong>：<code>collector.log</code> 25k 行无切割（告警已改权威源，故不再复报）。</li>
 </ul>
 <h2 id="4-2-未闭合项闭环-2026-10-26-第二批-v1-2">4.2 未闭合项闭环（2026-10-26 第二批，v1.2）</h2>
@@ -754,45 +713,26 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
 <td>新增 <code>--resolve --deadline N</code>：<strong>单次调用</strong>即完成「就绪判定 → 按预算跟随 → 输出路径」，两处入口改为单次 <code>--resolve --deadline 60</code>；实测就绪态 0.89s</td>
 </tr>
 </tbody></table>
-<p><strong>预算口径（按实现）</strong>：采集前置守卫端到端 ≤ ~60s（单次 <code>--resolve</code>，就绪态 ~0.9s）；</p>
-<p>每小时守卫 <code>:05</code> <strong>不带预算</strong>（它不在采集路径上，最坏仍可达 ~990s），三入口并发由 <code>flock</code> 兜住</p>
-<p>（拿不到锁立即 <code>busy</code>）。文档此前「三入口同用 60s」的说法不成立，已改。</p>
+<p><strong>预算口径（按实现）</strong>：采集前置守卫端到端 ≤ ~60s（单次 <code>--resolve</code>，就绪态 ~0.9s）；每小时守卫 <code>:05</code> <strong>不带预算</strong>（它不在采集路径上，最坏仍可达 ~990s），三入口并发由 <code>flock</code> 兜住（拿不到锁立即 <code>busy</code>）。文档此前「三入口同用 60s」的说法不成立，已改。</p>
 <h2 id="4-4-运维卫生-2026-10-26-v1-4-日志轮转-代理可见性">4.4 运维卫生（2026-10-26 v1.4：日志轮转 + 代理可见性）</h2>
 <h3 id="4-4-1-日志轮转-copytruncate">4.4.1 日志轮转（copytruncate）</h3>
 <ul>
-<li><code>scripts/rotate-logs.sh</code>：<code>cp -p</code> 出档 → <code>: ＞</code> 原地清零 → gzip → 保留最近 <code>--keep 7</code> 份；</li>
-</ul>
-<p>  触发 = <code>≥5MB</code> <strong>或</strong> 当天未轮转过（cron 每天 06:10 ⇒ 等价按日归档，保证「最近 N 天」语义可靠）。</p>
-<ul>
-<li><strong>不 rename 的理由</strong>：写入方每轮重新 <code>open(＞＞)</code>，但长跑进程（tail/grep 巡检、采集器继承的 stdout）可能仍持 fd</li>
-</ul>
-<p>  ⇒ rename 后新行写进旧 inode，表现为「日志突然不再增长」。copytruncate 保持路径与 inode 不变（实测 inode 前后一致）。</p>
-<ul>
+<li><code>scripts/rotate-logs.sh</code>：<code>cp -p</code> 出档 → <code>: ＞</code> 原地清零 → gzip → 保留最近 <code>--keep 7</code> 份；触发 = <code>≥5MB</code> <strong>或</strong> 当天未轮转过（cron 每天 06:10 ⇒ 等价按日归档，保证「最近 N 天」语义可靠）。</li>
+<li><strong>不 rename 的理由</strong>：写入方每轮重新 <code>open(＞＞)</code>，但长跑进程（tail/grep 巡检、采集器继承的 stdout）可能仍持 fd ⇒ rename 后新行写进旧 inode，表现为「日志突然不再增长」。copytruncate 保持路径与 inode 不变（实测 inode 前后一致）。</li>
 <li>覆盖目录：<code>cache/logs/<em>/</em>.log</code> + <code>~/Library/Logs/llm-radar/*.log</code>；空文件跳过；同秒多次轮转自动加序号避免覆盖。</li>
 <li>cron：<code>llm-radar-rotate-logs</code>（<code>5a712b85b874</code>，<code>10 6 <em> </em> *</code>，<code>no_agent</code>，<code>deliver=local</code> —— 轮转不该发消息）。</li>
-<li>首次实跑（2026-10-26 12:20）：collector.log 1.46MB / twitter.log 785KB / mcp-server.log 159B 三档归档，</li>
-</ul>
-<p>  gz 合计 ~103KB，活文件归零。</p>
-<ul>
+<li>首次实跑（2026-10-26 12:20）：collector.log 1.46MB / twitter.log 785KB / mcp-server.log 159B 三档归档， gz 合计 ~103KB，活文件归零。</li>
 <li>钉子：<code>tests/test_rotate_logs.py</code> 6 例（inode 不变 / 同日再跑无动作 / 超阈值同日仍轮转 / 保留 N 份 / dry-run 不落地 / 空文件跳过）。</li>
 </ul>
 <h3 id="4-4-2-代理状态可见性-sec-2-lr-sec-024-缓解">4.4.2 代理状态可见性（SEC-2 / LR-SEC-024 缓解）</h3>
 <ul>
-<li>事实：<code>/Applications/FlClash.app</code> 带 <code>com.apple.quarantine</code>、<code>Signature=adhoc</code>、<code>spctl</code> 判 <code>rejected</code></li>
-</ul>
-<p>  ⇒ Gatekeeper 首次打开需人工点「仍要打开」。本机已放行，但<strong>升级/重装后</strong>首次拉起会卡弹窗：</p>
-<p>  <code>open</code> 返回 0、app 未启动、7890 不通 ⇒ 采集按设计<strong>静默跳过</strong>（跳过 ≠ 异常）。</p>
-<ul>
+<li>事实：<code>/Applications/FlClash.app</code> 带 <code>com.apple.quarantine</code>、<code>Signature=adhoc</code>、<code>spctl</code> 判 <code>rejected</code> ⇒ Gatekeeper 首次打开需人工点「仍要打开」。本机已放行，但<strong>升级/重装后</strong>首次拉起会卡弹窗： <code>open</code> 返回 0、app 未启动、7890 不通 ⇒ 采集按设计<strong>静默跳过</strong>（跳过 ≠ 异常）。</li>
 <li>处置（不改启动策略，只加可见性）：</li>
 </ul>
-<p>  1. <code>llm-radar-collect-report.py::proxy_state()</code> 三态：<code>未运行（按需启动）</code> /</p>
-<p>     <code>运行中・7890 可用</code> / <code>在运行但 7890 不可达（疑似待确认 Gatekeeper 授权）</code>；</p>
-<p>  2. <strong>日报</strong>固定多一行 <code>- 代理：…</code>（正常态不打扰，每天本来一条）；</p>
-<p>  3. <strong>告警</strong>：只有第三态才插到根因首位（<code>代理异常：…</code>），否则不出现；</p>
-<p>  4. 写进 SOP（见 §4.4.3），30 天后按出现次数决定是否把该态升级为独立告警</p>
-<p>     —— 已落地为一次性 cron <code>llm-radar-sec2-review</code>（<code>2026-11-25 09:00</code>，<code>no_agent</code>，飞书）：</p>
-<p>     扫近 30 天日报/告警输出里的命中次数，≥2 ⇒ 输出「建议升级」，0–1 ⇒ 「维持现状」。</p>
-<p>     钉子：<code>tests/test_sec2_review.py</code> 3 例（窗口过滤 / 无日期档忽略 / 阈值判定）。</p>
+<p>1. <code>llm-radar-collect-report.py::proxy_state()</code> 三态：<code>未运行（按需启动）</code> / <code>运行中・7890 可用</code> / <code>在运行但 7890 不可达（疑似待确认 Gatekeeper 授权）</code>；</p>
+<p>2. <strong>日报</strong>固定多一行 <code>- 代理：…</code>（正常态不打扰，每天本来一条）；</p>
+<p>3. <strong>告警</strong>：只有第三态才插到根因首位（<code>代理异常：…</code>），否则不出现；</p>
+<p>4. 写进 SOP（见 §4.4.3），30 天后按出现次数决定是否把该态升级为独立告警—— 已落地为一次性 cron <code>llm-radar-sec2-review</code>（<code>2026-11-25 09:00</code>，<code>no_agent</code>，飞书）：扫近 30 天日报/告警输出里的命中次数，≥2 ⇒ 输出「建议升级」，0–1 ⇒ 「维持现状」。钉子：<code>tests/test_sec2_review.py</code> 3 例（窗口过滤 / 无日期档忽略 / 阈值判定）。</p>
 <ul>
 <li>钉子：<code>tests/test_report_driver_facts.py</code> 新增 3 例（三态枚举 / 日报含行 / 告警根因首位）。</li>
 </ul>
@@ -803,32 +743,15 @@ python3 scripts/flclash_proxy.py ensure --port 7890   # 确认 helper 判 ok</co
 <p>之后无需人工干预：cron 需要代理时会自己 <code>open -g -a FlClash</code> 并在采集后释放。</p>
 <h3 id="4-4-4-日志位置迁移-关闭-lr-sec-021">4.4.4 日志位置迁移（关闭 LR-SEC-021）</h3>
 <ul>
-<li><code>twitter-chrome.log</code> 从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）迁到 <code>~/Library/Logs/llm-radar/</code>（目录 700）；</li>
+<li><code>twitter-chrome.log</code> 从 <code>/tmp/twitter-chrome.log</code>（可预测路径 + 644）迁到 <code>~/Library/Logs/llm-radar/</code>（目录 700）；已迁移历史内容，并在 <code>/tmp</code> 留软链兜住旧配置。</li>
+<li>三处已改：LaunchAgent plist 的 <code>StandardOutPath</code>/<code>StandardErrorPath</code>、<code>scripts/twitter-collector-cron.sh</code> 的 <code>TWITTER_CHROME_LOG</code> 默认值（并 <code>mkdir -p</code>）、<code>cache/install-twitter-chrome-agent.sh</code>（<code>LOG_DIR</code> + 提示路径）。</li>
+<li>⚠️ plist 变更需重载才生效：<code>launchctl</code> 在网关会话被硬门禁拦截 ⇒ 需在 <strong>Terminal.app</strong> 里执行 <code>bash cache/install-twitter-chrome-agent.sh</code>（或 <code>launchctl bootout gui/$(id -u)/com.jaden.llm-radar-twitter-chrome &amp;&amp; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code>）。未重载期间 Chrome 的 stdout fd 仍指向旧 inode（只是日志缺失，不影响采集）。</li>
 </ul>
-<p>  已迁移历史内容，并在 <code>/tmp</code> 留软链兜住旧配置。</p>
-<ul>
-<li>三处已改：LaunchAgent plist 的 <code>StandardOutPath</code>/<code>StandardErrorPath</code>、<code>scripts/twitter-collector-cron.sh</code> 的</li>
-</ul>
-<p>  <code>TWITTER_CHROME_LOG</code> 默认值（并 <code>mkdir -p</code>）、<code>cache/install-twitter-chrome-agent.sh</code>（<code>LOG_DIR</code> + 提示路径）。</p>
-<ul>
-<li>⚠️ plist 变更需重载才生效：<code>launchctl</code> 在网关会话被硬门禁拦截 ⇒ 需在 <strong>Terminal.app</strong> 里执行</li>
-</ul>
-<p>  <code>bash cache/install-twitter-chrome-agent.sh</code>（或 <code>launchctl bootout gui/$(id -u)/com.jaden.llm-radar-twitter-chrome &amp;&amp; launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.jaden.llm-radar-twitter-chrome.plist</code>）。</p>
-<p>  未重载期间 Chrome 的 stdout fd 仍指向旧 inode（只是日志缺失，不影响采集）。</p>
 <h2 id="5-已知边界">5. 已知边界</h2>
 <ul>
-<li><strong>采集进行中 Chrome 升级</strong>：本次覆盖的是「采集开始前」与「每小时兜底」；会话中途升级仍会失败一轮，</li>
-</ul>
-<p>   下一轮自动恢复（不做「中途重试」以免污染半轮数据）。</p>
-<ul>
-<li><strong>iCloud 无匹配版且网络不可用</strong>：守卫会连发 1 条失败消息后静默（指纹去重），并在下一小时重试；</li>
-</ul>
-<p>   机器长期离线时以「采集跳过/降级」表达，不额外告警。</p>
-<ul>
-<li><strong>X 采集的 Selenium Manager 路径</strong>：<code>TWITTER_CHROMEDRIVER</code> 已注入，但若手工直跑</li>
-</ul>
-<p>   <code>python3 scripts/twitter-collector.py --attach</code>（绕过 wrapper）则走原扫描逻辑（可自行 export）。</p>
-<ul>
+<li><strong>采集进行中 Chrome 升级</strong>：本次覆盖的是「采集开始前」与「每小时兜底」；会话中途升级仍会失败一轮，下一轮自动恢复（不做「中途重试」以免污染半轮数据）。</li>
+<li><strong>iCloud 无匹配版且网络不可用</strong>：守卫会连发 1 条失败消息后静默（指纹去重），并在下一小时重试；机器长期离线时以「采集跳过/降级」表达，不额外告警。</li>
+<li><strong>X 采集的 Selenium Manager 路径</strong>：<code>TWITTER_CHROMEDRIVER</code> 已注入，但若手工直跑 <code>python3 scripts/twitter-collector.py --attach</code>（绕过 wrapper）则走原扫描逻辑（可自行 export）。</li>
 <li><strong>日志轮转未做</strong>（P4 待办）：本次只把告警判据从日志改成 manager，<code>collector.log</code> 仍无切割。</li>
 </ul></div>
   </div>
