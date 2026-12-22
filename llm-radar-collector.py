@@ -107,7 +107,7 @@ def _cfg_get(key, default):
 
 
 def _cfg_num(key, default, gt=None):
-    """数值型配置的安全读取（非法值回退默认，与 _env_* 同口径）。"""
+    """数值型配置的安全读取（非法值回退默认，与 `_env_*` 同口径）。"""
     try:
         n = float(_cfg_get(key, default))
     except (TypeError, ValueError):
@@ -115,6 +115,22 @@ def _cfg_num(key, default, gt=None):
     if gt is not None and n <= gt:
         return default
     return n
+
+
+# 本地代理端口（Mac FlClash / 云主机 mihomo 同为 7890；CL037）。
+# Linux 无系统代理 ⇒ Chrome 不会自动走 7890，须显式 --proxy-server；只在端口在听时才加，
+# 避免 Mac 上 FlClash 未启动时把 Chrome 指向死端口。
+LOCAL_PROXY_HOST = '127.0.0.1'
+LOCAL_PROXY_PORT = 7890
+
+
+def _local_proxy_server_arg(host=LOCAL_PROXY_HOST, port=LOCAL_PROXY_PORT, timeout=0.3):
+    """本机 7890 在听 ⇒ 返回 '--proxy-server=http://127.0.0.1:7890'；否则 None（探测失败不抛）。"""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return f'--proxy-server=http://{host}:{port}'
+    except OSError:
+        return None
 
 
 # 海外源就绪等待 (对齐声明层真源 macosx-service-policy.json: verify.wait=180s / ports=[7890])
@@ -1243,6 +1259,10 @@ class LLMRadarCollector:
             opts.add_argument('--blink-settings=imagesEnabled=false')
             opts.add_argument('--window-size=1920,1080')
             opts.add_argument('--disable-gpu')
+            # CL037: 本机 7890 在听才走代理（云主机 mihomo / Mac FlClash）；不在听时不加，保持直连语义
+            proxy_arg = _local_proxy_server_arg()
+            if proxy_arg:
+                opts.add_argument(proxy_arg)
             opts.add_argument('user-agent=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36')
             opts.add_experimental_option('excludeSwitches', ['enable-automation'])
             service = Service(DRIVER_PATH)
