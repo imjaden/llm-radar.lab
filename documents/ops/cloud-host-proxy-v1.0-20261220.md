@@ -1,6 +1,6 @@
 # 云主机代理（mihomo）与 Clash 四环境客户端（Mac / Linux / Android / iOS）
 
-> 状态：**方案（未实施）** · 2026-12-20 评估 · 对应观察项 **O-21**（云主机海外源）与议题「在云主机访问 Twitter」
+> 状态：**已实施**（2026-12-22 · LLM-RADAR-CL037）· 2026-12-20 评估 · 对应观察项 **O-21**（云主机海外源）与议题「在云主机访问 Twitter」
 > 订阅来源：跑路云订阅中心（`https://paoluz.link/subscribe`，2026-12-20 人工登录后取得订阅链接）
 > 关联：`documents/pipeline/data-flow-v1.0-20260622.md`（两机分工）· `documents/ops/cl151-ensure-proxy-v1.0-20261024.md`（Mac 侧 FlClash 自愈）· `documents/ops/linux-deployment-v1.0-20260701.md`（云主机部署）
 
@@ -151,3 +151,28 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
 - 订阅中心「授权状态」倒计时（~4min，可点「刷新」）只影响面板展示；实测过期后复拉仍 HTTP 200（见 §1）。
 - 订阅配额/有效期：download 5.78GB / total 343GB，expire 2027-12-18；token 失效时表现为拉取 4xx 或节点不通，四环境同样需重新登录面板刷新。
 - 客户端命名：站点教程写 `FClash`，本机应用名 `FlClash`（同一 Flutter 客户端）；`Clash Verge` 站点列为 macOS 备用客户端。
+
+---
+
+## 9. 实施记录（2026-12-22 · LLM-RADAR-CL037 · 云主机 mihomo）
+
+| 步 | 结果 |
+|:-:|:---|
+| S0 | 订阅链接由用户提供，仅落本机 scratch 600 文件（token 不入 repo/日志/回执） |
+| S1 | mihomo v1.19.35 `linux-amd64-compatible`：`.gz` sha256 `798912cb…ed6f`，解压后 `ca4825ba…26d4` |
+| S2 | `/usr/local/bin/mihomo`（755），`mihomo -v` = v1.19.35 linux amd64 |
+| S3 | 订阅 YAML 370,419 B / 106 proxies / `mixed-port: 7890` / `allow-lan: false` / `mode: rule` → `/etc/mihomo/config.yaml`（root:root 600） |
+| S4 | `mihomo.service`（`ExecStart=/usr/local/bin/mihomo -d /etc/mihomo -f /etc/mihomo/config.yaml`，`Restart=on-failure`）enabled + active |
+| 坑 | 首启 **MMDB 下载卡死**：GeoSite.dat 自下载成功，但 `geoip.metadb` 从 GitHub release 下载超时（云主机直连）⇒ fatal。改为本机经 7890 下载 `geoip.metadb`（8.5MB）scp 到 `/etc/mihomo/geoip.metadb`（644）后正常。**云主机装 mihomo 必须预放 geoip.metadb** |
+| S7 | 本仓 `a57c230`：`_local_proxy_server_arg()`（socket 探测，0.3s 超时）+ `_init_driver()` 7890 在听时加 `--proxy-server=http://127.0.0.1:7890`；`tests/test_collect_proxy.py` 3 例；全量 **729 passed**（基线 726 + 3） |
+| V1 | `systemctl is-active mihomo` = active |
+| V2 | `ss -ltnp` = `127.0.0.1:7890` + `127.0.0.1:9090`（external-controller），均回环 |
+| V3 | 经 7890：x / github / huggingface 全 `200`；直连对照全 `000` |
+| V4 | 云主机 `run --force`：**6/6 源成功**、`source_rate 1.0`、质量门禁通过、auto-push 60 changes；HF 热点 5 条入快照；`source_health.huggingface.consecutive_fails 0` |
+| V5 | 留待下一 Mac 槽（:40）复核：距上次成功 <6h 应跳过 |
+| V7 | 待 24h 后核 `journalctl -u mihomo -p err` 空、云轮仍 6/6 |
+| 资源实测（对接 C5） | mihomo RSS 65–78MB、CPU 0.3–1.0%（<100MB / <5% 阈值，无需再议） |
+
+**首轮 `run --force` 一次性失败（17:24，已处置）**：① HF 被「已降级源」跳过（`consecutive_fails 393 ≥ 3` 且 6h 冷却未过，`last_time 16:02`）⇒ 用 `run huggingface --force` 显式点名放行（1/1 成功、27 篇，源恢复 ok），随后全量 `run --force` 6/6；② 该轮 LLM 输出 44,675 字符 JSON 解析失败（重试 3 次同败）——次轮正常（68.7s / 57 实体）。教训：**降级源恢复需显式点名一次**，否则冷却窗内全量轮永远看不到它。
+**未做**：S6 订阅刷新 timer（可选，未实施）；X 采集上云不在本方案。
+**回退**：`systemctl disable --now mihomo && mv /etc/mihomo /etc/mihomo.bak-YYYYMMDD`（代码侧 `git revert a57c230`）。

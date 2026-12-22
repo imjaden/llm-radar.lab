@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: a5631b04691e7c07368c638e0e3d248ebd42628fcc30a7c2deb70230779e399e -->
+<!-- hm-docs-src-sha256: eb2b5038871b6e32f8c273c941afd0e514ee2c73bc14fd951af0c98cf8924663 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -249,6 +249,28 @@ pre code { background: none; padding: 0; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #2a2a3e; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3a3a5e; }
+
+/* ── Skeleton / Loading（B4：首屏骨架 + 加载态，四模板共用） ──
+   .skel = 占位条（静态写在模板体里，JS 首帧用真实内容整体替换）
+   .is-loading = 容器仍在加载态（配 aria-busy="true" 使用）
+   粒度：.skel-w-25/40/60/80 控制相对宽度；.skel-stack 内相邻条自动留 6px 间距 */
+.skel {
+  display: block; height: 10px; border-radius: var(--radius-sm);
+  background-color: var(--border-strong);
+  background-image: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: skel-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes skel-shimmer { 0% { background-position: -100% 0; } 100% { background-position: 200% 0; } }
+.skel-w-25 { width: 25%; }
+.skel-w-40 { width: 40%; }
+.skel-w-60 { width: 60%; }
+.skel-w-80 { width: 80%; }
+.skel-stack > .skel + .skel { margin-top: 6px; }
+.skel-pill { display: inline-block; width: 72px; height: 18px; border-radius: var(--radius-full); margin-right: 8px; }
+.skel-text { display: block; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+.is-loading { cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
 
 </style>
 <style>
@@ -515,9 +537,9 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>云主机代理 mihomo + Clash 四环境</h1>
-      <div class="meta">字数: 3,317 · 阅读约 11 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
+      <div class="meta">字数: 3,831 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
     </div>
-    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">状态：<strong>方案（未实施）</strong> · 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</div><div class="bq-line">订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</div><div class="bq-line">关联：<code>documents/pipeline/data-flow-v1.0-20260622.md</code>（两机分工）· <code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>（Mac 侧 FlClash 自愈）· <code>documents/ops/linux-deployment-v1.0-20260701.md</code>（云主机部署）</div></blockquote>
+    <div class="doc-body" id="docBody"><blockquote><div class="bq-line">状态：<strong>已实施</strong>（2026-12-22 · LLM-RADAR-CL037）· 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</div><div class="bq-line">订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</div><div class="bq-line">关联：<code>documents/pipeline/data-flow-v1.0-20260622.md</code>（两机分工）· <code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>（Mac 侧 FlClash 自愈）· <code>documents/ops/linux-deployment-v1.0-20260701.md</code>（云主机部署）</div></blockquote>
 <hr>
 <h2 id="1-现状-2026-12-20-实测">1. 现状（2026-12-20 实测）</h2>
 <table><thead><tr>
@@ -878,7 +900,71 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
 <li>订阅中心「授权状态」倒计时（~4min，可点「刷新」）只影响面板展示；实测过期后复拉仍 HTTP 200（见 §1）。</li>
 <li>订阅配额/有效期：download 5.78GB / total 343GB，expire 2027-12-18；token 失效时表现为拉取 4xx 或节点不通，四环境同样需重新登录面板刷新。</li>
 <li>客户端命名：站点教程写 <code>FClash</code>，本机应用名 <code>FlClash</code>（同一 Flutter 客户端）；<code>Clash Verge</code> 站点列为 macOS 备用客户端。</li>
-</ul></div>
+</ul>
+<hr>
+<h2 id="9-实施记录-2026-12-22-llm-radar-cl037-云主机-mihomo">9. 实施记录（2026-12-22 · LLM-RADAR-CL037 · 云主机 mihomo）</h2>
+<table><thead><tr>
+<th>步</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td>S0</td>
+<td>订阅链接由用户提供，仅落本机 scratch 600 文件（token 不入 repo/日志/回执）</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>mihomo v1.19.35 <code>linux-amd64-compatible</code>：<code>.gz</code> sha256 <code>798912cb…ed6f</code>，解压后 <code>ca4825ba…26d4</code></td>
+</tr>
+<tr>
+<td>S2</td>
+<td><code>/usr/local/bin/mihomo</code>（755），<code>mihomo -v</code> = v1.19.35 linux amd64</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>订阅 YAML 370,419 B / 106 proxies / <code>mixed-port: 7890</code> / <code>allow-lan: false</code> / <code>mode: rule</code> → <code>/etc/mihomo/config.yaml</code>（root:root 600）</td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>mihomo.service</code>（<code>ExecStart=/usr/local/bin/mihomo -d /etc/mihomo -f /etc/mihomo/config.yaml</code>，<code>Restart=on-failure</code>）enabled + active</td>
+</tr>
+<tr>
+<td>坑</td>
+<td>首启 <strong>MMDB 下载卡死</strong>：GeoSite.dat 自下载成功，但 <code>geoip.metadb</code> 从 GitHub release 下载超时（云主机直连）⇒ fatal。改为本机经 7890 下载 <code>geoip.metadb</code>（8.5MB）scp 到 <code>/etc/mihomo/geoip.metadb</code>（644）后正常。<strong>云主机装 mihomo 必须预放 geoip.metadb</strong></td>
+</tr>
+<tr>
+<td>S7</td>
+<td>本仓 <code>a57c230</code>：<code>_local_proxy_server_arg()</code>（socket 探测，0.3s 超时）+ <code>_init_driver()</code> 7890 在听时加 <code>--proxy-server=http://127.0.0.1:7890</code>；<code>tests/test_collect_proxy.py</code> 3 例；全量 <strong>729 passed</strong>（基线 726 + 3）</td>
+</tr>
+<tr>
+<td>V1</td>
+<td><code>systemctl is-active mihomo</code> = active</td>
+</tr>
+<tr>
+<td>V2</td>
+<td><code>ss -ltnp</code> = <code>127.0.0.1:7890</code> + <code>127.0.0.1:9090</code>（external-controller），均回环</td>
+</tr>
+<tr>
+<td>V3</td>
+<td>经 7890：x / github / huggingface 全 <code>200</code>；直连对照全 <code>000</code></td>
+</tr>
+<tr>
+<td>V4</td>
+<td>云主机 <code>run --force</code>：<strong>6/6 源成功</strong>、<code>source_rate 1.0</code>、质量门禁通过、auto-push 60 changes；HF 热点 5 条入快照；<code>source_health.huggingface.consecutive_fails 0</code></td>
+</tr>
+<tr>
+<td>V5</td>
+<td>留待下一 Mac 槽（:40）复核：距上次成功 <6h 应跳过</td>
+</tr>
+<tr>
+<td>V7</td>
+<td>待 24h 后核 <code>journalctl -u mihomo -p err</code> 空、云轮仍 6/6</td>
+</tr>
+<tr>
+<td>资源实测（对接 C5）</td>
+<td>mihomo RSS 65–78MB、CPU 0.3–1.0%（<100MB / <5% 阈值，无需再议）</td>
+</tr>
+</tbody></table>
+<p><strong>首轮 <code>run --force</code> 一次性失败（17:24，已处置）</strong>：① HF 被「已降级源」跳过（<code>consecutive_fails 393 ≥ 3</code> 且 6h 冷却未过，<code>last_time 16:02</code>）⇒ 用 <code>run huggingface --force</code> 显式点名放行（1/1 成功、27 篇，源恢复 ok），随后全量 <code>run --force</code> 6/6；② 该轮 LLM 输出 44,675 字符 JSON 解析失败（重试 3 次同败）——次轮正常（68.7s / 57 实体）。教训：<strong>降级源恢复需显式点名一次</strong>，否则冷却窗内全量轮永远看不到它。 <strong>未做</strong>：S6 订阅刷新 timer（可选，未实施）；X 采集上云不在本方案。 <strong>回退</strong>：<code>systemctl disable --now mihomo &amp;&amp; mv /etc/mihomo /etc/mihomo.bak-YYYYMMDD</code>（代码侧 <code>git revert a57c230</code>）。</p></div>
   </div>
 </div>
 <script>
