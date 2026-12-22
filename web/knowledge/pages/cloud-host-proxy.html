@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: eb2b5038871b6e32f8c273c941afd0e514ee2c73bc14fd951af0c98cf8924663 -->
+<!-- hm-docs-src-sha256: 4ab2b9f65961ebe26bf6b1d221db26b11006799e1270b9d490952d2022c67001 -->
 <html lang="zh-CN">
 <head>
 <meta name="generator" content="html-gen v3.17+tpl149e036c">
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>云主机代理 mihomo + Clash 四环境</h1>
-      <div class="meta">字数: 3,831 · 阅读约 13 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
+      <div class="meta">字数: 4,194 · 阅读约 14 分钟<span class="meta-path"> · 路径: <code>cloud-host-proxy.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><blockquote><div class="bq-line">状态：<strong>已实施</strong>（2026-12-22 · LLM-RADAR-CL037）· 2026-12-20 评估 · 对应观察项 <strong>O-21</strong>（云主机海外源）与议题「在云主机访问 Twitter」</div><div class="bq-line">订阅来源：跑路云订阅中心（<code>https://paoluz.link/subscribe</code>，2026-12-20 人工登录后取得订阅链接）</div><div class="bq-line">关联：<code>documents/pipeline/data-flow-v1.0-20260622.md</code>（两机分工）· <code>documents/ops/cl151-ensure-proxy-v1.0-20261024.md</code>（Mac 侧 FlClash 自愈）· <code>documents/ops/linux-deployment-v1.0-20260701.md</code>（云主机部署）</div></blockquote>
 <hr>
@@ -964,7 +964,41 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
 <td>mihomo RSS 65–78MB、CPU 0.3–1.0%（<100MB / <5% 阈值，无需再议）</td>
 </tr>
 </tbody></table>
-<p><strong>首轮 <code>run --force</code> 一次性失败（17:24，已处置）</strong>：① HF 被「已降级源」跳过（<code>consecutive_fails 393 ≥ 3</code> 且 6h 冷却未过，<code>last_time 16:02</code>）⇒ 用 <code>run huggingface --force</code> 显式点名放行（1/1 成功、27 篇，源恢复 ok），随后全量 <code>run --force</code> 6/6；② 该轮 LLM 输出 44,675 字符 JSON 解析失败（重试 3 次同败）——次轮正常（68.7s / 57 实体）。教训：<strong>降级源恢复需显式点名一次</strong>，否则冷却窗内全量轮永远看不到它。 <strong>未做</strong>：S6 订阅刷新 timer（可选，未实施）；X 采集上云不在本方案。 <strong>回退</strong>：<code>systemctl disable --now mihomo &amp;&amp; mv /etc/mihomo /etc/mihomo.bak-YYYYMMDD</code>（代码侧 <code>git revert a57c230</code>）。</p></div>
+<p><strong>首轮 <code>run --force</code> 一次性失败（17:24，已处置）</strong>：① HF 被「已降级源」跳过（<code>consecutive_fails 393 ≥ 3</code> 且 6h 冷却未过，<code>last_time 16:02</code>）⇒ 用 <code>run huggingface --force</code> 显式点名放行（1/1 成功、27 篇，源恢复 ok），随后全量 <code>run --force</code> 6/6；② 该轮 LLM 输出 44,675 字符 JSON 解析失败（重试 3 次同败）——次轮正常（68.7s / 57 实体）。教训：<strong>降级源恢复需显式点名一次</strong>，否则冷却窗内全量轮永远看不到它。 <strong>未做</strong>：S6 订阅刷新 timer（可选，未实施）；X 采集上云不在本方案。 <strong>回退</strong>：<code>systemctl disable --now mihomo &amp;&amp; mv /etc/mihomo /etc/mihomo.bak-YYYYMMDD</code>（代码侧 <code>git revert a57c230</code>）。</p>
+<hr>
+<h2 id="10-查云主机任务列表与执行记录-ops-hub-127-0-0-1-8088">10. 查云主机任务列表与执行记录（ops-hub · 127.0.0.1:8088）</h2>
+<blockquote><div class="bq-line">ops-hub 在云主机 <code>/home/admin/codespace/ops-hub</code>，<code>ops-hub.service</code> 只绑 <code>127.0.0.1:8088</code>；面板/API 只读，无启停按钮（<code>POST /hook/＜task＞</code> 另需 Bearer）。</div></blockquote>
+<table><thead><tr>
+<th>方式</th>
+<th>命令</th>
+<th>说明</th>
+</tr></thead><tbody>
+<tr>
+<td>面板（SSH 隧道）</td>
+<td><code>ssh -N -L 18088:127.0.0.1:8088 root@59.110.66.1</code> → 浏览器 <code>http://127.0.0.1:18088/</code></td>
+<td>不公网暴露；结束 Ctrl-C 关隧道</td>
+</tr>
+<tr>
+<td>API（一行 JSON）</td>
+<td><code>ssh root@59.110.66.1 'curl -s http://127.0.0.1:8088/api/state'</code></td>
+<td><code>tasks[]</code>：code / name / description / schedule / enabled / last_status / last_message / last_run_at；<code>runs[]</code>：最近 60 条 id / task / trigger / started_at / ended_at / status / message</td>
+</tr>
+<tr>
+<td>CLI（同源）</td>
+<td><code>ssh root@59.110.66.1 'cd /home/admin/codespace/ops-hub && python3 hub.py state'</code></td>
+<td>与 <code>/api/state</code> 同数据</td>
+</tr>
+<tr>
+<td>日志 / 库 / 服务态</td>
+<td><code>ssh root@59.110.66.1 'tail -50 /home/admin/codespace/ops-hub/logs/hub.log; systemctl is-active ops-hub; ss -ltnp | grep 8088'</code></td>
+<td>SQLite：<code>/home/admin/codespace/ops-hub/hub.db</code>（表 tasks / runs）</td>
+</tr>
+</tbody></table>
+<ul>
+<li>主机 crontab 两行（<code>ssh root@59.110.66.1 crontab -l</code>）：<code>0 4,16 <em> </em> <em> …/llm-radar.lab/llm-radar-run.sh</code>（本仓云主机采集）· <code>7 </em> <em> </em> * …/ops-hub/run.sh</code>（ops-hub 任务轮）。</li>
+<li>现状口径（2026-12-22）：ops-hub <code>tasks</code> 表只有 <code>evernote_sync</code> 一条；llm-radar 云主机采集走主机 crontab 独立行、不经 hub.py 调度 ⇒ 不出现在任务表；面板暂不显示 mihomo（<code>/api/services</code> 属 daily-tracker CL115，待实施；CL115 定稿后 <code>/api/services</code> 白名单 crontab 输出可见上述两行）。</li>
+<li>查本仓云主机采集本身：<code>ssh root@59.110.66.1 'tail -30 /home/admin/codespace/llm-radar.lab/cache/logs/llm-radar-collector/collector.log'</code> 与 <code>data/metrics.json</code>；查 mihomo：<code>ssh root@59.110.66.1 'systemctl is-active mihomo; ss -ltnp | grep 7890'</code>。</li>
+</ul></div>
   </div>
 </div>
 <script>

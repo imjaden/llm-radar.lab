@@ -176,3 +176,20 @@ curl -s -m 10 -x http://127.0.0.1:7890 -o /dev/null -w '%{http_code}\n' https://
 **首轮 `run --force` 一次性失败（17:24，已处置）**：① HF 被「已降级源」跳过（`consecutive_fails 393 ≥ 3` 且 6h 冷却未过，`last_time 16:02`）⇒ 用 `run huggingface --force` 显式点名放行（1/1 成功、27 篇，源恢复 ok），随后全量 `run --force` 6/6；② 该轮 LLM 输出 44,675 字符 JSON 解析失败（重试 3 次同败）——次轮正常（68.7s / 57 实体）。教训：**降级源恢复需显式点名一次**，否则冷却窗内全量轮永远看不到它。
 **未做**：S6 订阅刷新 timer（可选，未实施）；X 采集上云不在本方案。
 **回退**：`systemctl disable --now mihomo && mv /etc/mihomo /etc/mihomo.bak-YYYYMMDD`（代码侧 `git revert a57c230`）。
+
+---
+
+## 10. 查云主机任务列表与执行记录（ops-hub · 127.0.0.1:8088）
+
+> ops-hub 在云主机 `/home/admin/codespace/ops-hub`，`ops-hub.service` 只绑 `127.0.0.1:8088`；面板/API 只读，无启停按钮（`POST /hook/<task>` 另需 Bearer）。
+
+| 方式 | 命令 | 说明 |
+|:---|:---|:---|
+| 面板（SSH 隧道） | `ssh -N -L 18088:127.0.0.1:8088 root@59.110.66.1` → 浏览器 `http://127.0.0.1:18088/` | 不公网暴露；结束 Ctrl-C 关隧道 |
+| API（一行 JSON） | `ssh root@59.110.66.1 'curl -s http://127.0.0.1:8088/api/state'` | `tasks[]`：code / name / description / schedule / enabled / last_status / last_message / last_run_at；`runs[]`：最近 60 条 id / task / trigger / started_at / ended_at / status / message |
+| CLI（同源） | `ssh root@59.110.66.1 'cd /home/admin/codespace/ops-hub && python3 hub.py state'` | 与 `/api/state` 同数据 |
+| 日志 / 库 / 服务态 | `ssh root@59.110.66.1 'tail -50 /home/admin/codespace/ops-hub/logs/hub.log; systemctl is-active ops-hub; ss -ltnp \| grep 8088'` | SQLite：`/home/admin/codespace/ops-hub/hub.db`（表 tasks / runs） |
+
+- 主机 crontab 两行（`ssh root@59.110.66.1 crontab -l`）：`0 4,16 * * * …/llm-radar.lab/llm-radar-run.sh`（本仓云主机采集）· `7 * * * * …/ops-hub/run.sh`（ops-hub 任务轮）。
+- 现状口径（2026-12-22）：ops-hub `tasks` 表只有 `evernote_sync` 一条；llm-radar 云主机采集走主机 crontab 独立行、不经 hub.py 调度 ⇒ 不出现在任务表；面板暂不显示 mihomo（`/api/services` 属 daily-tracker CL115，待实施；CL115 定稿后 `/api/services` 白名单 crontab 输出可见上述两行）。
+- 查本仓云主机采集本身：`ssh root@59.110.66.1 'tail -30 /home/admin/codespace/llm-radar.lab/cache/logs/llm-radar-collector/collector.log'` 与 `data/metrics.json`；查 mihomo：`ssh root@59.110.66.1 'systemctl is-active mihomo; ss -ltnp | grep 7890'`。
