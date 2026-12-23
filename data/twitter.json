@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T18:58:15Z",
+  "generated_at": "2026-12-23T07:34:53Z",
   "retention": "30/24h",
   "targets": [
     {
@@ -386,7 +386,8 @@
           "likes": 3430,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Boris Cherny",
@@ -771,7 +772,8 @@
             "https://pbs.twimg.com/media/HMvfCIeXEAIZxtj?format=jpg&name=medium"
           ]
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Sam Altman",
@@ -1150,7 +1152,8 @@
           "likes": 12122,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Claude",
@@ -1917,7 +1920,8 @@
           "likes": 2018,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Nous Research",
@@ -2325,7 +2329,8 @@
           "likes": 610,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "DeepSeek",
@@ -3124,45 +3129,57 @@
           "posted_at": "2026-12-10T23:09:12Z",
           "url": "https://x.com/AndrewYNg/status/2131164355777700156",
           "views": null,
-          "replies": 438,
+          "replies": 442,
           "retweets": 791,
-          "likes": 6190,
+          "likes": 6194,
           "images": null
         },
         {
-          "id": "2130005290460541181",
-          "text": "We just launched “Agent Harness Engineering”, a short course on the basics of building an agent harness. New: This comes with a Practice Build environment (shown in the image) in which you can prompt a coding agent to build a harness; and as you build, a separate AI guide the",
+          "id": "2093388974194872781",
+          "text": "How have software engineering fundamentals changed with agentic coding? Here is our AI Engineering Skills map for software engineering fundamentals.",
           "forward": null,
-          "posted_at": "2026-12-07T18:23:29Z",
-          "url": "https://x.com/AndrewYNg/status/2130005290460541181",
+          "posted_at": "2026-08-28T17:23:19Z",
+          "url": "https://x.com/AndrewYNg/status/2093388974194872781",
           "views": null,
-          "replies": 364,
-          "retweets": 818,
-          "likes": 5569,
+          "replies": 348,
+          "retweets": 1626,
+          "likes": 8798,
           "images": null
         },
         {
-          "id": "2127895067151225017",
-          "text": "A great step for the open weight model movement!",
-          "forward": "by @AndrewYNg: Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
-          "posted_at": "2026-12-01T22:38:13Z",
-          "url": "https://x.com/AndrewYNg/status/2127895067151225017",
-          "views": null,
-          "replies": 164,
-          "retweets": 223,
-          "likes": 4535,
-          "images": null
-        },
-        {
-          "id": "2118069849142558737",
-          "text": "Join me and 2000 other AI engineers and builders at AI Dev in New York City, Nov 30-Dec 1!\n\nA LinkedIn study found that over July-September, the job title AI Engineer has been one of the 10 fastest-growing occupations in seven major economies. AI engineering has become a core",
+          "id": "2092315079576555806",
+          "text": "OpenWorker -- an open source agent that doesn't just chat but completes tasks on your laptop -- just released a new version with many features for security workflows. \n\nAfter our initial release, many users found it especially useful for cybersecurity. Attackers are already using",
           "forward": null,
-          "posted_at": "2026-11-04T19:56:18Z",
-          "url": "https://x.com/AndrewYNg/status/2118069849142558737",
+          "posted_at": "2026-08-25T18:16:02Z",
+          "url": "https://x.com/AndrewYNg/status/2092315079576555806",
           "views": null,
-          "replies": 191,
-          "retweets": 45,
-          "likes": 485,
+          "replies": 179,
+          "retweets": 493,
+          "likes": 3576,
+          "images": null
+        },
+        {
+          "id": "2091688153048645650",
+          "text": "In the fight to defend openness in AI, the Marin project is a precious demonstration of openness in model training, with open code, data, recipes, even experimental results. Releasing AI research openly used to be the norm; I'm grateful for @percyliang 's open lab approach.",
+          "forward": "by @percyliang: 🚢 Marin 535B-A23B started training this week! As usual, the whole process is open.\nVoyage plan: pretraining (80%) + midtraining (20%) on 18.75T tokens on 11 x GB200 NVL72 for ~3 months (2.7e24 FLOPs).  Post-training will follow.\nBefore kicking off the run, we trained a 4-rung",
+          "posted_at": "2026-08-24T00:44:52Z",
+          "url": "https://x.com/AndrewYNg/status/2091688153048645650",
+          "views": null,
+          "replies": 96,
+          "retweets": 165,
+          "likes": 2015,
+          "images": null
+        },
+        {
+          "id": "2090840747738374568",
+          "text": "The most important skills in Building and Deploying AI Applications.",
+          "forward": null,
+          "posted_at": "2026-08-21T16:37:34Z",
+          "url": "https://x.com/AndrewYNg/status/2090840747738374568",
+          "views": null,
+          "replies": 277,
+          "retweets": 2311,
+          "likes": 12352,
           "images": null
         },
         {
@@ -3173,8 +3190,8 @@
           "url": "https://x.com/AndrewYNg/status/2088302050706686198",
           "views": null,
           "replies": 652,
-          "retweets": 4781,
-          "likes": 25513,
+          "retweets": 4783,
+          "likes": 25522,
           "images": [
             "https://pbs.twimg.com/media/HPsiabfXoAEz0wO?format=jpg&name=medium"
           ]
@@ -3188,7 +3205,7 @@
           "views": null,
           "replies": 75,
           "retweets": 166,
-          "likes": 3870,
+          "likes": 3869,
           "images": null
         },
         {
@@ -3200,11 +3217,8 @@
           "views": null,
           "replies": 54,
           "retweets": 100,
-          "likes": 2159,
-          "images": [
-            "https://pbs.twimg.com/media/HO-HtcYbIAA08Zn?format=jpg&name=900x900",
-            "https://pbs.twimg.com/media/HO-H2mkaIAEq2Hq?format=jpg&name=900x900"
-          ]
+          "likes": 2160,
+          "images": null
         },
         {
           "id": "2082199333920027009",
@@ -3215,7 +3229,7 @@
           "views": null,
           "replies": 406,
           "retweets": 1377,
-          "likes": 10866,
+          "likes": 10863,
           "images": null
         },
         {
@@ -3227,7 +3241,7 @@
           "views": null,
           "replies": 146,
           "retweets": 459,
-          "likes": 4356,
+          "likes": 4354,
           "images": [
             "https://pbs.twimg.com/media/HOOQxJYXkAASp1y?format=jpg&name=240x240"
           ]
@@ -3240,8 +3254,8 @@
           "url": "https://x.com/AndrewYNg/status/2080333504446108104",
           "views": null,
           "replies": 492,
-          "retweets": 1645,
-          "likes": 9668,
+          "retweets": 1644,
+          "likes": 9667,
           "images": null
         },
         {
@@ -3253,7 +3267,7 @@
           "views": null,
           "replies": 102,
           "retweets": 143,
-          "likes": 1239,
+          "likes": 1237,
           "images": null
         },
         {
@@ -3265,7 +3279,7 @@
           "views": null,
           "replies": 81,
           "retweets": 63,
-          "likes": 313,
+          "likes": 311,
           "images": null
         },
         {
@@ -3277,7 +3291,7 @@
           "views": null,
           "replies": 416,
           "retweets": 1821,
-          "likes": 8530,
+          "likes": 8526,
           "images": [
             "https://pbs.twimg.com/media/HMEtxp3bsAARJdi?format=jpg&name=medium"
           ]
@@ -3291,7 +3305,7 @@
           "views": null,
           "replies": 175,
           "retweets": 339,
-          "likes": 1346,
+          "likes": 1343,
           "images": [
             "https://pbs.twimg.com/media/HLMm79dbgAApRoV?format=jpg&name=medium"
           ]
@@ -3305,7 +3319,7 @@
           "views": null,
           "replies": 58,
           "retweets": 65,
-          "likes": 376,
+          "likes": 375,
           "images": null
         },
         {
@@ -3317,7 +3331,91 @@
           "views": null,
           "replies": 110,
           "retweets": 151,
-          "likes": 1109,
+          "likes": 1106,
+          "images": null
+        },
+        {
+          "id": "2061477558693384395",
+          "text": "One of the new, buzzy jobs in Silicon Valley is the AI Forward Deployed Engineer (FDE), an engineer who is embedded within a client organization to help customize solutions, such as building and tuning agentic workflows that suit the client’s particular needs. I’ve heard from",
+          "forward": null,
+          "posted_at": "2026-06-01T15:58:45Z",
+          "url": "https://x.com/AndrewYNg/status/2061477558693384395",
+          "views": null,
+          "replies": 327,
+          "retweets": 896,
+          "likes": 4568,
+          "images": null
+        },
+        {
+          "id": "2057907324380217821",
+          "text": "The new White House policy requiring green card applicants to apply from outside the US is a capricious attack on legal immigration. It will hurt families, leave us with fewer doctors, teachers and scientists, and hurt American competitiveness in AI.",
+          "forward": null,
+          "posted_at": "2026-05-22T19:31:54Z",
+          "url": "https://x.com/AndrewYNg/status/2057907324380217821",
+          "views": null,
+          "replies": 2571,
+          "retweets": 1813,
+          "likes": 11750,
+          "images": null
+        },
+        {
+          "id": "2057874024672469493",
+          "text": "Harvard University just voted to limit the number of A grades given in undergraduate classes to about 20% of the class. I’m not in favor of this. It deeply runs counter to how I believe education should be. We should hold a high bar, but also work mightily to support the success",
+          "forward": null,
+          "posted_at": "2026-05-22T17:19:35Z",
+          "url": "https://x.com/AndrewYNg/status/2057874024672469493",
+          "views": null,
+          "replies": 188,
+          "retweets": 271,
+          "likes": 2149,
+          "images": null
+        },
+        {
+          "id": "2057146565500998024",
+          "text": "New course: Build AI agents that generate images and videos -- an under-explored frontier. A key to performance is having the agent evaluate its own output, and iterate to improve quality. This short course is built together with @googlecloudtech and taught by Katie Nguyen  and",
+          "forward": null,
+          "posted_at": "2026-05-20T17:08:55Z",
+          "url": "https://x.com/AndrewYNg/status/2057146565500998024",
+          "views": null,
+          "replies": 115,
+          "retweets": 170,
+          "likes": 1129,
+          "images": null
+        },
+        {
+          "id": "2054964560403300359",
+          "text": "New course: Transformers in Practice. You'll get a practical view of how transformer-based LLMs work, so you can reason about their behavior, diagnose problems like slow inference, and make smarter decisions about deployment. This course is built in partnership with @AMD and",
+          "forward": null,
+          "posted_at": "2026-05-14T16:38:25Z",
+          "url": "https://x.com/AndrewYNg/status/2054964560403300359",
+          "views": null,
+          "replies": 68,
+          "retweets": 149,
+          "likes": 843,
+          "images": null
+        },
+        {
+          "id": "2054236506756370865",
+          "text": "There will be no AI jobpocalypse.\n\nThe story that AI will lead to massive unemployment is stoking unnecessary fear. AI — like any other technology — does affect jobs, but telling overblown stories of large-scale unemployment is irresponsible and damaging. Let’s put a stop to it.",
+          "forward": null,
+          "posted_at": "2026-05-12T16:25:23Z",
+          "url": "https://x.com/AndrewYNg/status/2054236506756370865",
+          "views": null,
+          "replies": 583,
+          "retweets": 1461,
+          "likes": 5329,
+          "images": null
+        },
+        {
+          "id": "2053857910451827061",
+          "text": "I'm delighted that @coursera and @udemy have come together as one company to serve learners.\n\nBoth Coursera and Udemy were founded with the belief that access to high-quality education changes lives. Over the years, both companies have advanced this goal, creating opportunities",
+          "forward": null,
+          "posted_at": "2026-05-11T15:20:59Z",
+          "url": "https://x.com/AndrewYNg/status/2053857910451827061",
+          "views": null,
+          "replies": 167,
+          "retweets": 503,
+          "likes": 3307,
           "images": null
         },
         {
@@ -3341,7 +3439,7 @@
           "views": null,
           "replies": 84,
           "retweets": 116,
-          "likes": 546,
+          "likes": 545,
           "images": null
         },
         {
@@ -3365,7 +3463,7 @@
           "views": null,
           "replies": 226,
           "retweets": 436,
-          "likes": 1895,
+          "likes": 1894,
           "images": [
             "https://pbs.twimg.com/media/HG7HHJqbsAA3iao?format=jpg&name=medium"
           ]
@@ -3379,7 +3477,7 @@
           "views": null,
           "replies": 171,
           "retweets": 474,
-          "likes": 2854,
+          "likes": 2853,
           "images": null
         },
         {
@@ -3395,104 +3493,6 @@
           "images": [
             "https://pbs.twimg.com/media/HF4PXA_asAM29we?format=jpg&name=medium"
           ]
-        },
-        {
-          "id": "2043742105852621052",
-          "text": "As AI agents accelerate coding, what is the future of software engineering? Some trends are clear, such as the Product Management Bottleneck, referring to the idea that we are more constrained by deciding what to build rather than the actual building. But many implications, like",
-          "forward": null,
-          "posted_at": "2026-04-13T17:24:23Z",
-          "url": "https://x.com/AndrewYNg/status/2043742105852621052",
-          "views": null,
-          "replies": 148,
-          "retweets": 180,
-          "likes": 894,
-          "images": null
-        },
-        {
-          "id": "2042289428702642588",
-          "text": "New course: Efficient Inference with SGLang: Text and Image Generation, built in partnership with LMSys @lmsysorg and RadixArk @radixark , and taught by Richard Chen @richardczl , a Member of Technical Staff at RadixArk.\n\nRunning LLMs in production is expensive, and much of that",
-          "forward": null,
-          "posted_at": "2026-04-09T17:11:58Z",
-          "url": "https://x.com/AndrewYNg/status/2042289428702642588",
-          "views": null,
-          "replies": 67,
-          "retweets": 93,
-          "likes": 539,
-          "images": null
-        },
-        {
-          "id": "2039051446084153834",
-          "text": "The anti-AI coalition continues to maneuver to find arguments to slow down AI progress. If someone has a sincere concern about a specific effect of AI, for instance that it may lead to human extinction, I respect their intellectual honesty, even if I deeply disagree with their",
-          "forward": null,
-          "posted_at": "2026-03-31T18:45:23Z",
-          "url": "https://x.com/AndrewYNg/status/2039051446084153834",
-          "views": null,
-          "replies": 183,
-          "retweets": 94,
-          "likes": 448,
-          "images": [
-            "https://pbs.twimg.com/media/HEwo55_W8AAqin-?format=jpg&name=small"
-          ]
-        },
-        {
-          "id": "2034314027678192114",
-          "text": "New course: Agent Memory: Building Memory-Aware Agents, built in partnership with @Oracle and taught by @richmondalake and Nacho Martínez.\n\nMany agents work well within a single session but their memory resets once the session ends. Consider a research agent working on dozens of",
-          "forward": null,
-          "posted_at": "2026-03-18T17:00:34Z",
-          "url": "https://x.com/AndrewYNg/status/2034314027678192114",
-          "views": null,
-          "replies": 199,
-          "retweets": 261,
-          "likes": 1571,
-          "images": null
-        },
-        {
-          "id": "2021259884709413291",
-          "text": "Job seekers in the U.S. and many other nations face a tough environment. At the same time, fears of AI-caused job loss have — so far — been overblown. However, the demand for AI skills is starting to cause shifts in the job market. I’d like to share what I’m seeing on the ground.",
-          "forward": null,
-          "posted_at": "2026-02-10T16:28:04Z",
-          "url": "https://x.com/AndrewYNg/status/2021259884709413291",
-          "views": null,
-          "replies": 227,
-          "retweets": 658,
-          "likes": 2818,
-          "images": null
-        },
-        {
-          "id": "2017283482041651303",
-          "text": "U.S. policies are driving allies away from using American AI technology. This is leading to interest in sovereign AI — a nation’s ability to access AI technology without relying on foreign powers. This weakens U.S. influence, but might lead to increased competition and support",
-          "forward": null,
-          "posted_at": "2026-01-30T17:07:16Z",
-          "url": "https://x.com/AndrewYNg/status/2017283482041651303",
-          "views": null,
-          "replies": 126,
-          "retweets": 211,
-          "likes": 971,
-          "images": null
-        },
-        {
-          "id": "2016564878098780245",
-          "text": "Important new course: Agent Skills with Anthropic, built with @AnthropicAI and taught by @eschoppik !\n\nSkills are constructed as folders of instructions that equip agents with on-demand knowledge and workflows. This short course teaches you how to create them following best",
-          "forward": null,
-          "posted_at": "2026-01-28T17:31:47Z",
-          "url": "https://x.com/AndrewYNg/status/2016564878098780245",
-          "views": null,
-          "replies": 148,
-          "retweets": 641,
-          "likes": 4556,
-          "images": null
-        },
-        {
-          "id": "2014799598863450134",
-          "text": "How can businesses go beyond using AI for incremental efficiency gains to create transformative impact? I write from the World Economic Forum (WEF) in Davos, Switzerland, where I’ve been speaking with many CEOs about how to use AI for growth. A recurring theme is that running",
-          "forward": null,
-          "posted_at": "2026-01-23T20:37:12Z",
-          "url": "https://x.com/AndrewYNg/status/2014799598863450134",
-          "views": null,
-          "replies": 85,
-          "retweets": 164,
-          "likes": 716,
-          "images": null
         }
       ]
     },
@@ -3867,13 +3867,20 @@
           "likes": 8783,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     }
   ],
-  "last_error": "Claude: 验证挑战 (cf-challenge / Something went wrong); DeepSeek: 验证挑战 (cf-challenge / Something went wrong); Jeff Dean: 验证挑战 (cf-challenge / Something went wrong)",
+  "last_error": "DHH: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/dhh, visibility=visible); Boris Cherny: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/bcherny, visibility=visible); Sam Altman: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/sama, visibility=visible); Claude: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/claudeai, visibility=visible); OpenClaw: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/openclaw, visibility=visible); Nous Research: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/NousResearch, visibility=visible); DeepSeek: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/deepseek_ai, visibility=visible); Jeff Dean: 未找到 tweet 元素: 可能页面结构变化、登录态异常或风控 (url=https://x.com/JeffDean, visibility=visible); Andrej Karpathy: 验证挑战 (cf-challenge / Something went wrong)",
   "stale_targets": [
+    "dhh",
+    "bcherny",
+    "sama",
     "claudeai",
+    "openclaw",
+    "NousResearch",
     "deepseek_ai",
-    "JeffDean"
+    "JeffDean",
+    "karpathy"
   ]
 }
