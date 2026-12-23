@@ -137,6 +137,31 @@ class TestStatusOk:
         assert len(result['actions']) >= 1
         assert result['actions'][0]['cmd'] == 'lr run --force'
 
+    def test_remediation_tail_warning(self, status_env):
+        """daily-checker 2026-12-23 转交: warning 的 message 尾部带处置出口, 与 actions 同源"""
+        c, mod = status_env
+        _write_timestamp(c.project_root, hours_ago=mod.STALE_HOURS + 2, now=NOW)
+        _write_metrics(c.project_root / 'data', run_history=[
+            {'time': (NOW - timedelta(hours=mod.STALE_HOURS + 2)).isoformat(), 'success': True}])
+        result = _run_status(c, mod)
+        assert result['status'] == 'warning'
+        assert result['message'].endswith(f" · 处置: {result['actions'][0]['cmd']}")
+        assert not EMOJI_RE.search(result['message'])
+        assert len(result['message']) <= 300
+
+    def test_remediation_tail_critical(self, status_env):
+        c, mod = status_env
+        _write_metrics(c.project_root / 'data', consec_fails=5)
+        result = _run_status(c, mod)
+        assert result['status'] == 'critical'
+        assert result['message'] == '连续失败 5 次 · 处置: lr run --force'
+
+    def test_remediation_tail_absent_on_ok(self, status_env):
+        c, mod = status_env
+        result = _run_status(c, mod)
+        assert result['status'] == 'ok'
+        assert '处置' not in result['message']
+
 
 class TestStatusStates:
     def test_warning_stale(self, status_env):

@@ -203,6 +203,9 @@ STALE_HOURS = _cfg_num('alert.stale_hours', 12.0)            # warning 阈值（
 CRITICAL_HOURS = _env_int('LLM_RADAR_CRITICAL_HOURS', 48, lo=1)  # critical 阈值
 # 单个新闻源抓取超时（Selenium page load / 显式等待 / requests 共用；2026-12-16 由 25/25/15 统一为 30）
 FETCH_TIMEOUT_S = int(_cfg_num('collect.fetch_timeout_s', 30, gt=0))
+# status 的处置出口文案（daily-checker 转交 2026-12-23 / DAILY-CHECKER-CL484）:
+# warning/critical 的 message 尾部带「 · 处置: <cmd>」, 与 actions[] 的 run/repair 命令同源
+STATUS_RUN_CMD = 'lr run --force'
 
 # ===== Status 陈旧度「判定点」口径 (crossrepo-llm-radar-staleness / DAILY-CHECKER-CL191) =====
 # 问题: 夜间 22:00–08:00 用户合盖、采集不可能跑 ⇒ 纯绝对小时数必然在早晨误报
@@ -3089,6 +3092,11 @@ hotspots 数组中每个元素格式：
         else:
             message = f'数据新鲜 {display_time} ({age_hours:.1f}h 前)' if age_hours is not None else '数据新鲜'
 
+        # 处置出口（daily-checker 2026-12-23 转交）: warning/critical 才加, ok/info 不加;
+        # 与 actions[] 里的 run/repair cmd 同源。message 总长仍 ≤300 字符（尾缀 20 字符）。
+        if status_str in ('warning', 'critical'):
+            message = f'{message} · 处置: {STATUS_RUN_CMD}'
+
         # checks
         dims = ['providers', 'people', 'tools', 'llms', 'hotspots']
         dim_counts = [0, 0, 0, 0, 0]
@@ -3131,9 +3139,9 @@ hotspots 数组中每个元素格式：
         ]
 
         actions = [
-            {'id': 'run', 'label': '立即采集+推送', 'type': 'shell', 'cmd': 'lr run --force'},
+            {'id': 'run', 'label': '立即采集+推送', 'type': 'shell', 'cmd': STATUS_RUN_CMD},
             {'id': 'push', 'label': '同步推送', 'type': 'shell', 'cmd': 'lr auto-push'},
-            {'id': 'repair', 'label': '修复数据更新', 'type': 'shell', 'cmd': 'lr run --force'},
+            {'id': 'repair', 'label': '修复数据更新', 'type': 'shell', 'cmd': STATUS_RUN_CMD},
         ]
 
         result = {
