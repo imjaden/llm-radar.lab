@@ -163,6 +163,10 @@ def test_main_still_alerts_when_awake(rf, monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(rf, 'sleep_gate_state', lambda now=None: {
         'suppressed': False, 'reason': '', 'detail': '', 'asleep': False,
         'lid_closed': False, 'locked': False})
+    # CL041: 同时隔离 wake_grace_state —— 否则机器刚唤醒 2h 内 sleep_break_state 判 True,
+    # 告警被「长睡刚醒」抑制 ⇒ 用例随真实 pmset 唤醒时间红/绿不稳（2026-12-23 实测红→绿）。
+    monkeypatch.setattr(rf, 'wake_grace_state', lambda now=None: {
+        'last_wake_at': '2026-12-10 05:55:00', 'seconds_since': 3 * 3600, 'error': ''})
     monkeypatch.setattr(rf, 'log_failure_evidence', lambda now=None: None)
     monkeypatch.setattr(rf, 'proxy_state', lambda: '未运行（按需启动）')
     monkeypatch.setattr(rf, 'github_state', lambda now=None, refresh=False: {'ok': True, 'http': 200, 'ms': 300, 'error': ''})
