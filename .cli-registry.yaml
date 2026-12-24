@@ -3,10 +3,12 @@ cache_dir: cache/system-command
 python: python3
 
 env:
-  conda: llm-radar
+  # Mac 本机 conda env 只有 py3.11 / py3.12 ⇒ 用 py3.12（v2.1 wrapper 模板找不到该 env 会回退 py3.11，
+  # 解释器会从 py3.12 漂到 py3.11；2026-12-24 转交件 20261224-to-llm-radar-cli-wrapper-conda-activate）。
+  # Linux 主机部署时改回 llm-radar 并配 conda_sh=/root/miniconda3/etc/profile.d/conda.sh（见 AGENTS.md）。
+  conda: py3.12
   conda_sh: /root/miniconda3/etc/profile.d/conda.sh
   brew_prefix: /opt/homebrew
-  # NOTE: 本 Mac 用 py3.12; Linux 主机部署时需改为 conda llm-radar (见 AGENTS.md)
 
 commands:
   - name: llm-radar
