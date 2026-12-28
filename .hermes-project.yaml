@@ -21,3 +21,6 @@ governance:
     taxonomy: web/knowledge/taxonomy.json
     site: web/knowledge
     modules: config/feature-modules.yaml
+  auto_managed:
+    - cache/metrics.json
+    - cache/

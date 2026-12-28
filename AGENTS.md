@@ -9,7 +9,7 @@ Compact single-project dashboard. One Python collector, one Vanilla JS frontend,
 
 - 改 `index.html` / `changelog.html` / `tests/test_html.py` 后，提交前必跑（details §13.1）:
   `python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q`
-- 改 collector / git-flow 后跑 `python3 -m pytest tests/test_gitflow.py -q`（14 用例，details §13.2）。
+- 改 collector / git-flow 后跑 `python3 -m pytest tests/test_gitflow.py -q`（期望 rc=0 全绿；用例数取数：`python3 -m pytest tests/test_gitflow.py --collect-only -q | tail -1`，落 V 层 `cache/metrics.json`；details §13.2）。
 - 全量测试会写脏 `timestamp.json` / `overview.json` / `data/snapshot.json` ⇒ 跑完立即 `git checkout --` 还原；只读取证用 `lr status`（details §13.2）。
 - 新增 Tailwind 类后重构建并提交产物 `static/tailwind.css`（防漂移 O-2；命令见 details §6.1）。
 - 提交用 `type@scope: subject`；自动推送用 `auto-push@llm-radar: update data (N changes)`（details §11）。

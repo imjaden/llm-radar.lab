@@ -164,7 +164,7 @@ mcp_servers:
   ```bash
   python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q
   ```
-- 后端/collector 改动: `python3 -m pytest tests/test_gitflow.py -q` (14 用例)
+- 后端/collector 改动: `python3 -m pytest tests/test_gitflow.py -q` (期望 rc=0 全绿; 用例数取数: `python3 -m pytest tests/test_gitflow.py --collect-only -q | tail -1`, 落 `cache/metrics.json`)
 - 全量测试会写脏 `timestamp.json` / `overview.json` / `data/snapshot.json`, 跑完需 `git checkout --` 还原
 - 详细验证要求与防假阳性原则见 `AGENTS.md` § Always Do 与
   `documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md` §13

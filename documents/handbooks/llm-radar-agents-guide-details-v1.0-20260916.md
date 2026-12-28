@@ -233,7 +233,7 @@ Test suite under `tests/`, run by CI (GitHub Actions) via `pytest tests/` on eve
 
 ### 13.2 后端/数据文件变更验证要求
 
-- collector / git-flow 改动: `python3 -m pytest tests/test_gitflow.py -q` (14 用例)
+- collector / git-flow 改动: `python3 -m pytest tests/test_gitflow.py -q` (期望 rc=0 全绿; 用例数取数: `python3 -m pytest tests/test_gitflow.py --collect-only -q | tail -1`, 落 `cache/metrics.json`)
 - 全量回归: 同上非 selenium 命令
 - 注意: 全量测试会写脏 `timestamp.json` / `overview.json` / `data/snapshot.json` (test_timestamp 用真实 project_root), 跑完需 `git checkout --` 还原
 

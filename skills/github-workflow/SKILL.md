@@ -35,7 +35,7 @@ python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=t
 ### 后端/collector 改动
 
 ```bash
-python3 -m pytest tests/test_gitflow.py -q   # 14 用例
+python3 -m pytest tests/test_gitflow.py -q   # 期望 rc=0（用例数取数: python3 -m pytest tests/test_gitflow.py --collect-only -q | tail -1，落 cache/metrics.json）
 python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q  # 全量
 ```
 
