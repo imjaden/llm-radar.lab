@@ -4,97 +4,97 @@
     "kind": "doc",
     "md_sha256": "e255d3db25beac349ac9a5228f9e630ab7e4ee09e67be8d1abdc54c327e77eff",
     "page": "pages/collect-report-notify.html",
-    "page_sha256": "c3b3262b8a1382260abbd9a5370c966860c238e5dbfb49d58ac177e9c5fa14cb"
+    "page_sha256": "64aa7c1bd259500da1dc728a394c0df77ec82c368d9f7f056accb132e0658f17"
   },
   "documents/ops/system-notify-v1.0-20261209.md": {
     "slug": "system-notify",
     "kind": "doc",
     "md_sha256": "8ce41920ae9fec14c530e6631244ebb588f42a5795f80328561822bf5bd9540f",
     "page": "pages/system-notify.html",
-    "page_sha256": "331e5bb5792a6b832f3c9665195b7a376b875316af04e8d92b6561e4a824b0d0"
+    "page_sha256": "eb657dc085edf82daa8c4248928e6d9f4f17f31591854a4657fb205a3ea7f4d9"
   },
   "documents/ops/chromedriver-auto-follow-v1.0-20261026.md": {
     "slug": "chromedriver-auto-follow",
     "kind": "doc",
     "md_sha256": "b1f02cda26d18f5ba7b381b500fa7ddd14fd3fd5494c147fc11cb6f45bee5bb6",
     "page": "pages/chromedriver-auto-follow.html",
-    "page_sha256": "8735a816f86616d63e5ae7c382f8f0d31f70635ac0d1c030b7b92ed95efed663"
+    "page_sha256": "508e176d02a5d2f939cdf360c37a10e4f5586dbd371922590f36c267b9a88100"
   },
   "documents/ops/cl151-ensure-proxy-v1.0-20261024.md": {
     "slug": "cl151-ensure-proxy",
     "kind": "doc",
     "md_sha256": "a4914b70bf1f720d93e1e8a9e3a03319330617630becfdb8c250a712b82d505f",
     "page": "pages/cl151-ensure-proxy.html",
-    "page_sha256": "c894de4e489f0c99f8c39ef8c7a9d908041ced277298854019f5b6471bb6913e"
+    "page_sha256": "5aefa7dbe5536def267c73ab6ba3eaf6226cb9f77ffd8fbcf3dc03fac512d53a"
   },
   "documents/ops/cloud-host-proxy-v1.0-20261220.md": {
     "slug": "cloud-host-proxy",
     "kind": "doc",
     "md_sha256": "4ab2b9f65961ebe26bf6b1d221db26b11006799e1270b9d490952d2022c67001",
     "page": "pages/cloud-host-proxy.html",
-    "page_sha256": "7e159d2dcd3ae919cea2045d51c6dca6f5f74899115c040782c70982afe20462"
+    "page_sha256": "7b33ae51f6c4762137331bb7acb651dea118ce11603354c86d59734c2e247a91"
   },
   "documents/handbooks/llm-radar-git-sync-handbook-v1.0-20260908.md": {
     "slug": "llm-radar-git-sync-handbook",
     "kind": "doc",
     "md_sha256": "6c2ef4b6cc195b9e7b2e22222684da7171c82a1a6b57ca2daec38c102a89c4f2",
     "page": "pages/llm-radar-git-sync-handbook.html",
-    "page_sha256": "f45e85a22ce35348eaf7ad71f5d617a1aae181832b85692a39cce2a35dba1ae5"
+    "page_sha256": "ef60f2e1c5a421d6382d39f73d720d2b7e44b02ed0744a6e08a265d808fd5920"
   },
   "README.md": {
     "slug": "readme",
     "kind": "doc",
-    "md_sha256": "8f50dc60c27e1fcff5e186658906904a9b7af469b4bf4144e909a9b94f6b6854",
+    "md_sha256": "3a0c0c5dd2d93f118930284f06ec20d40c75a43bcb7c027b96470235ead558f4",
     "page": "pages/readme.html",
-    "page_sha256": "52af933778142f24f38e4001c382a9d00914a2dc191f9bee25df9c92d5efcaf4"
+    "page_sha256": "fc81a045bab9b85852076985a1dfc18a3b00bf74f93505e1ceb870fed257088f"
   },
   "AGENTS.md": {
     "slug": "agents",
     "kind": "doc",
-    "md_sha256": "0bda15a3cce717e694ad906e95e4facde7701844890ce5a21d1bd01969494f35",
+    "md_sha256": "4f0c0feb7f2827ccb91157cb0ca1c999067a9973d75a429edfdc92b11e918c74",
     "page": "pages/agents.html",
-    "page_sha256": "aceb0689a79be6396e346263ff94a4e069d2f77c3e94de76a71553c6d69b824c"
+    "page_sha256": "82704a60f27b9092828e75b9ce7ba54511beb6ac5fb7ad557c15c73b3080ad61"
   },
   "features.md": {
     "slug": "features",
     "kind": "doc",
     "md_sha256": "ac9a27f5a44247746f235605c78deebc2be2ebc90d2354d6205ddfe3780a0db9",
     "page": "pages/features.html",
-    "page_sha256": "83aa5730796d21c70be7ea999c7a5eddaa437bcf5e0637c92b34e234567687ae"
+    "page_sha256": "f853e28e0d97c5d85696187dd2a9bfd51f6359d8cb2a14bc4eab9152bdc4e2db"
   },
   "documents/pipeline/data-flow-v1.0-20260622.md": {
     "slug": "data-flow",
     "kind": "doc",
     "md_sha256": "20d5d75fa2599a4101d6525c5bf596a70eb1c5e01501c91f647d283cac12c21b",
     "page": "pages/data-flow.html",
-    "page_sha256": "da05a405eb7e075c9f72136fe6b9ddb1b3e40c660879cf74d3d22c7214782524"
+    "page_sha256": "c91586e6d65483a9eea16b43d150b19865b4beaaf88c7db71a2609d6305ad8e1"
   },
   "documents/handbooks/llm-radar-collector-pipeline-handbook-v1.0-20260908.md": {
     "slug": "llm-radar-collector-pipeline-handbook",
     "kind": "doc",
     "md_sha256": "c66be31c47bb24e6d8b1413d72bed14b18ecf5e1a23ab73317d0cea86cc500a7",
     "page": "pages/llm-radar-collector-pipeline-handbook.html",
-    "page_sha256": "3b09ac72aa2d344f187bd263137357d57ad46a3e86d967aedfd892ddcbd44ea4"
+    "page_sha256": "4fcf544e196f7d247e17d4109bb9f9cce5c0f5684d84954869edce79bc873fe9"
   },
   "documents/ops/twitter-login-persistence-v1.0-20261023.md": {
     "slug": "twitter-login-persistence",
     "kind": "doc",
     "md_sha256": "6fc8b48db96f7263e9812b5a2060b585616017450e345e260665a05991c72510",
     "page": "pages/twitter-login-persistence.html",
-    "page_sha256": "87ebc02c240212edb3f9a7ca318ddbadc5667d2f5ff70c759bd90ae5a74381b8"
+    "page_sha256": "1d3a88eaaf77dd3a893d5f840c6b1903867b13ad744326704c8254b0e10ada2e"
   },
   "documents/handbooks/llm-radar-cli-governance-handbook-v1.0-20260908.md": {
     "slug": "llm-radar-cli-governance-handbook",
     "kind": "doc",
     "md_sha256": "0d6d8844392b7844afdc33e837a99e2d07744712e4dd6560aa8027faf6d775aa",
     "page": "pages/llm-radar-cli-governance-handbook.html",
-    "page_sha256": "f63aa42ce16bf308c84335fae468457400ac85def2aafb87551f45e4dfd347e1"
+    "page_sha256": "75b438530fd21cdabd6f1123d5dc06c28d820307226375f589144fea4595e64b"
   },
   "documents/handbooks/llm-radar-frontend-handbook-v1.0-20260908.md": {
     "slug": "llm-radar-frontend-handbook",
     "kind": "doc",
     "md_sha256": "353f412c1e2fda12bd93beec3b0324cb2a2efd905eeb955d251effd079893a32",
     "page": "pages/llm-radar-frontend-handbook.html",
-    "page_sha256": "37f1919a1c7b229f966557c4288fa04b9448200cbb45e5c9123ccb06060783b8"
+    "page_sha256": "a2a13da13d0477ad373837ca11c85a3e655379799d3744562fb994c226778786"
   }
 }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl8c69a1b2">
+<meta name="generator" content="html-gen v3.25+tpl88ea7faa">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LR 仓库知识库</title>
@@ -409,7 +409,14 @@ pre code { background: none; padding: 0; }
 .kw-tb-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; color: #9ca3af; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; font-family: inherit; }
 .kw-tb-btn:hover { background: rgba(79,70,229,0.15); color: #e0e0e0; }
 .kw-tb-btn.active { background: var(--cobalt-600); color: #fff; }
+[hidden] { display: none !important; }
 .kw-tb-divider { width: 1px; height: 18px; background: #2a2a3e; margin: 0 3px; }
+/* CL094: 工具栏位置（tr 右上 / br 右下 / bl 左下）+ 页签右缘让位（tr 时页签可横滚出工具栏遮挡区） */
+body.kw-pos-br .kw-toolbar { top: auto; bottom: 12px; right: 12px; }
+body.kw-pos-bl .kw-toolbar { top: auto; bottom: 12px; right: auto; left: calc(var(--kw-sb-w, 260px) + 12px); }
+body.kw-pos-br .kw-cfg-panel { top: auto; bottom: 60px; right: 12px; }
+body.kw-pos-bl .kw-cfg-panel { top: auto; bottom: 60px; right: auto; left: calc(var(--kw-sb-w, 260px) + 12px); }
+body.kw-pos-tr .kw-tab-bar { padding-right: 280px; }
 
 /* ── Light Theme ── */
 :root.light { --surface-950: #f5f5f5; --surface-900: #ffffff; --surface-850: #f0f0f0; --surface-800: #e8e8e8; --cobalt-950: #eef2ff; --cobalt-600: #6366f1; }
@@ -524,10 +531,12 @@ pre code { background: none; padding: 0; }
   <span class="kw-tb-divider"></span>
   <button class="kw-tb-btn" id="kwThemeBtn" onclick="toggleKwTheme()" title="切换主题">🌙</button>
   <span class="kw-tb-divider"></span>
-  <button class="kw-tb-btn" id="kwCfgBtn" onclick="toggleKwCfg()" title="嵌入设置（文档侧栏 / 工具栏 / 宽度）">⚙️</button>
+  <button class="kw-tb-btn" id="kwCfgBtn" onclick="toggleKwCfg()" title="嵌入设置（标题侧边栏 / 文档工具栏 / 宽度 / 工具栏位置）">⚙️</button>
+  <span class="kw-tb-divider"></span>
+  <button class="kw-tb-btn" id="kwOpenPageBtn" title="打开该页面" aria-label="打开该页面" hidden>↗</button>
 </div>
 <div class="kw-cfg-panel" id="kwCfgPanel">
-  <div class="kw-cfg-row"><label for="kwCfgSidebar">显示文档标题侧边栏</label><input type="checkbox" id="kwCfgSidebar" onchange="applyKwCfg()"></div>
+  <div class="kw-cfg-row"><label for="kwCfgSidebar">显示标题侧边栏</label><input type="checkbox" id="kwCfgSidebar" onchange="applyKwCfg()"></div>
   <div class="kw-cfg-row"><label for="kwCfgToolbar">显示文档工具栏</label><input type="checkbox" id="kwCfgToolbar" onchange="applyKwCfg()"></div>
   <div class="kw-cfg-row"><label for="kwCfgWidth">宽度模式</label>
     <select id="kwCfgWidth" onchange="applyKwCfg()">
@@ -538,7 +547,14 @@ pre code { background: none; padding: 0; }
       <option value="xwide">xwide</option>
     </select>
   </div>
-  <div class="kw-cfg-hint">仅影响嵌入的文档页，实时生效并记住</div>
+  <div class="kw-cfg-row"><label for="kwCfgPos">工具栏位置</label>
+    <select id="kwCfgPos" onchange="applyKwCfg()">
+      <option value="tr">右上</option>
+      <option value="br">右下</option>
+      <option value="bl">左下</option>
+    </select>
+  </div>
+  <div class="kw-cfg-hint">除工具栏位置作用于本页工具栏外，其余仅影响嵌入的文档页；实时生效并记住</div>
 </div>
 
 
@@ -663,21 +679,34 @@ pre code { background: none; padding: 0; }
   /* ═══════ CL071: 嵌入设置（文档侧栏 / 工具栏 / 宽度模式） ═══════
      优先级: 用户显式设置 > item.width 显式值 > url 含 overview 推导 wide > medium */
   var KW_CFG_KEY = 'html-gen:kw_embed';
-  var kwCfg = { sidebar: '0', toolbar: '0', width: '' };
+  var kwCfg = { sidebar: '0', toolbar: '0', width: '', pos: 'tr' };
   try {
     var _kwCfgSaved = JSON.parse(localStorage.getItem(KW_CFG_KEY) || 'null');
     if (_kwCfgSaved && typeof _kwCfgSaved === 'object') {
       if (_kwCfgSaved.sidebar === '1' || _kwCfgSaved.sidebar === '0') kwCfg.sidebar = _kwCfgSaved.sidebar;
       if (_kwCfgSaved.toolbar === '1' || _kwCfgSaved.toolbar === '0') kwCfg.toolbar = _kwCfgSaved.toolbar;
       if (['narrow', 'medium', 'wide', 'xwide'].indexOf(_kwCfgSaved.width) !== -1) kwCfg.width = _kwCfgSaved.width;
+      if (['tr', 'br', 'bl'].indexOf(_kwCfgSaved.pos) !== -1) kwCfg.pos = _kwCfgSaved.pos;
     }
   } catch (e) {}
   function _syncKwCfgUI() {
-    var s = document.getElementById('kwCfgSidebar'), t = document.getElementById('kwCfgToolbar'), w = document.getElementById('kwCfgWidth');
+    var s = document.getElementById('kwCfgSidebar'), t = document.getElementById('kwCfgToolbar'), w = document.getElementById('kwCfgWidth'), posSel = document.getElementById('kwCfgPos');
     if (s) s.checked = kwCfg.sidebar === '1';
     if (t) t.checked = kwCfg.toolbar === '1';
     if (w) w.value = kwCfg.width || '';
+    if (posSel) posSel.value = kwCfg.pos || 'tr';
+    _applyKwPos();
   }
+  /* CL094: 工具栏位置落 body 类（tr/br/bl），并同步 --kw-sb-w 供左下偏移跟随侧栏宽 */
+  function _applyKwPos() {
+    var b = document.body;
+    if (!b) return;
+    b.classList.remove('kw-pos-tr', 'kw-pos-br', 'kw-pos-bl');
+    b.classList.add('kw-pos-' + (kwCfg.pos || 'tr'));
+    var sb = document.getElementById('kwSidebar');
+    if (sb) b.style.setProperty('--kw-sb-w', sb.offsetWidth + 'px');
+  }
+  window._kwApplyKwPos = _applyKwPos;
   function _kwFrameSrc(item) {
     var _rxW = ['narrow', 'medium', 'wide', 'xwide'].indexOf(item.width) !== -1 ? item.width
              : (item.url.indexOf('overview') !== -1 ? 'wide' : '');
@@ -696,7 +725,10 @@ pre code { background: none; padding: 0; }
     kwCfg.sidebar = s && s.checked ? '1' : '0';
     kwCfg.toolbar = t && t.checked ? '1' : '0';
     kwCfg.width = w ? w.value : '';
+    var posSel = document.getElementById('kwCfgPos');
+    kwCfg.pos = ['tr', 'br', 'bl'].indexOf(posSel && posSel.value) !== -1 ? posSel.value : 'tr';
     try { localStorage.setItem(KW_CFG_KEY, JSON.stringify(kwCfg)); } catch (e) {}
+    _applyKwPos();
     if (typeof window._kwReloadFrame === 'function') window._kwReloadFrame();
   };
   document.addEventListener('click', function(e) {
@@ -721,6 +753,27 @@ pre code { background: none; padding: 0; }
     if (/^(https?:|\/|~\/|[\w.\- ]+$)/.test(target)) {
       copyText(target, '已复制: ' + target);
     }
+  });
+
+  // CL092: 「打开该页面」（工具栏 ↗）——新页签打开当前 iframe url（去 t= 缓存参）；无 iframe 条目/根页隐藏
+  function _kwOpenUrl() {
+    var f = document.getElementById('contentFrame');
+    var u = (f && f.src) ? f.src : '';
+    if (!u || u === 'about:blank') return '';
+    try {
+      var parsed = new URL(u);
+      parsed.searchParams.delete('t');
+      return parsed.href;
+    } catch (e) { return u.replace(/[?&]t=\d+/, ''); }
+  }
+  window._kwSyncOpenBtn = function(item) {
+    var b = document.getElementById('kwOpenPageBtn');
+    if (b) b.hidden = !(item && item.url);
+  };
+  var _openBtn = document.getElementById('kwOpenPageBtn');
+  if (_openBtn) _openBtn.addEventListener('click', function() {
+    var u = _kwOpenUrl();
+    if (u) window.open(u, '_blank', 'noopener');
   });
 
   function showKwToast(msg) {
@@ -879,6 +932,7 @@ pre code { background: none; padding: 0; }
       })(item, frame); }
     else if (item.desc) { frame.style.display = 'none'; body.style.display = 'block'; body.innerHTML = '<div style="color:#e0e0e0;line-height:1.8;font-size:0.88rem;">' + item.desc.replace(/\n/g,'<br>') + '</div>'; }
     else { frame.style.display = 'none'; body.style.display = 'block'; body.innerHTML = '<div style="color:#6b7280;text-align:center;padding:40px;">请配置 desc 内容</div>'; }
+    window._kwSyncOpenBtn(item);
     syncUrl();
   };
 
@@ -912,6 +966,7 @@ pre code { background: none; padding: 0; }
     if (sb) sb.classList.toggle('collapsed', _collapsed);
     if (btn) btn.textContent = _collapsed ? '▶▶' : '◀◀';
     try { localStorage.setItem('html-gen:kw:collapsed', _collapsed); } catch(e) {}
+    if (window._kwApplyKwPos) window._kwApplyKwPos();
   };
   try { if (localStorage.getItem('html-gen:kw:collapsed') === 'true') toggleSidebar(); } catch(e) {}
 
@@ -934,6 +989,7 @@ pre code { background: none; padding: 0; }
     var body = document.getElementById('kwBody'), frame = document.getElementById('contentFrame');
     if (body) { body.style.display = 'none'; body.innerHTML = ''; }
     if (frame) { frame.style.display = 'none'; frame.src = 'about:blank'; }
+    window._kwSyncOpenBtn(null);
     syncUrl();
   };
 
@@ -1171,9 +1227,11 @@ pre code { background: none; padding: 0; }
         dragging = false;
         handle.classList.remove('active');
         try { localStorage.setItem('html-gen:kw:sidebar-width', sb.style.width); } catch(e) {}
+        if (window._kwApplyKwPos) window._kwApplyKwPos();
       }
     });
     try { var sw = localStorage.getItem('html-gen:kw:sidebar-width'); if (sw) { sb.style.width = sw; sb.style.minWidth = sw; } } catch(e) {}
+    if (window._kwApplyKwPos) window._kwApplyKwPos();
   })();
 })();
 </script>

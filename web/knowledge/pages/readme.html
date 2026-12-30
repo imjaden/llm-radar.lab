@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- hm-docs-src-sha256: 8f50dc60c27e1fcff5e186658906904a9b7af469b4bf4144e909a9b94f6b6854 -->
+<!-- hm-docs-src-sha256: 3a0c0c5dd2d93f118930284f06ec20d40c75a43bcb7c027b96470235ead558f4 -->
 <html lang="zh-CN">
 <head>
-<meta name="generator" content="html-gen v3.19+tpl149e036c">
+<meta name="generator" content="html-gen v3.25+tpl149e036c">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>项目说明</title>
@@ -537,7 +537,7 @@ body:not(.show-toolbar) .github-corner, body:not(.show-toolbar) .github-corner-h
   <div class="doc-main" id="docMain">
     <div class="doc-header">
       <h1>项目说明</h1>
-      <div class="meta">字数: 1,130 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>readme.md</code></span></div>
+      <div class="meta">字数: 1,153 · 阅读约 4 分钟<span class="meta-path"> · 路径: <code>readme.md</code></span></div>
     </div>
     <div class="doc-body" id="docBody"><p>LLM 行业情报仪表盘。7 个数据源，5 维度（工具 / 大模型 / 厂商 / 人物 / 热点），热度排序，跨页签联动，中国/海外筛选。</p>
 <p>线上地址：https://llm-radar.lab.jaden.tech</p>
@@ -696,7 +696,7 @@ mcp_servers:
 <p><code>`</code>bash python3 -m pytest tests/ -m "not selenium" --ignore=tests/test_cli.py --ignore=tests/test_selenium.py -q</p>
 <p><code>`</code></p>
 <ul>
-<li>后端/collector 改动: <code>python3 -m pytest tests/test_gitflow.py -q</code> (14 用例)</li>
+<li>后端/collector 改动: <code>python3 -m pytest tests/test_gitflow.py -q</code> (期望 rc=0 全绿; 用例数取数: <code>python3 -m pytest tests/test_gitflow.py --collect-only -q | tail -1</code>, 落 <code>cache/metrics.json</code>)</li>
 <li>全量测试会写脏 <code>timestamp.json</code> / <code>overview.json</code> / <code>data/snapshot.json</code>, 跑完需 <code>git checkout --</code> 还原</li>
 <li>详细验证要求与防假阳性原则见 <code>AGENTS.md</code> § Always Do 与 <code>documents/handbooks/llm-radar-agents-guide-details-v1.0-20260916.md</code> §13</li>
 </ul></div>
