@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T14:22:29Z",
+  "generated_at": "2027-01-02T08:26:40Z",
   "retention": "30/24h",
   "targets": [
     {
@@ -386,7 +386,8 @@
             "https://pbs.twimg.com/media/HaFrLexbYAACFjo?format=jpg&name=medium"
           ]
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Boris Cherny",
@@ -400,9 +401,9 @@
           "posted_at": "2026-12-27T00:26:27Z",
           "url": "https://x.com/bcherny/status/2136982002243101156",
           "views": null,
-          "replies": 260,
+          "replies": 262,
           "retweets": 169,
-          "likes": 1979,
+          "likes": 1977,
           "images": null
         },
         {
@@ -412,59 +413,35 @@
           "posted_at": "2026-12-25T17:26:27Z",
           "url": "https://x.com/bcherny/status/2136513920458514691",
           "views": null,
-          "replies": 255,
+          "replies": 256,
           "retweets": 76,
-          "likes": 1445,
+          "likes": 1446,
           "images": null
         },
         {
-          "id": "2135821781680509089",
-          "text": "I created Claude Code in 2024. Since then, the team has shipped so many new features, and the model has become way more capable.\n\nA lot has changed since the last time I shared how I use Claude Code. The way I use it now is different than how I used it a year ago.\n\nSo here goes.",
-          "forward": null,
-          "posted_at": "2026-12-23T19:36:09Z",
-          "url": "https://x.com/bcherny/status/2135821781680509089",
+          "id": "2116222842413142111",
+          "text": "We're removing the 5-hour limit for verified Ultra accounts.",
+          "forward": "by @claudeai: We’re renaming our Max plans: \n\nMax 5x → Max\nMax 20x → Ultra\n\nMax is still $100/month, and Ultra is still $200. If you’re a subscriber, there’s nothing you need to do.\n\nWe’re also removing the 5-hour limit for verified Ultra accounts, starting today with most existing",
+          "posted_at": "2026-10-30T17:36:57Z",
+          "url": "https://x.com/bcherny/status/2116222842413142111",
           "views": null,
-          "replies": 1893,
-          "retweets": 10545,
-          "likes": 84003,
-          "images": null
-        },
-        {
-          "id": "2135821783450460597",
-          "text": "1/ I do 95% of my work in Projects, and 5% in Tag\n\nIn the past, I used a bunch of terminal tabs with many checkouts of the same repo, cycling between them to keep my Claudes unblocked. But those of us used to working like that know it can become tedious: it fragments your",
-          "forward": null,
-          "posted_at": "2026-12-23T19:36:09Z",
-          "url": "https://x.com/bcherny/status/2135821783450460597",
-          "views": null,
-          "replies": 198,
-          "retweets": 406,
-          "likes": 5596,
+          "replies": 795,
+          "retweets": 359,
+          "likes": 9843,
           "images": [
-            "https://pbs.twimg.com/media/HaPi8oYasAA4hy7?format=jpg&name=medium"
+            "https://pbs.twimg.com/media/HV5MwwNWAAA5hUI?format=jpg&name=medium"
           ]
         },
         {
-          "id": "2135160429538423287",
-          "text": "Source for the first chart: https:// github.com/bcherny/univer se-of-programs-over-time … https:// claude.ai/code/cshk_01VZ Tty4Yxz4ZChr33PmboDWT8MSEt2pkYuJSayKAV7jby …",
-          "forward": null,
-          "posted_at": "2026-12-21T23:48:10Z",
-          "url": "https://x.com/bcherny/status/2135160429538423287",
+          "id": "2115491259381072269",
+          "text": "Utah gave Claude Code to 34 developers across 10 state agencies. 80% had a working environment within 30 minutes, 71% reported saving 20+ hours by the end of the four-week pilot.",
+          "forward": "by @bcherny: We're expanding our partnership with @USGSA . Under a new OneGov agreement, we are bringing Claude to federal, state, local, tribal, and territorial governments at 40% off. https:// anthropic.com/news/expanding -partnership-gsa …",
+          "posted_at": "2026-10-28T17:09:54Z",
+          "url": "https://x.com/bcherny/status/2115491259381072269",
           "views": null,
-          "replies": 20,
-          "retweets": 16,
-          "likes": 264,
-          "images": null
-        },
-        {
-          "id": "2135160262756123032",
-          "text": "Over the past few months, I have been thinking more than ever about the era of software that we are in. Programming, the way teams build, the time scales we plan on, and the ambitions we aim for are changing. We all get to decide what's next.",
-          "forward": null,
-          "posted_at": "2026-12-21T23:47:30Z",
-          "url": "https://x.com/bcherny/status/2135160262756123032",
-          "views": null,
-          "replies": 516,
-          "retweets": 1634,
-          "likes": 11029,
+          "replies": 250,
+          "retweets": 148,
+          "likes": 3043,
           "images": null
         },
         {
@@ -486,7 +463,7 @@
           "posted_at": "2026-10-16T18:13:42Z",
           "url": "https://x.com/bcherny/status/2111158659971699136",
           "views": null,
-          "replies": 205,
+          "replies": 204,
           "retweets": 191,
           "likes": 4755,
           "images": null
@@ -500,7 +477,7 @@
           "views": null,
           "replies": 349,
           "retweets": 217,
-          "likes": 5051,
+          "likes": 5053,
           "images": [
             "https://pbs.twimg.com/media/HUtNPoja4AAs_9b?format=jpg&name=medium"
           ]
@@ -540,7 +517,7 @@
           "views": null,
           "replies": 168,
           "retweets": 87,
-          "likes": 3135,
+          "likes": 3134,
           "images": [
             "https://pbs.twimg.com/media/HUEiakEasAAjzLc?format=jpg&name=medium"
           ]
@@ -580,7 +557,7 @@
           "views": null,
           "replies": 635,
           "retweets": 1303,
-          "likes": 13974,
+          "likes": 13975,
           "images": null
         },
         {
@@ -592,7 +569,7 @@
           "views": null,
           "replies": 100,
           "retweets": 151,
-          "likes": 1754,
+          "likes": 1753,
           "images": null
         },
         {
@@ -604,7 +581,7 @@
           "views": null,
           "replies": 128,
           "retweets": 109,
-          "likes": 1912,
+          "likes": 1911,
           "images": null
         },
         {
@@ -616,7 +593,7 @@
           "views": null,
           "replies": 372,
           "retweets": 313,
-          "likes": 5286,
+          "likes": 5284,
           "images": null
         },
         {
@@ -664,7 +641,7 @@
           "views": null,
           "replies": 146,
           "retweets": 138,
-          "likes": 5684,
+          "likes": 5683,
           "images": [
             "https://pbs.twimg.com/media/HS9BKngb0AAY-IB?format=jpg&name=medium"
           ]
@@ -678,7 +655,7 @@
           "views": null,
           "replies": 234,
           "retweets": 187,
-          "likes": 5250,
+          "likes": 5249,
           "images": null
         },
         {
@@ -690,7 +667,7 @@
           "views": null,
           "replies": 485,
           "retweets": 659,
-          "likes": 6401,
+          "likes": 6402,
           "images": null
         },
         {
@@ -716,7 +693,7 @@
           "views": null,
           "replies": 374,
           "retweets": 314,
-          "likes": 7606,
+          "likes": 7608,
           "images": [
             "https://pbs.twimg.com/media/HS1aPgYWMAAP9sw.jpg"
           ]
@@ -730,7 +707,7 @@
           "views": null,
           "replies": 327,
           "retweets": 175,
-          "likes": 3127,
+          "likes": 3126,
           "images": [
             "https://pbs.twimg.com/media/HScTlXvbIAAXOLB?format=jpg&name=medium"
           ]
@@ -744,7 +721,7 @@
           "views": null,
           "replies": 156,
           "retweets": 78,
-          "likes": 2326,
+          "likes": 2325,
           "images": [
             "https://pbs.twimg.com/media/HSbyf9bWAAAV6Bd.jpg"
           ]
@@ -758,7 +735,7 @@
           "views": null,
           "replies": 176,
           "retweets": 93,
-          "likes": 1591,
+          "likes": 1590,
           "images": [
             "https://pbs.twimg.com/media/HSWeH9NXMAAJvUC.png"
           ]
@@ -774,6 +751,35 @@
           "retweets": 287,
           "likes": 2718,
           "images": null
+        },
+        {
+          "id": "2099322487603634395",
+          "text": "Fable solved the Cyphral Distich (a 370 year old cypher). Super cool way to use Claude",
+          "forward": null,
+          "posted_at": "2026-09-14T02:20:59Z",
+          "url": "https://x.com/bcherny/status/2099322487603634395",
+          "views": null,
+          "replies": 201,
+          "retweets": 232,
+          "likes": 3113,
+          "images": null
+        },
+        {
+          "id": "2098281805770309686",
+          "text": "The latest Threat Intelligence report is an absolutely terrifying and important read. \n\nAs models become more intelligent, without the right safeguards and monitoring they also become more dangerous. Many capabilities are dual use: a model that codes well can be used to hack",
+          "forward": null,
+          "posted_at": "2026-09-11T05:25:41Z",
+          "url": "https://x.com/bcherny/status/2098281805770309686",
+          "views": null,
+          "replies": 274,
+          "retweets": 190,
+          "likes": 1491,
+          "images": [
+            "https://pbs.twimg.com/media/HR6TPEZbYAAxGtF?format=jpg&name=medium",
+            "https://pbs.twimg.com/media/HR6TPEZaEAA_XWM?format=jpg&name=900x900",
+            "https://pbs.twimg.com/media/HR6TPEeboAAQCOa?format=jpg&name=900x900",
+            "https://pbs.twimg.com/media/HR6TPEXaQAAp1xe?format=jpg&name=900x900"
+          ]
         }
       ]
     },
@@ -789,9 +795,9 @@
           "posted_at": "2026-12-24T18:14:33Z",
           "url": "https://x.com/sama/status/2136163636779642958",
           "views": null,
-          "replies": 1410,
-          "retweets": 499,
-          "likes": 8548,
+          "replies": 1436,
+          "retweets": 502,
+          "likes": 8571,
           "images": null
         },
         {
@@ -801,9 +807,21 @@
           "posted_at": "2026-12-23T20:56:00Z",
           "url": "https://x.com/sama/status/2135841878721589325",
           "views": null,
-          "replies": 11291,
-          "retweets": 12569,
-          "likes": 54489,
+          "replies": 11297,
+          "retweets": 12577,
+          "likes": 54523,
+          "images": null
+        },
+        {
+          "id": "2131870791688175710",
+          "text": "6.3 Astra can create complex software systems, discover new math, automate big chunks of boring work, control robots, and\n\nit can even order you a lobster salad",
+          "forward": null,
+          "posted_at": "2026-12-12T21:56:19Z",
+          "url": "https://x.com/sama/status/2131870791688175710",
+          "views": null,
+          "replies": 2137,
+          "retweets": 1673,
+          "likes": 29414,
           "images": null
         },
         {
@@ -815,7 +833,7 @@
           "views": null,
           "replies": 350,
           "retweets": 325,
-          "likes": 5929,
+          "likes": 5927,
           "images": null
         },
         {
@@ -827,7 +845,7 @@
           "views": null,
           "replies": 97,
           "retweets": 39,
-          "likes": 1145,
+          "likes": 1148,
           "images": null
         },
         {
@@ -839,7 +857,7 @@
           "views": null,
           "replies": 826,
           "retweets": 643,
-          "likes": 17876,
+          "likes": 17878,
           "images": null
         },
         {
@@ -851,7 +869,7 @@
           "views": null,
           "replies": 437,
           "retweets": 304,
-          "likes": 7451,
+          "likes": 7455,
           "images": null
         },
         {
@@ -863,7 +881,7 @@
           "views": null,
           "replies": 1172,
           "retweets": 1330,
-          "likes": 28976,
+          "likes": 28983,
           "images": null
         },
         {
@@ -875,7 +893,7 @@
           "views": null,
           "replies": 1064,
           "retweets": 926,
-          "likes": 25473,
+          "likes": 25474,
           "images": null
         },
         {
@@ -887,7 +905,7 @@
           "views": null,
           "replies": 924,
           "retweets": 969,
-          "likes": 23384,
+          "likes": 23382,
           "images": null
         },
         {
@@ -899,8 +917,10 @@
           "views": null,
           "replies": 2668,
           "retweets": 4362,
-          "likes": 58608,
-          "images": null
+          "likes": 58606,
+          "images": [
+            "https://pbs.twimg.com/media/HZSqUCta8AA8gsE.jpg"
+          ]
         },
         {
           "id": "2129644484980085159",
@@ -911,7 +931,7 @@
           "views": null,
           "replies": 2782,
           "retweets": 1881,
-          "likes": 28070,
+          "likes": 28068,
           "images": null
         },
         {
@@ -923,10 +943,8 @@
           "views": null,
           "replies": 122,
           "retweets": 28,
-          "likes": 696,
-          "images": [
-            "https://pbs.twimg.com/media/HYzbGdvbAAAZi2q?format=jpg&name=medium"
-          ]
+          "likes": 697,
+          "images": null
         },
         {
           "id": "2129287327281508447",
@@ -936,70 +954,8 @@
           "url": "https://x.com/sama/status/2129287327281508447",
           "views": null,
           "replies": 713,
-          "retweets": 335,
-          "likes": 6368,
-          "images": [
-            "https://pbs.twimg.com/media/HYy_Q5jW0AAvvlk?format=jpg&name=medium"
-          ]
-        },
-        {
-          "id": "2129286759980941733",
-          "text": "Very much appreciate this from Anthropic!",
-          "forward": "by @AnthropicAI: OpenAI’s @merettm recently shared the pretraining loss trend for their models. Now our Chief Science Officer, Jared Kaplan, is sharing ours.\n\nJared also discusses the advantages and drawbacks of loss as a measure for pacing the frontier: https:// anthropic.com/research/measu ring-capabilities-pacing-frontier …",
-          "posted_at": "2026-12-05T18:48:18Z",
-          "url": "https://x.com/sama/status/2129286759980941733",
-          "views": null,
-          "replies": 679,
-          "retweets": 769,
-          "likes": 16348,
-          "images": null
-        },
-        {
-          "id": "2128248766792618217",
-          "text": "Dots come to Plus today! And the EU.\n\nAlso a redesign of the ChatGPT app I like much better.",
-          "forward": "by @sama: Dots are now included in Plus, Pro, Business, and Enterprise plans worldwide.\n\nYes, even for the EU, the UK, Iceland, Norway, Switzerland, and Liechtenstein.\n\nRolling out now in ChatGPT. https:// openai.com/index/bringing -dots-to-more-people-in-chatgpt/ …",
-          "posted_at": "2026-12-02T22:03:41Z",
-          "url": "https://x.com/sama/status/2128248766792618217",
-          "views": null,
-          "replies": 879,
-          "retweets": 386,
-          "likes": 5973,
-          "images": null
-        },
-        {
-          "id": "2127481816756216165",
-          "text": "ChatGPT launched 4 years ago today.\n\nAI has progressed astonishingly far from this bumbling preview. Society has something genuinely great.\n\nI'm excited for the next 4 years too, but with more reservations. We must proceed with some limits that ensure people remain in control.",
-          "forward": "by @sama: today we launched ChatGPT. try talking with it here: http:// chat.openai.com",
-          "posted_at": "2026-11-30T19:16:06Z",
-          "url": "https://x.com/sama/status/2127481816756216165",
-          "views": null,
-          "replies": 1918,
-          "retweets": 2865,
-          "likes": 26456,
-          "images": null
-        },
-        {
-          "id": "2124551883130114403",
-          "text": "\"I believe frontier model developers should jointly endeavour to establish shared norms for how to evaluate such models and red-team safety cases for them by the time they are first used, including shared transparency standards.\n\nI further propose common limits, based on",
-          "forward": null,
-          "posted_at": "2026-11-22T17:13:35Z",
-          "url": "https://x.com/sama/status/2124551883130114403",
-          "views": null,
-          "replies": 189,
-          "retweets": 163,
-          "likes": 1879,
-          "images": null
-        },
-        {
-          "id": "2124551594691932405",
-          "text": "This is the most important thing OpenAI has published in awhile.\n\nWe are providing a lot of transparency into our pretraining progress and hope we can agree as a frield to common limits. I think that would be very wise and help ensure safety and control.",
-          "forward": "by @merettm: We decided to provide more transparency into pretraining progress at OpenAI for the sake of moving toward shared safety bars. In “Perplexity and Intelligence” I argue for common limits based on perplexity and other measurements, with progress beyond them gated on our ability to",
-          "posted_at": "2026-11-22T17:12:27Z",
-          "url": "https://x.com/sama/status/2124551594691932405",
-          "views": null,
-          "replies": 1091,
-          "retweets": 1032,
-          "likes": 11548,
+          "retweets": 336,
+          "likes": 6366,
           "images": null
         },
         {
@@ -1011,7 +967,7 @@
           "views": null,
           "replies": 602,
           "retweets": 218,
-          "likes": 4997,
+          "likes": 4998,
           "images": null
         },
         {
@@ -1023,7 +979,7 @@
           "views": null,
           "replies": 1028,
           "retweets": 618,
-          "likes": 10327,
+          "likes": 10329,
           "images": null
         },
         {
@@ -1035,7 +991,7 @@
           "views": null,
           "replies": 403,
           "retweets": 212,
-          "likes": 3508,
+          "likes": 3511,
           "images": null
         },
         {
@@ -1046,8 +1002,8 @@
           "url": "https://x.com/sama/status/2117794005165748448",
           "views": null,
           "replies": 6095,
-          "retweets": 3795,
-          "likes": 20849,
+          "retweets": 3792,
+          "likes": 20853,
           "images": null
         },
         {
@@ -1057,9 +1013,9 @@
           "posted_at": "2026-10-26T20:37:05Z",
           "url": "https://x.com/sama/status/2114818620782248024",
           "views": null,
-          "replies": 2742,
+          "replies": 2740,
           "retweets": 690,
-          "likes": 10130,
+          "likes": 10128,
           "images": [
             "https://pbs.twimg.com/media/HVk3m2pW0AERTJj.jpg"
           ]
@@ -1071,9 +1027,9 @@
           "posted_at": "2026-10-20T21:10:19Z",
           "url": "https://x.com/sama/status/2112652656602923366",
           "views": null,
-          "replies": 943,
+          "replies": 941,
           "retweets": 322,
-          "likes": 7305,
+          "likes": 7304,
           "images": null
         },
         {
@@ -1099,7 +1055,7 @@
           "views": null,
           "replies": 2659,
           "retweets": 2889,
-          "likes": 65489,
+          "likes": 65486,
           "images": null
         },
         {
@@ -1111,7 +1067,7 @@
           "views": null,
           "replies": 280,
           "retweets": 167,
-          "likes": 3806,
+          "likes": 3807,
           "images": null
         },
         {
@@ -1135,10 +1091,8 @@
           "views": null,
           "replies": 1091,
           "retweets": 690,
-          "likes": 12205,
-          "images": [
-            "https://pbs.twimg.com/media/HUDAEy0a4AAdfz8.jpg"
-          ]
+          "likes": 12202,
+          "images": null
         },
         {
           "id": "2107691261776052633",
@@ -1149,7 +1103,55 @@
           "views": null,
           "replies": 1208,
           "retweets": 966,
-          "likes": 12608,
+          "likes": 12602,
+          "images": null
+        },
+        {
+          "id": "2107691262795239805",
+          "text": "thank you to the machines, and the structure of reality, for letting us understand a little more.",
+          "forward": null,
+          "posted_at": "2026-10-07T04:35:30Z",
+          "url": "https://x.com/sama/status/2107691262795239805",
+          "views": null,
+          "replies": 257,
+          "retweets": 172,
+          "likes": 3698,
+          "images": null
+        },
+        {
+          "id": "2107623610483720463",
+          "text": "We are entering a new era of discovery now:",
+          "forward": null,
+          "posted_at": "2026-10-07T00:06:41Z",
+          "url": "https://x.com/sama/status/2107623610483720463",
+          "views": null,
+          "replies": 791,
+          "retweets": 1215,
+          "likes": 10851,
+          "images": null
+        },
+        {
+          "id": "2106388373221118198",
+          "text": "I am very uncomfortable about people trying to ascribe religious force or a surrender of human judgment to AI models, and think it is a real safety issue.",
+          "forward": null,
+          "posted_at": "2026-10-03T14:18:17Z",
+          "url": "https://x.com/sama/status/2106388373221118198",
+          "views": null,
+          "replies": 6105,
+          "retweets": 3792,
+          "likes": 28734,
+          "images": null
+        },
+        {
+          "id": "2106189841813934140",
+          "text": "The contrast between hanging up the last phone call of the day of high-stakes decisions and then a minute later walking in the door to the pure love of small children who want to laugh and play and show you every discovery they made that day is the strangest and best thing I have",
+          "forward": null,
+          "posted_at": "2026-10-03T01:09:24Z",
+          "url": "https://x.com/sama/status/2106189841813934140",
+          "views": null,
+          "replies": 1078,
+          "retweets": 785,
+          "likes": 22421,
           "images": null
         }
       ]
@@ -1166,9 +1168,9 @@
           "posted_at": "2026-12-23T20:03:44Z",
           "url": "https://x.com/claudeai/status/2135828725987987575",
           "views": null,
-          "replies": 635,
-          "retweets": 775,
-          "likes": 9769,
+          "replies": 647,
+          "retweets": 778,
+          "likes": 9783,
           "images": [
             "https://pbs.twimg.com/media/HZhJMW5W0AAMiv2.jpg"
           ]
@@ -1180,47 +1182,9 @@
           "posted_at": "2026-12-22T22:08:44Z",
           "url": "https://x.com/claudeai/status/2135497794446372898",
           "views": null,
-          "replies": 810,
-          "retweets": 2565,
-          "likes": 23148,
-          "images": null
-        },
-        {
-          "id": "2131090972218196100",
-          "text": "We worked on making Claude Duet more proactive and thorough. Instead of sending you a list of steps, it completes more of them itself using its own computer, then hands the work back to you for review.\n\nYou can take over its browser at any time to finish a step yourself.",
-          "forward": null,
-          "posted_at": "2026-12-10T18:17:36Z",
-          "url": "https://x.com/claudeai/status/2131090972218196100",
-          "views": null,
-          "replies": 71,
-          "retweets": 58,
-          "likes": 1643,
-          "images": null
-        },
-        {
-          "id": "2131090969177334183",
-          "text": "Claude Duet is out of research preview.\n\nIt's a proactive agent for work that checks connected tools like your email and calendar and picks up tasks without waiting to be asked.\n\nAvailable in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist.",
-          "forward": null,
-          "posted_at": "2026-12-10T18:17:35Z",
-          "url": "https://x.com/claudeai/status/2131090969177334183",
-          "views": null,
-          "replies": 1605,
-          "retweets": 4420,
-          "likes": 27571,
-          "images": [
-            "https://pbs.twimg.com/media/HZMo7vBWAAA49U7.jpg"
-          ]
-        },
-        {
-          "id": "2131062331207569431",
-          "text": "Claude now has a changelog.\n\nSee what's new across the Claude apps, Claude Code, and the Claude Platform in one place. Filter by product or launch stage, or subscribe by RSS. https:// claude.com/changelog",
-          "forward": null,
-          "posted_at": "2026-12-10T16:23:47Z",
-          "url": "https://x.com/claudeai/status/2131062331207569431",
-          "views": null,
-          "replies": 442,
-          "retweets": 564,
-          "likes": 7497,
+          "replies": 814,
+          "retweets": 2572,
+          "likes": 23169,
           "images": null
         },
         {
@@ -1231,8 +1195,8 @@
           "url": "https://x.com/claudeai/status/2130738235211129256",
           "views": null,
           "replies": 1104,
-          "retweets": 3820,
-          "likes": 26375,
+          "retweets": 3819,
+          "likes": 26373,
           "images": [
             "https://pbs.twimg.com/media/HZHnR-CWQAAh3z-.jpg"
           ]
@@ -1246,8 +1210,10 @@
           "views": null,
           "replies": 79,
           "retweets": 85,
-          "likes": 1212,
-          "images": null
+          "likes": 1211,
+          "images": [
+            "https://pbs.twimg.com/media/HZHkF2XWQAESvEl?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2130290330486337765",
@@ -1258,7 +1224,7 @@
           "views": null,
           "replies": 37,
           "retweets": 42,
-          "likes": 575,
+          "likes": 574,
           "images": null
         },
         {
@@ -1268,9 +1234,9 @@
           "posted_at": "2026-12-08T13:16:07Z",
           "url": "https://x.com/claudeai/status/2130290328305565878",
           "views": null,
-          "replies": 902,
+          "replies": 901,
           "retweets": 1864,
-          "likes": 14591,
+          "likes": 14589,
           "images": null
         },
         {
@@ -1282,7 +1248,7 @@
           "views": null,
           "replies": 597,
           "retweets": 744,
-          "likes": 10596,
+          "likes": 10597,
           "images": [
             "https://pbs.twimg.com/media/HWYUk7ZWwAAcrVe.jpg"
           ]
@@ -1296,7 +1262,7 @@
           "views": null,
           "replies": 929,
           "retweets": 2594,
-          "likes": 24172,
+          "likes": 24177,
           "images": null
         },
         {
@@ -1308,7 +1274,7 @@
           "views": null,
           "replies": 40,
           "retweets": 79,
-          "likes": 611,
+          "likes": 612,
           "images": null
         },
         {
@@ -1319,7 +1285,7 @@
           "url": "https://x.com/claudeai/status/2128280613883162826",
           "views": null,
           "replies": 431,
-          "retweets": 1297,
+          "retweets": 1296,
           "likes": 8939,
           "images": [
             "https://pbs.twimg.com/media/HYkrBOiXsAA4cA0?format=jpg&name=medium"
@@ -1340,6 +1306,18 @@
           ]
         },
         {
+          "id": "2127510156435169708",
+          "text": "Admins decide whether it's on for their organization.\n\nRead more:",
+          "forward": null,
+          "posted_at": "2026-11-30T21:08:43Z",
+          "url": "https://x.com/claudeai/status/2127510156435169708",
+          "views": null,
+          "replies": 25,
+          "retweets": 9,
+          "likes": 321,
+          "images": null
+        },
+        {
           "id": "2127510153205608636",
           "text": "Projects are now in beta on Team and Enterprise plans.\n\nGive Claude a large job, like answering an RFP or a code migration, and it splits the work into threads and runs them in parallel.",
           "forward": "by @claudeai: Projects now run from one conversation, starting in Claude Code. You describe what needs doing, and Claude directs parallel threads that keep working after you close your laptop.\n\nIn beta today for select Pro and Max users in cloud sessions; coming to all Claude users soon.",
@@ -1348,10 +1326,74 @@
           "views": null,
           "replies": 595,
           "retweets": 797,
-          "likes": 9593,
+          "likes": 9589,
           "images": [
             "https://pbs.twimg.com/media/HSbyf9bWAAAV6Bd.jpg"
           ]
+        },
+        {
+          "id": "2125616057788637364",
+          "text": "It’s been two weeks since we released Claude Fable 5.2. Here’s what people have been exploring with it:\n\nWhere the letter A came from, one alphabet at a time.",
+          "forward": null,
+          "posted_at": "2026-11-25T15:42:14Z",
+          "url": "https://x.com/claudeai/status/2125616057788637364",
+          "views": null,
+          "replies": 522,
+          "retweets": 824,
+          "likes": 14053,
+          "images": null
+        },
+        {
+          "id": "2119867115968594305",
+          "text": "Fable 5.2 and Mythos 5.2 performed as well as, or better than, our recent models on most alignment measures.\n\nThe model was also tested before release by external evaluators, including the @AISecurityInst , @FrontierDesign2 , and @METR_Evals .",
+          "forward": null,
+          "posted_at": "2026-11-09T18:58:00Z",
+          "url": "https://x.com/claudeai/status/2119867115968594305",
+          "views": null,
+          "replies": 65,
+          "retweets": 142,
+          "likes": 4884,
+          "images": null
+        },
+        {
+          "id": "2119867114450268322",
+          "text": "Introducing Claude Fable 5.2 and Claude Mythos 5.2, designed to tackle the most daunting technical challenges.\n\nThey’re capable collaborators on ambitious projects in many fields, and show improvements in areas like coding, reasoning, and vision.",
+          "forward": null,
+          "posted_at": "2026-11-09T18:57:59Z",
+          "url": "https://x.com/claudeai/status/2119867114450268322",
+          "views": null,
+          "replies": 3194,
+          "retweets": 16167,
+          "likes": 96246,
+          "images": [
+            "https://pbs.twimg.com/media/HWtIJNLWUAAcc7I.jpg"
+          ]
+        },
+        {
+          "id": "2118403114890137895",
+          "text": "Introducing Personal Finance in Claude, in beta in the US.\n\nConnect the accounts you choose, and Claude answers your money questions in everyday language, from your own balances and transactions. Access is read-only, and Claude can't move, manage, or invest your money.",
+          "forward": null,
+          "posted_at": "2026-11-05T18:00:35Z",
+          "url": "https://x.com/claudeai/status/2118403114890137895",
+          "views": null,
+          "replies": 1588,
+          "retweets": 5522,
+          "likes": 47254,
+          "images": [
+            "https://pbs.twimg.com/media/HWYUk7ZWwAAcrVe.jpg"
+          ]
+        },
+        {
+          "id": "2118403117779988744",
+          "text": "Like the rest of Claude, Personal Finance has no ads or sponsored recommendations. It helps you understand your money, and it isn’t designed to give investment advice.\n\nRolling out gradually in the US on the Pro, Max, and Ultra plans:",
+          "forward": null,
+          "posted_at": "2026-11-05T18:00:35Z",
+          "url": "https://x.com/claudeai/status/2118403117779988744",
+          "views": null,
+          "replies": 82,
+          "retweets": 72,
+          "likes": 2232,
+          "images": null
         },
         {
           "id": "2116220869479428500",
@@ -1360,9 +1402,9 @@
           "posted_at": "2026-10-30T17:29:07Z",
           "url": "https://x.com/claudeai/status/2116220869479428500",
           "views": null,
-          "replies": 2809,
-          "retweets": 4286,
-          "likes": 32173,
+          "replies": 2808,
+          "retweets": 4285,
+          "likes": 32177,
           "images": [
             "https://pbs.twimg.com/media/HV5MwwNWAAA5hUI?format=jpg&name=medium"
           ]
@@ -1376,7 +1418,7 @@
           "views": null,
           "replies": 475,
           "retweets": 584,
-          "likes": 9933,
+          "likes": 9935,
           "images": null
         },
         {
@@ -1388,7 +1430,7 @@
           "views": null,
           "replies": 82,
           "retweets": 76,
-          "likes": 1380,
+          "likes": 1379,
           "images": null
         },
         {
@@ -1400,7 +1442,7 @@
           "views": null,
           "replies": 33,
           "retweets": 73,
-          "likes": 1012,
+          "likes": 1013,
           "images": null
         },
         {
@@ -1411,8 +1453,8 @@
           "url": "https://x.com/claudeai/status/2115467192276025500",
           "views": null,
           "replies": 884,
-          "retweets": 3686,
-          "likes": 31528,
+          "retweets": 3685,
+          "likes": 31530,
           "images": null
         },
         {
@@ -1424,7 +1466,7 @@
           "views": null,
           "replies": 404,
           "retweets": 432,
-          "likes": 7170,
+          "likes": 7169,
           "images": null
         },
         {
@@ -1436,7 +1478,7 @@
           "views": null,
           "replies": 41,
           "retweets": 34,
-          "likes": 440,
+          "likes": 439,
           "images": null
         },
         {
@@ -1448,7 +1490,7 @@
           "views": null,
           "replies": 326,
           "retweets": 538,
-          "likes": 6517,
+          "likes": 6516,
           "images": [
             "https://pbs.twimg.com/media/HVQqxxFWMAA8mDb?format=jpg&name=medium"
           ]
@@ -1462,82 +1504,48 @@
           "views": null,
           "replies": 792,
           "retweets": 1333,
-          "likes": 20875,
+          "likes": 20877,
           "images": null
         },
         {
-          "id": "2103515655760982273",
-          "text": "Claude Opus 5.5 has been out for a few days. Some of our favorite things people have explored and discovered with it so far:",
-          "forward": "by @claudeai: I asked Opus 5.5 to explain camera focus by building an interactive lens lab\n\nHere's what it came up with after 1 hour 26 minutes in one shot, $25.66 API cost https:// lens.lab.sael.net Move the focus ring and you can see the glass elements shift the sharp plane through the scene",
-          "posted_at": "2026-09-25T16:03:08Z",
-          "url": "https://x.com/claudeai/status/2103515655760982273",
-          "views": null,
-          "replies": 519,
-          "retweets": 1059,
-          "likes": 19839,
-          "images": null
-        },
-        {
-          "id": "2103515657761411465",
-          "text": "Opus5.5 and Three.js  \nThe expression of clear streams is incredible.  \nTransparent water, light on the riverbed, moss-covered rocks—all done with code.  \n\nExpressions that were too difficult and I’d been avoiding now feel like I can pull them all off.",
+          "id": "2112984666437546104",
+          "text": "We designed Claude Duet around Claude Opus 5.5, which gives it the judgment to decide what needs you, what can wait, and when to check with you first. It carries over the memory, skills, and connected apps from your Claude account, so there’s little to set up.",
           "forward": null,
-          "posted_at": "2026-09-25T16:03:08Z",
-          "url": "https://x.com/claudeai/status/2103515657761411465",
+          "posted_at": "2026-10-21T19:09:36Z",
+          "url": "https://x.com/claudeai/status/2112984666437546104",
           "views": null,
-          "replies": 25,
-          "retweets": 32,
-          "likes": 872,
+          "replies": 95,
+          "retweets": 156,
+          "likes": 4663,
           "images": null
         },
         {
-          "id": "2102840855258452037",
-          "text": "Browse the marketplace: https:// claude.com/marketplace And if you're building for Claude, list your tools, agents or services here: https:// claude.com/blog/claude-ma rketplace …",
+          "id": "2112984664256241837",
+          "text": "We’re opening a research preview of Claude Duet, a new app where Claude works as a proactive agent.\n\nIt comes to you with what needs your attention, completes tasks you ask of it, keeps working when you step away, and checks with you before it acts on your behalf.",
           "forward": null,
-          "posted_at": "2026-09-23T19:21:43Z",
-          "url": "https://x.com/claudeai/status/2102840855258452037",
+          "posted_at": "2026-10-21T19:09:35Z",
+          "url": "https://x.com/claudeai/status/2112984664256241837",
           "views": null,
-          "replies": 28,
-          "retweets": 17,
-          "likes": 319,
-          "images": null
-        },
-        {
-          "id": "2102840851538080172",
-          "text": "You can now discover tools, agents and expert partners on Claude Marketplace. Use it to:\n\n- Add connectors and plugins like Slack and Notion\n- Buy agents and products from companies like Cursor and CrowdStrike\n- Scale with service partners like Accenture and Deloitte",
-          "forward": null,
-          "posted_at": "2026-09-23T19:21:42Z",
-          "url": "https://x.com/claudeai/status/2102840851538080172",
-          "views": null,
-          "replies": 271,
-          "retweets": 471,
-          "likes": 5655,
+          "replies": 2431,
+          "retweets": 9045,
+          "likes": 55455,
           "images": [
-            "https://pbs.twimg.com/media/HS7KXGZWYAABcx9?format=jpg&name=medium"
+            "https://pbs.twimg.com/media/HVLUnMDWsAAn7Pw.png"
           ]
         },
         {
-          "id": "2102471870692180179",
-          "text": "A recreation of the moment Apollo 8’s Earthrise photograph was taken, using image cues and public data.",
+          "id": "2112962248218148878",
+          "text": "Claude Security now keeps up with your code as it changes.\n\nConnect your repositories once. Claude runs a deep first scan, then re-scans as changes land, so findings stay close to the current state of your code.\n\nIn public beta on Claude Enterprise.",
           "forward": null,
-          "posted_at": "2026-09-22T18:55:30Z",
-          "url": "https://x.com/claudeai/status/2102471870692180179",
+          "posted_at": "2026-10-21T17:40:31Z",
+          "url": "https://x.com/claudeai/status/2112962248218148878",
           "views": null,
-          "replies": 21,
-          "retweets": 47,
-          "likes": 1087,
-          "images": null
-        },
-        {
-          "id": "2102471866635919731",
-          "text": "A thread of early explorations with Claude Opus 5.5:\n\nA short story about a watermelon created by @kevin_t_ngo .",
-          "forward": null,
-          "posted_at": "2026-09-22T18:55:29Z",
-          "url": "https://x.com/claudeai/status/2102471866635919731",
-          "views": null,
-          "replies": 313,
-          "retweets": 745,
-          "likes": 11307,
-          "images": null
+          "replies": 376,
+          "retweets": 788,
+          "likes": 10999,
+          "images": [
+            "https://pbs.twimg.com/media/HVK4ttCWMAAxox-?format=jpg&name=medium"
+          ]
         }
       ]
     },
@@ -1547,15 +1555,27 @@
       "url": "https://x.com/openclaw",
       "tweets": [
         {
-          "id": "2138872740509806606",
-          "text": "We saw this coming when we got that infamous cease-and-desist letter. 🙊",
-          "forward": "by @openclaw: Recent allegations/findings of spyware in popular AI apps remind us all that your AI harness determines your experience, privacy, and security just as much as your inference provider. That's why I self-host @openclaw .",
-          "posted_at": "2027-01-01T05:39:34Z",
-          "url": "https://x.com/openclaw/status/2138872740509806606",
+          "id": "2139060506438803470",
+          "text": "Happy New Year!",
+          "forward": "by @openclaw: Happy New Year, OpenClaw community! 🦞🎉\n\nThank you for 2026! ❤️",
+          "posted_at": "2027-01-01T18:05:41Z",
+          "url": "https://x.com/openclaw/status/2139060506438803470",
           "views": null,
-          "replies": 6,
-          "retweets": 19,
-          "likes": 333,
+          "replies": 10,
+          "retweets": 12,
+          "likes": 218,
+          "images": null
+        },
+        {
+          "id": "2137607840798011732",
+          "text": "Time to rally the Claws! 🦞\n\nGo vote for OpenClaw as your favourite agent harness on Hugging Face! You can vote once a day. … https://har ness-hub-harness-leaderboard.hf.space/arena We LOVE YOU! Thank you for making OpenClaw what it is today. ❤️",
+          "forward": null,
+          "posted_at": "2026-12-28T17:53:18Z",
+          "url": "https://x.com/openclaw/status/2137607840798011732",
+          "views": null,
+          "replies": 23,
+          "retweets": 37,
+          "likes": 204,
           "images": null
         },
         {
@@ -1565,21 +1585,9 @@
           "posted_at": "2026-12-26T15:56:05Z",
           "url": "https://x.com/openclaw/status/2136853567575400906",
           "views": null,
-          "replies": 25,
-          "retweets": 33,
-          "likes": 473,
-          "images": null
-        },
-        {
-          "id": "2136611927199826312",
-          "text": "Treg might be the OpenClaw plugin you didn’t know you needed.\n\nJason Zhou (AI Jason) joins @hrudolph and @Pat_Erichsen for a desktop demo on The ClawCast.\n\nDec 30 at 11:30 a.m. PT https:// x.com/i/broadcasts/2 gqrlenEQAqORV …",
-          "forward": null,
-          "posted_at": "2026-12-25T23:55:54Z",
-          "url": "https://x.com/openclaw/status/2136611927199826312",
-          "views": null,
-          "replies": 2,
-          "retweets": 5,
-          "likes": 98,
+          "replies": 26,
+          "retweets": 35,
+          "likes": 480,
           "images": null
         },
         {
@@ -1628,7 +1636,9 @@
           "replies": 25,
           "retweets": 48,
           "likes": 592,
-          "images": null
+          "images": [
+            "https://pbs.twimg.com/media/HaVW9H8aMAA61zz?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2135620698421047669",
@@ -1675,7 +1685,7 @@
           "views": null,
           "replies": 10,
           "retweets": 5,
-          "likes": 342,
+          "likes": 341,
           "images": null
         },
         {
@@ -1687,7 +1697,7 @@
           "views": null,
           "replies": 65,
           "retweets": 100,
-          "likes": 1715,
+          "likes": 1716,
           "images": null
         },
         {
@@ -1699,7 +1709,7 @@
           "views": null,
           "replies": 28,
           "retweets": 141,
-          "likes": 2998,
+          "likes": 2996,
           "images": [
             "https://pbs.twimg.com/media/HZ8eV80asAA-GXa.jpg"
           ]
@@ -1714,9 +1724,7 @@
           "replies": 5,
           "retweets": 19,
           "likes": 146,
-          "images": [
-            "https://pbs.twimg.com/media/HaAKUjAaEAA8544?format=jpg&name=medium"
-          ]
+          "images": null
         },
         {
           "id": "2134351104125370597",
@@ -1727,10 +1735,8 @@
           "views": null,
           "replies": 7,
           "retweets": 21,
-          "likes": 190,
-          "images": [
-            "https://pbs.twimg.com/media/HZsCwayaAAAZ8XE?format=jpg&name=medium"
-          ]
+          "likes": 189,
+          "images": null
         },
         {
           "id": "2134094110789435661",
@@ -1742,6 +1748,118 @@
           "replies": 21,
           "retweets": 29,
           "likes": 293,
+          "images": null
+        },
+        {
+          "id": "2134035581550362817",
+          "text": "CoreWeave ( @CoreWeave ) is now an official publisher on ClawHub 🦞\n\nYour Claw can run Kimi, DeepSeek, or Qwen on CoreWeave Serverless Inference.\n\nWith CoreWeave Agent Lens, you can see which tools it called, how many tokens it used, and what each run cost.",
+          "forward": null,
+          "posted_at": "2026-12-18T21:18:25Z",
+          "url": "https://x.com/openclaw/status/2134035581550362817",
+          "views": null,
+          "replies": 6,
+          "retweets": 13,
+          "likes": 108,
+          "images": null
+        },
+        {
+          "id": "2133697106905030806",
+          "text": "OpenClaw now supports Llama App from @huggingface ! 🦞\n\nFind the right open models for your Mac, download them in @Llama_app and use them directly in OpenClaw.\n\nYou can now get set up through the GUI or CLI!",
+          "forward": "by @openclaw: Your personal data should stay completely yours.\n\nWe're happy to collaborate with @openclaw to bring Llama to your personal agents 🦞\n\nGet started with Llama on OpenClaw on either GUI installer or through CLI! https:// docs.openclaw.ai/providers/llama",
+          "posted_at": "2026-12-17T22:53:27Z",
+          "url": "https://x.com/openclaw/status/2133697106905030806",
+          "views": null,
+          "replies": 12,
+          "retweets": 21,
+          "likes": 206,
+          "images": null
+        },
+        {
+          "id": "2133650922173804851",
+          "text": "Keeping your cache hot and ready",
+          "forward": "by @openclaw: It also feels WAYYY faster to come back to long chats now\n\nFor a 𝟹𝟶𝟶k-token chat, TTFT:\n→ Cold: 5.𝟽s\n→ Warm: 𝟷.𝟾s\n→ ~𝟹× faster x.com/obviyus/status…",
+          "posted_at": "2026-12-17T19:49:55Z",
+          "url": "https://x.com/openclaw/status/2133650922173804851",
+          "views": null,
+          "replies": 5,
+          "retweets": 2,
+          "likes": 70,
+          "images": null
+        },
+        {
+          "id": "2133409423456674057",
+          "text": "Keepin it warm",
+          "forward": "by @openclaw: Day 𝟶𝟺/𝟷𝟸\n\nOpenClaw now keeps your cache warm ☕\n\nOn a 𝟹𝟶𝟶k-token chat:\n→ $𝟶.𝟽𝟻 → $𝟶.𝟶𝟼 to come back\n\n$ openclaw update",
+          "posted_at": "2026-12-17T03:50:18Z",
+          "url": "https://x.com/openclaw/status/2133409423456674057",
+          "views": null,
+          "replies": 7,
+          "retweets": 6,
+          "likes": 99,
+          "images": null
+        },
+        {
+          "id": "2133373978198888696",
+          "text": "On Gemini Titanium, Logan noted it is a separate set of weights rather than a mainline model with mitigations turned off. Early testers are already finding flaws they never saw before, which makes deciding who gets access the real tension.",
+          "forward": null,
+          "posted_at": "2026-12-17T01:29:27Z",
+          "url": "https://x.com/openclaw/status/2133373978198888696",
+          "views": null,
+          "replies": 1,
+          "retweets": 0,
+          "likes": 5,
+          "images": null
+        },
+        {
+          "id": "2133373976634360248",
+          "text": "We sat down with @OfficialLoganK from @GoogleDeepMind on The ClawCast to talk about why Gemini Neon feels so different to work with, the new Gemini Titanium cyber model, why evals are the real bottleneck, and where personal agents go next.",
+          "forward": null,
+          "posted_at": "2026-12-17T01:29:26Z",
+          "url": "https://x.com/openclaw/status/2133373976634360248",
+          "views": null,
+          "replies": 13,
+          "retweets": 4,
+          "likes": 69,
+          "images": null
+        },
+        {
+          "id": "2133363357503885447",
+          "text": "Come and win a @nvidia DGX Spark!",
+          "forward": "by @ThePracticalDev: The @OpenClaw Challenge: Round 2 is live!\n\n🦞 Build a workflow for a real problem\n🦞 Three track winners share $5,000 in Requesty credits\n🦞 Plus an NVIDIA DGX Spark for best OpenShell build\n🦞 Due Dec 23 https:// dev.to/challenges/ope nclaw-2026-12-16 …",
+          "posted_at": "2026-12-17T00:47:15Z",
+          "url": "https://x.com/openclaw/status/2133363357503885447",
+          "views": null,
+          "replies": 4,
+          "retweets": 11,
+          "likes": 99,
+          "images": [
+            "https://pbs.twimg.com/media/HZsPlP-W8AAYj5X?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2133321707180212716",
+          "text": "Who wants an @NVIDIA DGX Spark for Clawmas? 🎄🦞\n\nWe've teamed up with @ThePracticalDev and @MLHacks for a holiday hackathon with a DGX Spark and $5,000 in @RequestyAI credits up for grabs!\n\nShow us what you can build with OpenClaw by Dec 23 👇 https:// dev.to/challenges/ope nclaw-2026-12-16 …",
+          "forward": null,
+          "posted_at": "2026-12-16T22:01:44Z",
+          "url": "https://x.com/openclaw/status/2133321707180212716",
+          "views": null,
+          "replies": 41,
+          "retweets": 61,
+          "likes": 551,
+          "images": [
+            "https://pbs.twimg.com/media/HZsCwayaAAAZ8XE?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2133306187605070164",
+          "text": "Using your Google AI Ultra subscription in OpenClaw with Logan Kilpatrick | ClawCast #19",
+          "forward": null,
+          "posted_at": "2026-12-16T21:00:04Z",
+          "url": "https://x.com/openclaw/status/2133306187605070164",
+          "views": null,
+          "replies": 2,
+          "retweets": 7,
+          "likes": 60,
           "images": null
         },
         {
@@ -1763,7 +1881,7 @@
           "posted_at": "2026-12-16T08:41:28Z",
           "url": "https://x.com/openclaw/status/2133120313068236958",
           "views": null,
-          "replies": 17,
+          "replies": 18,
           "retweets": 14,
           "likes": 120,
           "images": [
@@ -1808,118 +1926,6 @@
           "likes": 363,
           "images": [
             "https://pbs.twimg.com/media/HZiL8H0aoAA1SHU?format=jpg&name=medium"
-          ]
-        },
-        {
-          "id": "2131936434370269620",
-          "text": "This is a movement. Please rt quote with “Open weight models are free speech“",
-          "forward": "by @openclaw: Open weight models are free speech x.com/joshavant/stat…",
-          "posted_at": "2026-12-13T02:17:10Z",
-          "url": "https://x.com/openclaw/status/2131936434370269620",
-          "views": null,
-          "replies": 77,
-          "retweets": 699,
-          "likes": 3038,
-          "images": null
-        },
-        {
-          "id": "2131922735555379638",
-          "text": "Open weight models are free speech",
-          "forward": "by @openclaw: Open weight models are free speech",
-          "posted_at": "2026-12-13T01:22:44Z",
-          "url": "https://x.com/openclaw/status/2131922735555379638",
-          "views": null,
-          "replies": 178,
-          "retweets": 2036,
-          "likes": 10985,
-          "images": null
-        },
-        {
-          "id": "2131873199340298612",
-          "text": "Solid use case",
-          "forward": "by @robj3d3: Turns out a lot of the skills you need to succeed in SEO/AEO are the same ones you need to succeed on X\n\nSEO gurus make it seem like some mystical dark art that only they can do\n\nAnd then they charge you $8000 a month to do it\n\nBut all it takes is an eye for detail, knowing what",
-          "posted_at": "2026-12-12T22:05:53Z",
-          "url": "https://x.com/openclaw/status/2131873199340298612",
-          "views": null,
-          "replies": 3,
-          "retweets": 3,
-          "likes": 72,
-          "images": null
-        },
-        {
-          "id": "2131638437518467545",
-          "text": "We just shipped OpenClaw 2026.12.10, a small patch to get GPT-6.3 Astra working properly with your ChatGPT subscription.\n\nThanks for your patience! 🦞",
-          "forward": null,
-          "posted_at": "2026-12-12T06:33:02Z",
-          "url": "https://x.com/openclaw/status/2131638437518467545",
-          "views": null,
-          "replies": 29,
-          "retweets": 30,
-          "likes": 281,
-          "images": null
-        },
-        {
-          "id": "2131519236917154184",
-          "text": "OpenClaw 2026.12.9 improves reliability and security across setup, updates, chats, automations, models, plugins and the OpenClaw App UI.\n\nThe contribution record lists 1,745 PRs and the full history credits 201 GitHub accounts.\n\nLots more in the full notes",
-          "forward": null,
-          "posted_at": "2026-12-11T22:39:22Z",
-          "url": "https://x.com/openclaw/status/2131519236917154184",
-          "views": null,
-          "replies": 15,
-          "retweets": 23,
-          "likes": 176,
-          "images": null
-        },
-        {
-          "id": "2131479848019530056",
-          "text": "It's so good, even @theo likes it! 😂\n\nTry GPT-6.3 Astra now in OpenClaw. 🦞",
-          "forward": "by @openclaw: GPT-6.3 Astra can build things end to end that no model could before.\n\nIncluding this video.\n\nIt sets the frontier across coding, visual design, and professional work—and is a better collaborator along the way.\n\nRolling out today, with 3x more usage for Plus, Pro, and Business vs",
-          "posted_at": "2026-12-11T20:02:51Z",
-          "url": "https://x.com/openclaw/status/2131479848019530056",
-          "views": null,
-          "replies": 21,
-          "retweets": 24,
-          "likes": 405,
-          "images": [
-            "https://pbs.twimg.com/media/HZSJlreaYAAeL1R?format=jpg&name=medium"
-          ]
-        },
-        {
-          "id": "2131233870012158414",
-          "text": "Open and community built.",
-          "forward": "by @chapati23: yay, my first feature PR to @openclaw got merged 🦞, it's a Notion Scribe!\n\nreally excited about the new memory system (Knowledge). it can learn from a variety of context sources, such as your sessions ofc, Slack, Gmail, and Granola.\n\n...but not from Notion, which is where a lot",
-          "posted_at": "2026-12-11T03:45:25Z",
-          "url": "https://x.com/openclaw/status/2131233870012158414",
-          "views": null,
-          "replies": 5,
-          "retweets": 7,
-          "likes": 74,
-          "images": null
-        },
-        {
-          "id": "2131140507300700260",
-          "text": "Christmas has come early 🎁🦞",
-          "forward": "by @openclaw: Turns out our lobster has a thing for Geminis. 🦞💕\n\nGoogle AI Ultra subscribers can now put their existing subscription to work in OpenClaw. No API key, no extra API bill within your plan, no commitment issues.\n\nWe're polyagentmorous like that. https:// openclaw.ai/blog/openclaw- google-ai-ultra …",
-          "posted_at": "2026-12-10T21:34:26Z",
-          "url": "https://x.com/openclaw/status/2131140507300700260",
-          "views": null,
-          "replies": 5,
-          "retweets": 7,
-          "likes": 108,
-          "images": null
-        },
-        {
-          "id": "2131127413925192017",
-          "text": "The easiest way to connect your Claw to the tools you use every day: just ask.\n\nSay “Install Gmail” and sign in. @composio ’s managed OAuth does the rest, for 100+ apps including Gmail, LinkedIn, Reddit, and more. https:// hub.openclaw.ai/composio",
-          "forward": null,
-          "posted_at": "2026-12-10T20:42:24Z",
-          "url": "https://x.com/openclaw/status/2131127413925192017",
-          "views": null,
-          "replies": 19,
-          "retweets": 28,
-          "likes": 248,
-          "images": [
-            "https://pbs.twimg.com/media/HZNJA6TaMAAZYjs?format=jpg&name=medium"
           ]
         }
       ]
@@ -2297,7 +2303,8 @@
           "likes": 545,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "DeepSeek",
@@ -2689,7 +2696,8 @@
           "likes": 155,
           "images": null
         }
-      ]
+      ],
+      "stale": true
     },
     {
       "name": "Jeff Dean",
@@ -2703,48 +2711,38 @@
           "posted_at": "2027-01-01T04:46:07Z",
           "url": "https://x.com/JeffDean/status/2138859289766986156",
           "views": null,
-          "replies": 62,
-          "retweets": 33,
-          "likes": 1647,
+          "replies": 73,
+          "retweets": 38,
+          "likes": 2086,
           "images": [
             "https://pbs.twimg.com/media/Ha6_iXKaAAAfpIc?format=jpg&name=medium"
           ]
         },
         {
-          "id": "2123521324471795785",
-          "text": "It's great to see my former colleague and friend David Patterson joining @LaudeInstitute !",
-          "forward": "by @JeffDean: Dave Patterson has a habit of giving bad advice. His latest, How to Earn a Bad Obituary, explains why he's joining @LaudeInstitute as a Member of Technical Staff: to work for the public good with all the urgency of a startup.\n\nFirst on his to-do list: leading our next batch of",
-          "posted_at": "2026-11-19T20:58:31Z",
-          "url": "https://x.com/JeffDean/status/2123521324471795785",
+          "id": "2138302234031194208",
+          "text": "This is an excellent program and a great chance to work on cutting edge research problems with awesome researchers. @jainprateek_ and others you would work with are amazing.",
+          "forward": "by @JeffDean: 1/ Applications are open for the 2027 Pre-Doctoral Researcher program at Google DeepMind India! 🇮🇳\n\nEnjoy ML/AI research? Do apply!\n\n📍 Bengaluru\n⏳ 2 years\n📅 Deadline: Jan 31, 2027\n\nApplication link, my perspective and a FAQ from a former pre-doc below 🧵",
+          "posted_at": "2026-12-30T15:52:34Z",
+          "url": "https://x.com/JeffDean/status/2138302234031194208",
           "views": null,
-          "replies": 20,
-          "retweets": 16,
-          "likes": 311,
+          "replies": 21,
+          "retweets": 64,
+          "likes": 933,
           "images": null
         },
         {
-          "id": "2123074280405823990",
-          "text": "I remember how the conversation went with our internship folks: \n\nMe: \"I want Chris as my intern\"\n\nIntern team: \"Great.  Where is he a student currently?\"\n\nMe: \"Well, ur, um, he's not one.  He got a scholarship to drop out\"\n\nIntern team: \"Um, okay.  He does have the right to work",
+          "id": "2138070510382821494",
+          "text": "I have a shiny new home page at https:// jeffdean.info .\n\nMy old Google-hosted home page disappeared when I left in August.  This one is more comprehensive than the old one anyway (and was created with the help of Gemini!).  I resurfaced a bunch of talk videos and accompanying",
           "forward": null,
-          "posted_at": "2026-11-18T15:22:07Z",
-          "url": "https://x.com/JeffDean/status/2123074280405823990",
+          "posted_at": "2026-12-30T00:31:47Z",
+          "url": "https://x.com/JeffDean/status/2138070510382821494",
           "views": null,
-          "replies": 10,
-          "retweets": 11,
-          "likes": 292,
-          "images": null
-        },
-        {
-          "id": "2122905202760249514",
-          "text": "Congrats to my former intern @ch402 !",
-          "forward": "by @vladsvitanko: This guy's blog will be worth $17.8 billion in two days\n\n> studies math at the University of Toronto for 1 year\n> drops out at 18\n> 2012: Peter Thiel pays him $100K to skip college (!!)\n> starts writing machine learning explainers on his personal blog\n> the posts spread through",
-          "posted_at": "2026-11-18T04:10:16Z",
-          "url": "https://x.com/JeffDean/status/2122905202760249514",
-          "views": null,
-          "replies": 34,
-          "retweets": 116,
-          "likes": 3816,
-          "images": null
+          "replies": 192,
+          "retweets": 320,
+          "likes": 5847,
+          "images": [
+            "https://pbs.twimg.com/media/Havy7F0bEAARqrC?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2121801861833556239",
@@ -2780,7 +2778,9 @@
           "replies": 9,
           "retweets": 13,
           "likes": 732,
-          "images": null
+          "images": [
+            "https://pbs.twimg.com/media/HWEuidlbQAAT5xv?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2117026826090648059",
@@ -2869,7 +2869,7 @@
           "views": null,
           "replies": 64,
           "retweets": 491,
-          "likes": 6168,
+          "likes": 6167,
           "images": [
             "https://pbs.twimg.com/media/HUE35zta8AA1bkF?format=jpg&name=medium",
             "https://pbs.twimg.com/media/HUDs5tyXoAA30cO?format=jpg&name=360x360"
@@ -2884,7 +2884,7 @@
           "views": null,
           "replies": 60,
           "retweets": 114,
-          "likes": 3210,
+          "likes": 3211,
           "images": null
         },
         {
@@ -2964,7 +2964,7 @@
           "views": null,
           "replies": 17,
           "retweets": 3,
-          "likes": 184,
+          "likes": 183,
           "images": null
         },
         {
@@ -2977,7 +2977,9 @@
           "replies": 15,
           "retweets": 17,
           "likes": 99,
-          "images": null
+          "images": [
+            "https://pbs.twimg.com/media/HK3ux5YbsAA2QEA?format=png&name=900x900"
+          ]
         },
         {
           "id": "2065664161015808472",
@@ -2989,7 +2991,9 @@
           "replies": 23,
           "retweets": 158,
           "likes": 1071,
-          "images": null
+          "images": [
+            "https://pbs.twimg.com/media/HKq2ZQfa0AAY6ki?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2065661481979715775",
@@ -3001,7 +3005,10 @@
           "replies": 21,
           "retweets": 29,
           "likes": 735,
-          "images": null
+          "images": [
+            "https://pbs.twimg.com/media/HKqzBQRaYAECi0k?format=jpg&name=medium",
+            "https://pbs.twimg.com/media/HKqzBQGb0AAt8Dg?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2065649717573505188",
@@ -3012,68 +3019,90 @@
           "views": null,
           "replies": 157,
           "retweets": 605,
-          "likes": 5252,
+          "likes": 5251,
           "images": null
         },
         {
-          "id": "2062353800657342903",
-          "text": "Check out our Gemma 4 12B model: it's a super capable open weights model that can run directly on your laptop.",
-          "forward": "by @googlegemma: Meet Gemma 4 12B!\n\nA unified, encoder-free multimodal model designed to bring high-performance intelligence directly to your laptop, and released under an Apache 2.0 license.\n\nBridging the gap between edge efficiency and advanced reasoning. Here is what’s new with Gemma 4 12B: 👇",
-          "posted_at": "2026-06-04T02:00:37Z",
-          "url": "https://x.com/JeffDean/status/2062353800657342903",
+          "id": "2065471716734996823",
+          "text": "Quite interesting thread on capabilities of real biological neurons (spoiler: they're way more capable than classical artificial neurons in a perceptron) .  Nice work @IdoAizenbud and collaborators!",
+          "forward": "by @IdoAizenbud: What can a neuron compute?\n\nReal biological neurons are complex, but how capable are they?\n\nUsing a new method, we found that a single cortical neuron can classify cats vs dogs, recognize spoken words, and solve 10-bit parity, all tasks thought to require entire networks. (1/15)",
+          "posted_at": "2026-06-12T16:30:06Z",
+          "url": "https://x.com/JeffDean/status/2065471716734996823",
           "views": null,
-          "replies": 32,
-          "retweets": 49,
-          "likes": 574,
+          "replies": 28,
+          "retweets": 80,
+          "likes": 672,
+          "images": [
+            "https://pbs.twimg.com/media/HKiyXJgW0AAmo0j?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2055150652339478786",
+          "text": "Those early whole company @Google ski trips were fun!  I'm eighth from the left in the top row, wearing the white bathrobe (ninth if you count Susan's baby, Ari)",
+          "forward": "by @paultoo: Don't just start a company\nStart a cult",
+          "posted_at": "2026-05-15T04:57:53Z",
+          "url": "https://x.com/JeffDean/status/2055150652339478786",
+          "views": null,
+          "replies": 52,
+          "retweets": 39,
+          "likes": 1989,
+          "images": [
+            "https://pbs.twimg.com/media/HIUCwQlbUAAR_KS?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2054294479113515385",
+          "text": "Great to see @percyliang as a keynote speaker at #cais2026 !",
+          "forward": "by @CAISconf: 🎤 Keynote announcement: @percyliang (Percy Liang), Professor of Computer Science at @Stanford , founding director of the Center for Research on Foundation Models, and co-founder of @togethercompute , is keynoting #CAIS2026 .\n\nPercy's HELM framework set the standard for holistic",
+          "posted_at": "2026-05-12T20:15:45Z",
+          "url": "https://x.com/JeffDean/status/2054294479113515385",
+          "views": null,
+          "replies": 11,
+          "retweets": 18,
+          "likes": 227,
+          "images": [
+            "https://pbs.twimg.com/media/HIIvVO4bUAEQ_kd?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2051881201926127702",
+          "text": "Bleh.  Talks.  But dishes also works.  The keynotes are like a multicourse tasting menu!",
+          "forward": null,
+          "posted_at": "2026-05-06T04:26:15Z",
+          "url": "https://x.com/JeffDean/status/2051881201926127702",
+          "views": null,
+          "replies": 2,
+          "retweets": 2,
+          "likes": 24,
           "images": null
         },
         {
-          "id": "2062018105149477302",
-          "text": "This is great to see.  The scientific community & the general public should be in the habit of celebrating amazing scientific achievements with standing ovations 🎉",
-          "forward": "by @JeffDean: This is not simply a new pancreatic cancer drug.\n\nIt is a reminder that even “undruggable” biology can become treatable with persistence.\n\nDaraxonrasib doubled median OS vs chemotherapy in RAS G12 metastatic pancreatic cancer: 13.2 vs 6.6 months.\nA remarkable ASCO moment. #ASCO26",
-          "posted_at": "2026-06-03T03:46:41Z",
-          "url": "https://x.com/JeffDean/status/2062018105149477302",
+          "id": "2051844281586131221",
+          "text": "Great to see my friend @andykonwinski as one of the keynote dishes at the first @CAISconf later this month!",
+          "forward": "by @CAISconf: 📢Keynote announcement: @andykonwinski (Andy Konwinski), co-founder of Databricks and Perplexity AI, founder of @LaudeInstitute , is keynoting #CAIS2026 .\n\nLaude's \"Ship Your Research\" mission funds open-source AI research through its Moonshots, Slingshots, and Open Frontier",
+          "posted_at": "2026-05-06T01:59:32Z",
+          "url": "https://x.com/JeffDean/status/2051844281586131221",
           "views": null,
-          "replies": 24,
-          "retweets": 55,
-          "likes": 668,
-          "images": null
+          "replies": 12,
+          "retweets": 23,
+          "likes": 252,
+          "images": [
+            "https://pbs.twimg.com/media/HHmZCwubwAApOkm?format=jpg&name=medium"
+          ]
         },
         {
-          "id": "2061616018037092714",
-          "text": "Thanks for a great @twominutepapers conversation, Károly!",
-          "forward": "by @twominutepapers: It was really fun to chat with the legendary @JeffDean . I asked him about things that only he may know the answer to. 🙂 Link to full video in thread.",
-          "posted_at": "2026-06-02T01:08:56Z",
-          "url": "https://x.com/JeffDean/status/2061616018037092714",
+          "id": "2049221200321380805",
+          "text": "Google Translate is turning 20! 🎉. There are 20 fun facts and tips in the thread below.\n\nTranslate is one of my favorite Google products because it brings us all closer together!\n\nI've been involved with a couple of things over the years. The first was our deployment of the",
+          "forward": "by @Google: 🧵 To celebrate Google Translate turning 20, we’re sharing 20 tips, features and fun facts you may not know about Translate. \n\n1️⃣ Google Translate was one of the initial Google Research experiments that kickstarted our machine learning work. \n\n2️⃣ The most common phrase on Google",
+          "posted_at": "2026-04-28T20:16:21Z",
+          "url": "https://x.com/JeffDean/status/2049221200321380805",
           "views": null,
-          "replies": 10,
-          "retweets": 17,
-          "likes": 126,
-          "images": null
-        },
-        {
-          "id": "2060476092180541946",
-          "text": "I enjoyed this chat immensely with @OfficialLoganK and my fellow Gemini leads @OriolVinyalsML and @NoamShazeer and @koraykv .",
-          "forward": "by @JeffDean: My conversation with @JeffDean , @koraykv , @NoamShazeer , and @OriolVinyalsML (the Gemini co-leads) about the current state of Gemini, how we got here, and where we go next : )",
-          "posted_at": "2026-05-29T21:39:16Z",
-          "url": "https://x.com/JeffDean/status/2060476092180541946",
-          "views": null,
-          "replies": 25,
-          "retweets": 35,
-          "likes": 391,
-          "images": null
-        },
-        {
-          "id": "2057193948029018257",
-          "text": "Four questions in under 2 minutes. Thanks to Google's social team for suggesting this little interlude at #googleio yesterday!",
-          "forward": "by @JeffDean: 4 questions with @JeffDean (Chief Scientist, Google and one of the authors of the famous \"cat paper\" about unsupervised learning and neural networks in 2012) in under 2 minutes at #GoogleIO :",
-          "posted_at": "2026-05-20T20:17:12Z",
-          "url": "https://x.com/JeffDean/status/2057193948029018257",
-          "views": null,
-          "replies": 16,
-          "retweets": 16,
-          "likes": 218,
-          "images": null
+          "replies": 31,
+          "retweets": 82,
+          "likes": 462,
+          "images": [
+            "https://pbs.twimg.com/media/HHAze-7WgAANd4E?format=jpg&name=medium"
+          ]
         }
       ]
     },
@@ -3089,69 +3118,9 @@
           "posted_at": "2026-12-10T23:09:12Z",
           "url": "https://x.com/AndrewYNg/status/2131164355777700156",
           "views": null,
-          "replies": 530,
-          "retweets": 802,
-          "likes": 6276,
-          "images": null
-        },
-        {
-          "id": "2130005290460541181",
-          "text": "We just launched “Agent Harness Engineering”, a short course on the basics of building an agent harness. New: This comes with a Practice Build environment (shown in the image) in which you can prompt a coding agent to build a harness; and as you build, a separate AI guide the",
-          "forward": null,
-          "posted_at": "2026-12-07T18:23:29Z",
-          "url": "https://x.com/AndrewYNg/status/2130005290460541181",
-          "views": null,
-          "replies": 396,
-          "retweets": 837,
-          "likes": 5623,
-          "images": null
-        },
-        {
-          "id": "2127895067151225017",
-          "text": "A great step for the open weight model movement!",
-          "forward": "by @AndrewYNg: Ergo is a new open model from Amazon. 1.1 trillion parameter mixture-of-experts model, 55 billion active parameters per token.\n\nFine-tune it, modify it, and build it into your commercial products. Run it on your hardware or on Bedrock. (1 of 4)",
-          "posted_at": "2026-12-01T22:38:13Z",
-          "url": "https://x.com/AndrewYNg/status/2127895067151225017",
-          "views": null,
-          "replies": 178,
-          "retweets": 233,
-          "likes": 4562,
-          "images": null
-        },
-        {
-          "id": "2118069849142558737",
-          "text": "Join me and 2000 other AI engineers and builders at AI Dev in New York City, Nov 30-Dec 1!\n\nA LinkedIn study found that over July-September, the job title AI Engineer has been one of the 10 fastest-growing occupations in seven major economies. AI engineering has become a core",
-          "forward": null,
-          "posted_at": "2026-11-04T19:56:18Z",
-          "url": "https://x.com/AndrewYNg/status/2118069849142558737",
-          "views": null,
-          "replies": 193,
-          "retweets": 45,
-          "likes": 500,
-          "images": null
-        },
-        {
-          "id": "2095890279865721217",
-          "text": "The most important skills for using AI coding agents effectively. Presenting the AI Engineering Skills Map for using coding agents.",
-          "forward": null,
-          "posted_at": "2026-09-04T15:02:37Z",
-          "url": "https://x.com/AndrewYNg/status/2095890279865721217",
-          "views": null,
-          "replies": 328,
-          "retweets": 1269,
-          "likes": 7351,
-          "images": null
-        },
-        {
-          "id": "2093388974194872781",
-          "text": "How have software engineering fundamentals changed with agentic coding? Here is our AI Engineering Skills map for software engineering fundamentals.",
-          "forward": null,
-          "posted_at": "2026-08-28T17:23:19Z",
-          "url": "https://x.com/AndrewYNg/status/2093388974194872781",
-          "views": null,
-          "replies": 347,
-          "retweets": 1627,
-          "likes": 8800,
+          "replies": 537,
+          "retweets": 801,
+          "likes": 6280,
           "images": null
         },
         {
@@ -3186,8 +3155,8 @@
           "url": "https://x.com/AndrewYNg/status/2090840747738374568",
           "views": null,
           "replies": 277,
-          "retweets": 2311,
-          "likes": 12380,
+          "retweets": 2312,
+          "likes": 12382,
           "images": null
         },
         {
@@ -3197,9 +3166,9 @@
           "posted_at": "2026-08-14T16:29:42Z",
           "url": "https://x.com/AndrewYNg/status/2088302050706686198",
           "views": null,
-          "replies": 668,
-          "retweets": 4803,
-          "likes": 25606,
+          "replies": 670,
+          "retweets": 4805,
+          "likes": 25612,
           "images": [
             "https://pbs.twimg.com/media/HPsiabfXoAEz0wO?format=jpg&name=medium"
           ]
@@ -3213,7 +3182,7 @@
           "views": null,
           "replies": 75,
           "retweets": 166,
-          "likes": 3875,
+          "likes": 3874,
           "images": null
         },
         {
@@ -3225,11 +3194,8 @@
           "views": null,
           "replies": 54,
           "retweets": 100,
-          "likes": 2160,
-          "images": [
-            "https://pbs.twimg.com/media/HO-HtcYbIAA08Zn?format=jpg&name=900x900",
-            "https://pbs.twimg.com/media/HO-H2mkaIAEq2Hq?format=jpg&name=900x900"
-          ]
+          "likes": 2161,
+          "images": null
         },
         {
           "id": "2082199333920027009",
@@ -3240,7 +3206,7 @@
           "views": null,
           "replies": 404,
           "retweets": 1377,
-          "likes": 10858,
+          "likes": 10854,
           "images": null
         },
         {
@@ -3252,7 +3218,7 @@
           "views": null,
           "replies": 146,
           "retweets": 460,
-          "likes": 4349,
+          "likes": 4347,
           "images": [
             "https://pbs.twimg.com/media/HOOQxJYXkAASp1y?format=jpg&name=240x240"
           ]
@@ -3266,7 +3232,7 @@
           "views": null,
           "replies": 493,
           "retweets": 1638,
-          "likes": 9664,
+          "likes": 9663,
           "images": null
         },
         {
@@ -3302,8 +3268,10 @@
           "views": null,
           "replies": 416,
           "retweets": 1820,
-          "likes": 8524,
-          "images": null
+          "likes": 8525,
+          "images": [
+            "https://pbs.twimg.com/media/HMEtxp3bsAARJdi?format=jpg&name=medium"
+          ]
         },
         {
           "id": "2068039709126017356",
@@ -3314,7 +3282,81 @@
           "views": null,
           "replies": 175,
           "retweets": 337,
-          "likes": 1345,
+          "likes": 1346,
+          "images": [
+            "https://pbs.twimg.com/media/HLMm79dbgAApRoV?format=jpg&name=medium"
+          ]
+        },
+        {
+          "id": "2067653578945359898",
+          "text": "New course: Add voice to your AI agents and applications, built with @VocalBridge (disclosure: an AI Fund portfolio company) and taught by its CEO @_ashwyn .\n\nVoice applications historically required making a hard tradeoff: using fast voice-to-voice models that sacrifice",
+          "forward": null,
+          "posted_at": "2026-06-18T17:00:03Z",
+          "url": "https://x.com/AndrewYNg/status/2067653578945359898",
+          "views": null,
+          "replies": 58,
+          "retweets": 65,
+          "likes": 376,
+          "images": null
+        },
+        {
+          "id": "2062576164657664469",
+          "text": "New course on serving LLMs efficiently -- how do you serve models to many concurrent users at low latency and reasonable cost? This short course is built with @RedHat and taught by @cedricclyburn .\n\nEfficient LLM serving requires efficient memory management. A 70B-parameter model",
+          "forward": null,
+          "posted_at": "2026-06-04T16:44:13Z",
+          "url": "https://x.com/AndrewYNg/status/2062576164657664469",
+          "views": null,
+          "replies": 110,
+          "retweets": 150,
+          "likes": 1107,
+          "images": null
+        },
+        {
+          "id": "2061477558693384395",
+          "text": "One of the new, buzzy jobs in Silicon Valley is the AI Forward Deployed Engineer (FDE), an engineer who is embedded within a client organization to help customize solutions, such as building and tuning agentic workflows that suit the client’s particular needs. I’ve heard from",
+          "forward": null,
+          "posted_at": "2026-06-01T15:58:45Z",
+          "url": "https://x.com/AndrewYNg/status/2061477558693384395",
+          "views": null,
+          "replies": 327,
+          "retweets": 898,
+          "likes": 4569,
+          "images": null
+        },
+        {
+          "id": "2057907324380217821",
+          "text": "The new White House policy requiring green card applicants to apply from outside the US is a capricious attack on legal immigration. It will hurt families, leave us with fewer doctors, teachers and scientists, and hurt American competitiveness in AI.",
+          "forward": null,
+          "posted_at": "2026-05-22T19:31:54Z",
+          "url": "https://x.com/AndrewYNg/status/2057907324380217821",
+          "views": null,
+          "replies": 2565,
+          "retweets": 1811,
+          "likes": 11739,
+          "images": null
+        },
+        {
+          "id": "2057874024672469493",
+          "text": "Harvard University just voted to limit the number of A grades given in undergraduate classes to about 20% of the class. I’m not in favor of this. It deeply runs counter to how I believe education should be. We should hold a high bar, but also work mightily to support the success",
+          "forward": null,
+          "posted_at": "2026-05-22T17:19:35Z",
+          "url": "https://x.com/AndrewYNg/status/2057874024672469493",
+          "views": null,
+          "replies": 188,
+          "retweets": 271,
+          "likes": 2146,
+          "images": null
+        },
+        {
+          "id": "2057146565500998024",
+          "text": "New course: Build AI agents that generate images and videos -- an under-explored frontier. A key to performance is having the agent evaluate its own output, and iterate to improve quality. This short course is built together with @googlecloudtech and taught by Katie Nguyen  and",
+          "forward": null,
+          "posted_at": "2026-05-20T17:08:55Z",
+          "url": "https://x.com/AndrewYNg/status/2057146565500998024",
+          "views": null,
+          "replies": 115,
+          "retweets": 170,
+          "likes": 1129,
           "images": null
         },
         {
@@ -3339,9 +3381,7 @@
           "replies": 583,
           "retweets": 1462,
           "likes": 5328,
-          "images": [
-            "https://pbs.twimg.com/media/HIIb1VGaUAAZoAB?format=jpg&name=medium"
-          ]
+          "images": null
         },
         {
           "id": "2053857910451827061",
@@ -3352,7 +3392,7 @@
           "views": null,
           "replies": 167,
           "retweets": 503,
-          "likes": 3304,
+          "likes": 3302,
           "images": null
         },
         {
@@ -3388,7 +3428,7 @@
           "views": null,
           "replies": 408,
           "retweets": 1135,
-          "likes": 5332,
+          "likes": 5334,
           "images": null
         },
         {
@@ -3400,7 +3440,7 @@
           "views": null,
           "replies": 226,
           "retweets": 436,
-          "likes": 1894,
+          "likes": 1895,
           "images": [
             "https://pbs.twimg.com/media/HG7HHJqbsAA3iao?format=jpg&name=medium"
           ]
@@ -3432,27 +3472,15 @@
           ]
         },
         {
-          "id": "2043742105852621052",
-          "text": "As AI agents accelerate coding, what is the future of software engineering? Some trends are clear, such as the Product Management Bottleneck, referring to the idea that we are more constrained by deciding what to build rather than the actual building. But many implications, like",
+          "id": "2031051809499054099",
+          "text": "I'm excited to announce Context Hub, an open tool that gives your coding agent the up-to-date API documentation it needs. Install it and prompt your agent to use it to fetch curated docs via a simple CLI. (See image.)\n\nWhy this matters: Coding agents often use outdated APIs and",
           "forward": null,
-          "posted_at": "2026-04-13T17:24:23Z",
-          "url": "https://x.com/AndrewYNg/status/2043742105852621052",
+          "posted_at": "2026-03-09T16:57:41Z",
+          "url": "https://x.com/AndrewYNg/status/2031051809499054099",
           "views": null,
-          "replies": 148,
-          "retweets": 180,
-          "likes": 893,
-          "images": null
-        },
-        {
-          "id": "2042289428702642588",
-          "text": "New course: Efficient Inference with SGLang: Text and Image Generation, built in partnership with LMSys @lmsysorg and RadixArk @radixark , and taught by Richard Chen @richardczl , a Member of Technical Staff at RadixArk.\n\nRunning LLMs in production is expensive, and much of that",
-          "forward": null,
-          "posted_at": "2026-04-09T17:11:58Z",
-          "url": "https://x.com/AndrewYNg/status/2042289428702642588",
-          "views": null,
-          "replies": 67,
-          "retweets": 93,
-          "likes": 539,
+          "replies": 300,
+          "retweets": 795,
+          "likes": 5302,
           "images": null
         }
       ]
@@ -3830,8 +3858,15 @@
             "https://pbs.twimg.com/media/HBjB6bhbUAA8_mZ?format=jpg&name=medium"
           ]
         }
-      ]
+      ],
+      "stale": true
     }
   ],
-  "last_error": null
+  "last_error": "DHH: 验证挑战 (cf-challenge / Something went wrong); Nous Research: 验证挑战 (cf-challenge / Something went wrong); DeepSeek: 验证挑战 (cf-challenge / Something went wrong); Andrej Karpathy: 验证挑战 (cf-challenge / Something went wrong)",
+  "stale_targets": [
+    "dhh",
+    "NousResearch",
+    "deepseek_ai",
+    "karpathy"
+  ]
 }
